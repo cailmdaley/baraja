@@ -1,0 +1,21 @@
+{
+ "lema": "siempre",
+ "titulo": "Siempre",
+ "clase": "adverbio",
+ "tipo": "Adverbio",
+ "formas": [],
+ "en": "always",
+ "coste": 3,
+ "regla": {
+  "es": "El verbo de tu frase se repite cada turno.",
+  "en": "The verb in your sentence repeats every turn."
+ },
+ "sabor": {
+  "es": "Siempre nos quedará París.",
+  "en": "We’ll always have Paris.",
+  "fuente": "Casablanca, en español",
+  "contexto": "How Spain remembers Bogart’s line, though “siempre tendremos París” is quoted too. Quedar is to remain: literally, “Paris will always be left to us”."
+ },
+ "numero": 10,
+ "rango": 125
+}

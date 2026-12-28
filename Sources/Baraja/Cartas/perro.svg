@@ -1,0 +1,17 @@
+<svg viewBox="0 0 400 300">
+<g id="fondo"><banda y="0" h="95" fill="azul"/><banda y="95" h="95" fill="ocre"/><banda y="190" h="60" fill="rojo"/><banda y="246" h="60" fill="verde"/>
+<g stroke="none" fill="blanco" sombra="0"><circle cx="46" cy="40" r="4"/><circle cx="110" cy="62" r="3"/><circle cx="170" cy="30" r="4"/><circle cx="378" cy="28" r="3"/><circle cx="228" cy="66" r="3"/></g></g>
+<g id="figura">
+<g mueve="0 0 7 88 165"><path d="M96 170C50 170 34 130 48 98C54 84 70 84 74 96" stroke-width="15"/><path d="M96 170C50 170 34 130 48 98C54 84 70 84 74 96" stroke="blanco" stroke-width="8"/><path d="M72 104C60 92 62 72 76 62C92 72 92 94 72 104z" fill="rojo"/></g>
+<g fill="piedra"><path d="M128 185C134 215 118 226 122 246L104 246C96 246 96 256 104 256L142 256C146 232 160 216 164 190z"/><path d="M238 190L240 246L226 246C218 246 218 256 226 256L260 256L268 190z"/></g>
+<path d="M90 166C98 134 146 130 190 136C226 140 244 122 254 98L304 118C306 158 296 190 268 200C236 204 206 186 172 192C150 206 96 208 90 166z" fill="blanco" patron="pelo"/>
+<g fill="blanco"><path d="M96 158C80 190 104 206 96 226L88 246L72 246C64 246 64 257 72 257L108 257C120 232 146 216 146 184C144 154 110 142 96 158z"/><path d="M262 178C260 206 272 220 270 246L258 246C250 246 250 257 258 257L292 257C294 226 304 200 298 160z"/></g>
+<path d="M74 251v6M82 251v6M260 251v6M268 251v6M106 251v5M228 251v5" stroke-width="2"/>
+<g mueve="0 -2 -5 262 110"><path d="M312 92L356 66L350 116z" fill="granate"/><path d="M318 100C334 96 344 100 362 112C372 120 362 130 352 122C342 112 330 110 318 108z" fill="rosa"/>
+<path d="M252 118C246 88 262 66 292 66L338 48C352 44 362 54 354 64L316 94L346 116C350 126 340 132 330 128L300 126C284 134 262 136 252 118z" fill="blanco"/>
+<path d="M322 90l4 8 5-14 5 8 4-14 5 8M326 102l5-6 4 11 5-5" stroke-width="2"/>
+<path d="M340 50C350 44 360 52 354 60C346 62 340 58 340 50z" fill="negro"/>
+<path d="M272 74C256 58 236 60 222 74C234 88 252 98 274 94z" fill="rojo"/><ojo x="298" y="84" r="7" mira="0.6 -0.3"/></g>
+<path d="M246 116C262 134 286 140 306 132L305 144C284 152 258 146 243 128z" fill="azul"/><path d="M246 123C262 138 284 145 304 138" stroke="none" perlas="amarillo" perla="2.6"/>
+<g mueve="3 -2 0 0 0" stroke="blanco" stroke-width="4"><path d="M372 60l14-10M376 82h16M372 104l12 8"/></g>
+</g></svg>

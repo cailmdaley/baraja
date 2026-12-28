@@ -1,0 +1,28 @@
+{
+ "lema": "dar",
+ "titulo": "Dar",
+ "clase": "verbo",
+ "tipo": "Verbo",
+ "formas": [
+  "doy",
+  "das",
+  "da",
+  "damos",
+  "dais",
+  "dan"
+ ],
+ "en": "to give",
+ "coste": 1,
+ "regla": {
+  "es": "Le das una carta a tu rival. Robas dos.",
+  "en": "You give your opponent a card. You draw two."
+ },
+ "sabor": {
+  "es": "El que luego da, da dos veces.",
+  "en": "Who gives at once gives twice.",
+  "fuente": "Dicho, en Don Quijote I, 34",
+  "contexto": "A trap: luego means “later” today, but “right away” in Cervantes’s Spanish. Read it with the modern meaning and the proverb says the opposite."
+ },
+ "numero": 8,
+ "rango": 150
+}

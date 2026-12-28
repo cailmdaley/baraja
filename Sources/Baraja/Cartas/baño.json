@@ -1,0 +1,24 @@
+{
+ "lema": "baño",
+ "titulo": "Baño",
+ "clase": "nombre",
+ "tipo": "Lugar",
+ "formas": [
+  "el baño",
+  "los baños"
+ ],
+ "en": "bathroom, bath",
+ "coste": 1,
+ "regla": {
+  "es": "Una criatura tuya entra en el baño. Sale sana en tu próximo turno.",
+  "en": "One of your creatures goes into the bathroom. It comes out healed on your next turn."
+ },
+ "sabor": {
+  "es": "Al fondo, a la derecha.",
+  "en": "At the back, on the right.",
+  "fuente": "Dicho popular",
+  "contexto": "What every bar in Spain is supposed to answer when you ask where the bathroom is. In a bar you’ll also see los servicios or los aseos."
+ },
+ "numero": 4,
+ "rango": 677
+}

@@ -1,0 +1,1 @@
+`frecuencia.txt`: the 50,000 most frequent Spanish word forms with their counts, from film and television subtitles (OpenSubtitles 2018), compiled by Hermit Dave: <https://github.com/hermitdave/FrequencyWords>, CC BY-SA 4.0.

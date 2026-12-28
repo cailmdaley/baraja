@@ -1,0 +1,27 @@
+{
+ "lema": "caballero",
+ "titulo": "Caballero",
+ "clase": "nombre",
+ "tipo": "Criatura",
+ "subtipo": "persona",
+ "formas": [
+  "el caballero",
+  "los caballeros"
+ ],
+ "en": "knight, gentleman",
+ "coste": 3,
+ "fuerza": 3,
+ "resistencia": 3,
+ "regla": {
+  "es": "El caballero golpea primero.",
+  "en": "The knight strikes first."
+ },
+ "sabor": {
+  "es": "—Yo sé quién soy —respondió don Quijote.",
+  "en": "“I know who I am,” answered Don Quixote.",
+  "fuente": "Cervantes, Don Quijote I, 5",
+  "contexto": "A neighbor finds him beaten up on the road and tells him he is just Alonso Quijano. This is his reply. It’s also the word on the men’s room door: Caballeros."
+ },
+ "numero": 3,
+ "rango": 582
+}

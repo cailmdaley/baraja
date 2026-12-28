@@ -1,0 +1,24 @@
+{
+ "lema": "siesta",
+ "titulo": "Siesta",
+ "clase": "nombre",
+ "tipo": "Idea",
+ "formas": [
+  "la siesta",
+  "las siestas"
+ ],
+ "en": "nap",
+ "coste": 3,
+ "regla": {
+  "es": "Nadie ataca hasta tu próximo turno.",
+  "en": "Nobody attacks until your next turn."
+ },
+ "sabor": {
+  "es": "Bien haya el que inventó el sueño, capa que cubre todos los humanos pensamientos.",
+  "en": "Blessed be the man who invented sleep, a cloak that covers all human thoughts.",
+  "fuente": "Sancho Panza, en Don Quijote II, 68",
+  "contexto": "The word comes from Latin sexta, the sixth hour of the day: noon. Sueño is both sleep and dream."
+ },
+ "numero": 6,
+ "rango": 5064
+}

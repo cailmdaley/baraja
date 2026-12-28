@@ -1,0 +1,21 @@
+{
+ "lema": "si",
+ "titulo": "Si…",
+ "clase": "conector",
+ "tipo": "Conector",
+ "formas": [],
+ "en": "if",
+ "coste": 1,
+ "regla": {
+  "es": "Une dos frases: si pasa la primera, haces la segunda.",
+  "en": "Joins two sentences: if the first happens, you do the second."
+ },
+ "sabor": {
+  "es": "…y si no, no.",
+  "en": "…and if not, not.",
+  "fuente": "Juramento de los reyes de Aragón (apócrifo)",
+  "contexto": "The nobles of Aragon supposedly swore to obey their king if he kept their laws, “and if not, not”. Most historians think the oath was invented in the 16th century. Without an accent, si is “if”; with one, sí is “yes”."
+ },
+ "numero": 12,
+ "rango": 25
+}

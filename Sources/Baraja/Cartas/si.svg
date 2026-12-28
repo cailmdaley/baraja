@@ -1,0 +1,13 @@
+<svg viewBox="0 0 400 300">
+<g id="fondo"><banda y="0" h="200" fill="verde"/><banda y="70" h="150" fill="blanco"/><banda y="214" h="90" fill="azul"/><circle cx="200" cy="-14" r="74" fill="rojo"/><circle cx="200" cy="-14" r="60" fill="blanco"/><circle cx="200" cy="-14" r="46" fill="noche" patron="puntos"/></g>
+<g id="figura">
+<path d="M194 60h12v212h-12z" fill="amarillo"/><path d="M150 290C152 270 176 268 200 262C224 268 248 270 250 290z" fill="amarillo"/><path d="M160 284H240" stroke="none" perlas="rojo" perla="3"/>
+<path d="M180 -6L220 -6L218 34L182 34z" fill="rojo" patron="pliegues"/><path d="M182 32h36v10h-36z" fill="amarillo"/><path d="M184 42C178 58 184 70 194 74L194 84C196 90 204 90 206 84V74C218 70 222 58 216 42z" fill="carne"/><path d="M194 74V58M206 74V58" stroke-width="2.2"/>
+<g mueve="0 0 9 200 96"><path d="M70 100C110 82 160 90 200 88C240 90 290 82 330 100L328 110C290 96 240 102 200 102C160 102 110 96 72 110z" fill="amarillo"/><circle cx="200" cy="95" r="10" fill="rojo"/></g>
+<g mueve="2 -20 0 0 0"><path d="M74 106L34 196M74 106L114 196" stroke-width="2.6"/>
+<path d="M50 192C44 160 58 138 76 134C96 138 108 160 102 192z" fill="gris"/><path d="M50 170C66 164 86 164 102 170" stroke-width="7"/><path d="M51 170C66 164 86 164 101 170" stroke="amarillo" stroke-width="3"/><path d="M76 166V192" stroke-width="5"/><path d="M60 181h9M84 181h9" stroke-width="4"/>
+<path d="M22 192H126C122 216 100 226 74 226C48 226 26 216 22 192z" fill="amarillo"/><path d="M30 202H118" stroke="none" perlas="rojo" perla="3"/></g>
+<g mueve="-2 20 0 0 0"><path d="M326 106L286 196M326 106L366 196" stroke-width="2.6"/>
+<path d="M296 200L290 162L286 128L310 146C320 142 332 142 342 146L366 128L362 162L356 200z" fill="negro"/><ojo x="312" y="166" r="6" mira="0 0.3" iris="amarillo"/><ojo x="340" y="166" r="6" mira="0 0.3" iris="amarillo"/><path d="M302 156l14 4M350 156l-14 4" stroke="gris" stroke-width="3"/><path d="M318 184q8-6 16 0l-8 8z" fill="rosa"/>
+<path d="M274 192H378C374 216 352 226 326 226C300 226 278 216 274 192z" fill="amarillo"/><path d="M282 202H370" stroke="none" perlas="rojo" perla="3"/></g>
+</g></svg>

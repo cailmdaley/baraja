@@ -1,0 +1,24 @@
+{
+ "lema": "dónde",
+ "titulo": "¿Dónde?",
+ "clase": "pregunta",
+ "tipo": "Pregunta",
+ "formas": [
+  "¿Dónde está…?",
+  "¿Dónde están…?"
+ ],
+ "en": "where?",
+ "coste": 1,
+ "regla": {
+  "es": "Pregunta por una carta de tu mazo. Tu rival te dice dónde está. Si lo entiendes, es tuya.",
+  "en": "Ask for a card in your deck. Your opponent tells you where it is. If you understand, it’s yours."
+ },
+ "sabor": {
+  "es": "¿Dónde está la biblioteca?",
+  "en": "Where is the library?",
+  "fuente": "Community, temporada 1",
+  "contexto": "The one sentence every American remembers from Spanish class, and the first line of Troy and Abed’s rap. The angel is modeled on Romanesque seraphim, who have eyes all over their wings."
+ },
+ "numero": 11,
+ "rango": 99
+}

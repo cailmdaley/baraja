@@ -1,0 +1,29 @@
+{
+ "lema": "loba",
+ "titulo": "Loba",
+ "clase": "nombre",
+ "tipo": "Criatura",
+ "subtipo": "animal",
+ "formas": [
+  "la loba",
+  "las lobas",
+  "el lobo",
+  "los lobos"
+ ],
+ "en": "she-wolf",
+ "coste": 2,
+ "fuerza": 2,
+ "resistencia": 2,
+ "regla": {
+  "es": "Si tienes otro animal, la loba tiene +1/+1.",
+  "en": "If you have another animal, the she-wolf has +1/+1."
+ },
+ "sabor": {
+  "es": "Más hace el lobo callando que el perro ladrando.",
+  "en": "The wolf does more in silence than the dog does barking.",
+  "fuente": "Refrán",
+  "contexto": "An answer to the proverb on the dog. Callando and ladrando are “being quiet” and “barking”: -ando is the English -ing."
+ },
+ "numero": 2,
+ "rango": 1864
+}

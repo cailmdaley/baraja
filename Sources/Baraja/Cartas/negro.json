@@ -1,0 +1,26 @@
+{
+ "lema": "negro",
+ "titulo": "Negro",
+ "clase": "adjetivo",
+ "tipo": "Adjetivo",
+ "formas": [
+  "negro",
+  "negra",
+  "negros",
+  "negras"
+ ],
+ "en": "black",
+ "coste": 1,
+ "regla": {
+  "es": "Una criatura se vuelve negra: tiene +1/+1 para siempre.",
+  "en": "A creature turns black: it has +1/+1 forever."
+ },
+ "sabor": {
+  "es": "De noche todos los gatos son pardos.",
+  "en": "At night all cats are gray.",
+  "fuente": "Sancho Panza, en Don Quijote II, 33",
+  "contexto": "French again: la nuit, tous les chats sont gris. Pardo is a dull brownish gray."
+ },
+ "numero": 9,
+ "rango": 471
+}

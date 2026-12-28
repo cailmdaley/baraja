@@ -1,0 +1,28 @@
+{
+ "lema": "morder",
+ "titulo": "Morder",
+ "clase": "verbo",
+ "tipo": "Verbo",
+ "formas": [
+  "muerdo",
+  "muerdes",
+  "muerde",
+  "mordemos",
+  "mordéis",
+  "muerden"
+ ],
+ "en": "to bite",
+ "coste": 1,
+ "regla": {
+  "es": "Alguien muerde a alguien: le hace tanto daño como su fuerza. Por 1 más, muerden dos.",
+  "en": "Someone bites someone, dealing damage equal to their strength. For 1 more, two bite."
+ },
+ "sabor": {
+  "es": "No muerdas la mano que te da de comer.",
+  "en": "Don’t bite the hand that feeds you.",
+  "fuente": "Frase hecha",
+  "contexto": "The o becomes ue when the stress falls on it: muerdo, but mordemos. French does it too: je meurs, nous mourons. Muerdas is the form for telling someone not to."
+ },
+ "numero": 7,
+ "rango": 4617
+}

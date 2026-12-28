@@ -1,0 +1,19 @@
+<svg viewBox="0 0 400 300">
+<g id="fondo"><banda y="0" h="90" fill="rojo"/><banda y="90" h="110" fill="ocre"/><banda y="200" h="100" fill="verde"/>
+<path d="M200 6C290 50 330 110 330 158C330 210 290 262 200 296C110 262 70 210 70 158C70 110 110 50 200 6z" fill="amarillo"/><path d="M200 24C276 62 312 114 312 158C312 204 276 250 200 280C124 250 88 204 88 158C88 114 124 62 200 24z" fill="noche" patron="puntos" paso="24"/>
+<path d="M200 15C283 56 321 112 321 158C321 207 283 256 200 288C117 256 79 207 79 158C79 112 117 56 200 15z" stroke="none" perlas="rojo" perla="3"/></g>
+<g id="figura">
+<path d="M194 40h12v150h-12z" fill="piedra"/><path d="M146 10h108v34h-108z" fill="blanco"/><path d="M140 6h120v10h-120z" fill="piedra"/>
+<g mueve="0 0 5 246 44"><path d="M246 44V96" stroke="amarillo" stroke-width="3"/><path d="M240 96h12v18h-12z" fill="rojo"/></g>
+<path d="M152 204H248C252 236 238 246 230 256L238 280H162L170 256C162 246 148 236 152 204z" fill="blanco"/><ellipse cx="200" cy="206" rx="58" ry="11" fill="piedra"/>
+<path d="M142 214h20l-2 50h-16zM238 214h20l-2 50h-16z" fill="carne"/>
+<path d="M172 120C158 134 154 170 150 192C138 200 132 214 138 230L176 226L200 214L224 226L262 230C268 214 262 200 250 192C246 170 242 134 228 120z" fill="granate" patron="pliegues" tono="ocre"/>
+<path d="M190 118h20v84h-20z" fill="amarillo"/><path d="M200 126V198" stroke="none" perlas="rojo" perla="3"/>
+<path d="M132 246C160 254 240 254 268 246L270 266C240 274 160 274 130 266z" fill="blanco" patron="rayas" tono="rojo" paso="6"/><path d="M128 266h34v12h-40c-4-6 0-10 6-12zM272 266h-34v12h40c4-6 0-10-6-12z" fill="rojo"/>
+<g mueve="0 -2 -3 172 130"><path d="M174 122C156 128 140 142 124 146L118 118L132 116L138 130L166 146z" fill="granate"/><path d="M116 120C112 108 112 104 116 100L117 84C119 80 123 81 123 86L125 82C127 78 131 80 131 86L130 100C138 100 138 108 134 120z" fill="carne"/></g>
+<path d="M226 122C244 128 260 142 274 144L276 132L290 136L284 160C264 164 244 156 232 146z" fill="granate"/>
+<path d="M282 124C276 170 300 200 290 250C288 262 296 268 304 264L312 256C308 210 316 180 304 124z" fill="blanco" patron="rayas" paso="22"/><ellipse cx="294" cy="122" rx="18" ry="14" fill="blanco"/><ellipse cx="294" cy="121" rx="6" ry="5" fill="pardo"/><path d="M274 130q8-6 14 2q-2 10-12 8z" fill="carne"/>
+<path d="M174 76C168 96 176 122 200 128C224 122 232 96 226 76z" fill="carne"/><path d="M172 72C166 96 170 110 180 118C178 106 184 100 200 100C216 100 222 106 220 118C230 110 234 96 228 72C224 84 222 92 216 94H184C178 92 176 84 172 72z" fill="pardo"/><path d="M178 112C184 128 194 138 200 142C206 138 216 128 222 112C212 106 188 106 178 112z" fill="pardo" patron="pelo"/><path d="M193 112q7 4 14 0" stroke="rosa" stroke-width="3"/>
+<path d="M172 78L168 46L184 60L200 40L216 60L232 46L228 78C210 72 190 72 172 78z" fill="amarillo"/><path d="M176 72C190 67 210 67 224 72" stroke="none" perlas="rojo" perla="2.6"/>
+<ojo x="188" y="86" r="5" mira="0 -0.5"/><ojo x="212" y="86" r="5" mira="0 -0.5"/><path d="M200 84v14h-5" stroke-width="2.4"/>
+</g></svg>

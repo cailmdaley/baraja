@@ -1,0 +1,24 @@
+{
+ "lema": "llave",
+ "titulo": "Llave",
+ "clase": "nombre",
+ "tipo": "Objeto",
+ "formas": [
+  "la llave",
+  "las llaves"
+ ],
+ "en": "key",
+ "coste": 1,
+ "regla": {
+  "es": "Abre una puerta: busca un lugar en tu mazo.",
+  "en": "Open a door: search your deck for a place."
+ },
+ "sabor": {
+  "es": "Hay que echar doble llave al sepulcro del Cid.",
+  "en": "We must double-lock the tomb of El Cid.",
+  "fuente": "Joaquín Costa",
+  "contexto": "Costa wanted Spain, after losing its last colonies in 1898, to stop dreaming of conquest and build schools and irrigation. The wording varies from one source to the next. Echar la llave is to lock up. The hand from the sky is borrowed from Romanesque painting, where it is God’s."
+ },
+ "numero": 5,
+ "rango": 696
+}
