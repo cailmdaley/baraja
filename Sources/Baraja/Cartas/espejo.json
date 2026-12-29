@@ -12,8 +12,8 @@
  "en": "mirror",
  "coste": "4",
  "regla": {
-  "es": "En el espejo hay otra criatura igual, y viene a tu lado.",
-  "en": "In the mirror there’s another creature just like it, and it comes to your side."
+  "es": "Eliges una criatura de la mesa. En el espejo hay otra igual, y viene a tu lado.",
+  "en": "You choose a creature on the table. In the mirror there’s another just like it, and it comes to your side."
  },
  "sabor": {
   "es": "Los héroes clásicos reflejados en los espejos cóncavos dan el Esperpento.",

@@ -15,8 +15,8 @@
  "en": "to burn",
  "coste": "3R",
  "regla": {
-  "es": "Quemas a una criatura: cuatro de daño.",
-  "en": "You burn a creature: four damage."
+  "es": "Quemas a una criatura rival: cuatro de daño.",
+  "en": "You burn an enemy creature: four damage."
  },
  "sabor": {
   "es": "Nos quemasteis y sentimos el dolor; probaréis ahora, y os quemaremos, dijeron las ollas.",

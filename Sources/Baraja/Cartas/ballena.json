@@ -13,14 +13,14 @@
  "en": "whale",
  "coste": "5AA",
  "regla": {
-  "es": "Cuando viene, se traga a una criatura rival. Si la ballena muere, sale.",
-  "en": "When it comes, it swallows an enemy creature. If the whale dies, out it comes."
+  "es": "Cuando viene, se traga a una criatura rival. Cuando la ballena se va, la criatura vuelve.",
+  "en": "When it comes, it swallows an enemy creature. When the whale leaves, the creature comes back."
  },
  "sabor": {
   "es": "Adoraban también generalmente a la ballena por su grandeza y monstruosidad.",
   "en": "They also generally worshiped the whale for its size and monstrousness.",
   "fuente": "Inca Garcilaso de la Vega, Comentarios reales de los incas (Perú, 1609)",
-  "contexto": "Writing from Spain about his mother’s Inca heritage, Garcilaso describes how coastal Peruvian peoples revered the sea and its largest creature as providers of food. Ballena is the direct twin of French baleine, both from Latin ballaena. The suffix -eza in grandeza works like French -esse in grandeur/grandesse to turn adjectives into abstract nouns.",
+  "contexto": "Writing from Spain about his mother’s Inca heritage, Garcilaso describes how coastal Peruvian peoples revered the sea and its largest creature as providers of food. Ballena is the direct twin of French baleine, both from Latin ballaena. The ending -eza makes a noun of a quality, like French -esse: tristeza is tristesse.",
   "obra": "garcilaso-inca-comentarios"
  },
  "rango": 4785,

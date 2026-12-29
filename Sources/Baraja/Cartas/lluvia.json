@@ -12,8 +12,8 @@
  "en": "rain",
  "coste": "2V",
  "regla": {
-  "es": "Llueve: dos lugares de tu mazo vienen a la mesa, y robas una carta.",
-  "en": "It rains: two places from your deck come to the table, and you draw a card."
+  "es": "Llueve: dos lugares de tu mazo vienen cansados a la mesa, y robas una carta.",
+  "en": "It rains: two places from your deck come to the table, tired, and you draw a card."
  },
  "sabor": {
   "es": "La lluvia de cobre había vuelto, pero esta vez nutrida y compacta.",

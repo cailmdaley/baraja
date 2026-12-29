@@ -71,6 +71,18 @@ func dice(_ p: Partida, _ f: Frase) -> String { Lengua.frase(p.dicha(f, 0), p) }
     p.mesa.removeAll { $0.de == 1 }
     #expect(Lengua.ataque(mias, p) == "Los dos perros y la loba atacan.")
 }
+@Test func smallWordsInTheirPlaces() {
+    let p = mesa(["loba", "perro", "perro"], ["caballero", "árbol"], mano: ["comer", "quemar", "enfermo", "dormir", "dar", "llamar", "fuego"])
+    #expect(dice(p, frase(p, "comer", .siempre, sujetos: ["loba"], objeto: "caballero")) == "La loba siempre se come al caballero.")
+    #expect(dice(p, frase(p, "quemar", objeto: "árbol")) == "Quemo el árbol.")
+    #expect(dice(p, frase(p, "enfermo", .si, objeto: "caballero")) == "Si el caballero ataca, se pone enfermo.")
+    #expect(dice(p, frase(p, "dormir", objeto: "caballero")) == "El caballero se duerme.")
+    #expect(dice(p, frase(p, "llamar", .dos)) == "Llamo a los vecinos dos veces.")
+    let perros = p.criaturas(0).filter { cat.fichas[$0.carta].carta.lema == "perro" }.map(\.id)
+    var f = Frase(carta: 4); f.sujetos = [perros[0]]; f.objeto = .criatura(perros[1])
+    #expect(dice(p, f) == "Uno de mis perros le da su fuerza al otro.")
+    #expect(!p.puedeAtacar(p.criaturas(1).last!))
+}
 @Test func aPromiseIsKeptWhenItsCreatureAttacks() {
     var p = mesa(["loba"], ["perro"], mano: ["golpear"])
     p.haz(.decir(frase(p, "golpear", .si, sujetos: ["loba"], objeto: "perro")))

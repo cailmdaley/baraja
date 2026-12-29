@@ -20,7 +20,7 @@
   "es": "En el morado foro episcopal / eres el Árbol del bien y del mal.",
   "en": "In the purple bishop’s court, you are the Tree of Good and Evil.",
   "fuente": "Ramón López Velarde, Poemas (México, 1919)",
-  "contexto": "From “Ánima adoratriz,” an ironic poem by Mexico’s master of provincial modernism, picturing a scandalous woman strolling past clerical purple while young ladies whisper that “virtue gets you nowhere.” Árbol matches French arbre, with Spanish turning the second r into l.",
+  "contexto": "From “Fábula dística,” López Velarde’s poem to the dancer Tórtola Valencia. Morado is purple, the color of bishops. Árbol is French arbre, with the second r turned into l.",
   "obra": "lopez-velarde-poemas"
  },
  "rango": 1004,
@@ -33,5 +33,8 @@
    "haz": "vida",
    "n": 1
   }
+ ],
+ "rasgos": [
+  "quieto"
  ]
 }

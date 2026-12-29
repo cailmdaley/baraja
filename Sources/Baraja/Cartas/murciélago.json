@@ -13,8 +13,8 @@
  "en": "bat",
  "coste": "3N",
  "regla": {
-  "es": "El murciélago vuela y bebe sangre: ganas la vida que quita.",
-  "en": "The bat flies and drinks blood: you gain the life it takes."
+  "es": "El murciélago vuela y bebe sangre: ganas tanta vida como daño hace.",
+  "en": "The bat flies and drinks blood: you gain as much life as the damage it deals."
  },
  "sabor": {
   "es": "Y luego otra vez en la casa de los murciélagos, que no había más que murciélagos dentro...",

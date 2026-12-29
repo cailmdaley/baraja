@@ -12,14 +12,14 @@
  "en": "key",
  "coste": "1",
  "regla": {
-  "es": "La llave abre una puerta y pasa una criatura tuya: este turno nadie la bloquea. Robas una carta.",
-  "en": "The key opens a door and one of your creatures gets through: nobody blocks it this turn. You draw a card."
+  "es": "La llave abre una puerta y pasa una criatura tuya: este turno nadie la puede bloquear. Robas una carta.",
+  "en": "The key opens a door and one of your creatures gets through: nobody can block it this turn. You draw a card."
  },
  "sabor": {
   "es": "Si llegan, la puerta se abrirá sin llave.",
   "en": "If they arrive, the door will open without a key.",
   "fuente": "Alfonsina Storni, El dulce daño (Argentina, 1918)",
-  "contexto": "In her poem “Aguardo,” Storni says she is waiting for “two hands that do not kill birds”—and if they ever come, no lock will hold. Llave is the twin of French clé (both from Latin clavis; Spanish turned initial cl- into ll-, just as clamare became llamar). Abrirá is the regular future tense of abrir.",
+  "contexto": "In “En silencio,” Storni says she is waiting for “two hands that do not kill birds”—and if they ever come, no lock will hold. Llave is the twin of French clé (both from Latin clavis; Spanish turned initial cl- into ll-, just as clamare became llamar). Abrirá is the regular future tense of abrir.",
   "obra": "storni-dulce-dano"
  },
  "rango": 696,

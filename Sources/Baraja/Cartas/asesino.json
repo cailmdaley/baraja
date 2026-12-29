@@ -13,14 +13,14 @@
  "en": "murderer",
  "coste": "1N",
  "regla": {
-  "es": "El asesino mata a toda criatura que hiere.",
+  "es": "El asesino mata a toda criatura a la que hiere.",
   "en": "The murderer kills every creature he wounds."
  },
  "sabor": {
   "es": "A tal punto cundía la matazón, que hasta los asesinos se asesinaron.",
   "en": "The slaughter spread so far that even the murderers murdered one another.",
   "fuente": "José Eustasio Rivera, La vorágine (Colombia, 1924)",
-  "contexto": "Rivera served on a border commission in the Amazon rubber camps and turned what he saw into one of Latin America’s darkest novels. Here the narrator recounts the spiral of violence among rubber bosses and enslaved workers deep in the jungle. Notice se asesinaron: the reflexive pronoun se can mean “each other” as well as “oneself.”",
+  "contexto": "Rivera served on a border commission in the Amazon and turned what he saw into one of Latin America’s darkest novels. This is the night Colonel Funes takes the town of San Fernando de Atabapo. In se asesinaron, se means “each other.”",
   "obra": "rivera-voragine"
  },
  "rango": 569,

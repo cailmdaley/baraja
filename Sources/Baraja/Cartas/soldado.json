@@ -13,8 +13,8 @@
  "en": "soldier",
  "coste": "1R",
  "regla": {
-  "es": "El soldado es rápido: ataca el turno en que viene.",
-  "en": "The soldier is fast: he attacks the turn he comes."
+  "es": "El soldado es rápido: puede atacar el turno en que viene.",
+  "en": "The soldier is fast: he can attack the turn he comes."
  },
  "sabor": {
   "es": "Soldado que huye sirve para otra guerra.",

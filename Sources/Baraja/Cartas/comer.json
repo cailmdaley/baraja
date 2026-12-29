@@ -15,8 +15,8 @@
  "en": "to eat",
  "coste": "4V",
  "regla": {
-  "es": "Una criatura tuya se come a otra más débil y crece: +1/+1.",
-  "en": "One of your creatures eats a weaker one and grows: +1/+1."
+  "es": "Una criatura tuya se come a una criatura rival más débil y crece: +1/+1.",
+  "en": "One of your creatures eats a weaker enemy creature and grows: +1/+1."
  },
  "sabor": {
   "es": "Érase una viejecita / sin nadita que comer / sino carnes, frutas, dulces...",

@@ -12,8 +12,8 @@
  "en": "crown",
  "coste": "2",
  "regla": {
-  "es": "Robas dos cartas ahora, y una más cada turno. Pierdes la corona si una criatura te hiere.",
-  "en": "You draw two cards now, and one more every turn. You lose the crown if a creature wounds you."
+  "es": "Robas dos cartas ahora, y una más cada turno. Si una criatura te hiere, la corona pasa a tu rival.",
+  "en": "You draw two cards now, and one more every turn. If a creature wounds you, the crown passes to your opponent."
  },
  "sabor": {
   "es": "¿Es que temes perder la corona?",
