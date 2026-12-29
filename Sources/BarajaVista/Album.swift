@@ -1,4 +1,3 @@
-import AVFoundation
 import Baraja
 import SwiftUI
 
@@ -13,7 +12,7 @@ import SwiftUI
     private var pintando: Set<String> = []
     /// The moving cards most recently looked at; older ones are painted again when wanted.
     private var recientes: [String] = []
-    private let voz = AVSpeechSynthesizer()
+    private let voz = Voz()
 
     public init() {
         do { let c = try Coleccion(); coleccion = c; cartas = c.cartas.filter { $0.ficha != true }; medidas = c.medidas } catch { fallo = "\(error)" }
@@ -36,13 +35,7 @@ import SwiftUI
         if recientes.count > 4 { let v = recientes.removeFirst(); vivas[v] = nil; pintando.remove("\(v)true") }
     }
 
-    public func di(_ s: String) {
-        voz.stopSpeaking(at: .immediate)
-        let u = AVSpeechUtterance(string: s)
-        u.voice = AVSpeechSynthesisVoice.speechVoices().filter { $0.language == "es-ES" }.max { $0.quality.rawValue < $1.quality.rawValue } ?? AVSpeechSynthesisVoice(language: "es-ES")
-        u.rate = 0.42
-        voz.speak(u)
-    }
+    public func di(_ s: String) { voz.di(s) }
 }
 
 /// A card that leans toward the pointer.

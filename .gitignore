@@ -3,3 +3,5 @@ out/
 *.app
 .DS_Store
 .cache/
+Sources/BarajaVista/Voces/*
+!Sources/BarajaVista/Voces/LEEME.md

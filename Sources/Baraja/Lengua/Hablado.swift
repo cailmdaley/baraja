@@ -1,0 +1,17 @@
+import Foundation
+
+extension Lengua {
+    /// A text as it is read aloud: "+2/+1" is "más dos, más uno", a line of verse ends in a breath, and marks nobody pronounces are gone.
+    public static func hablado(_ s: String) -> String {
+        var t = s.replacingOccurrences(of: #"([^\p{P}\s]) / "#, with: "$1, ", options: .regularExpression).replacingOccurrences(of: " / ", with: " ")
+        t = t.replacingOccurrences(of: #"([+-]?\d+)/([+-]?\d+)"#, with: "$1, $2", options: .regularExpression)
+            .replacingOccurrences(of: "+", with: "más ").replacingOccurrences(of: #"-(?=\d)"#, with: "menos ", options: .regularExpression)
+        for (n, w) in numeros.enumerated().reversed() { t = t.replacingOccurrences(of: #"\b\#(n)\b"#, with: w, options: .regularExpression) }
+        // Asides and dialogue dashes are pauses.
+        t = t.replacingOccurrences(of: #"\s*\(([^)]*)\)"#, with: ", $1", options: .regularExpression)
+            .replacingOccurrences(of: #"([.!?…,]) ?—"#, with: "$1 ", options: .regularExpression).replacingOccurrences(of: #" —"#, with: ", ", options: .regularExpression)
+            .replacingOccurrences(of: #"[«»“”"—]"#, with: "", options: .regularExpression)
+            .replacingOccurrences(of: #"…(?=\?)"#, with: "", options: .regularExpression).replacingOccurrences(of: #"^…\s*"#, with: "", options: .regularExpression)
+        return t.replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression).trimmingCharacters(in: .whitespaces)
+    }
+}

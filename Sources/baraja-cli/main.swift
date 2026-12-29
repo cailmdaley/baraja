@@ -131,6 +131,7 @@ do {
             let r = Simulacion.corre(cat, n, gramatica: g)
             print("against a rival who has \(l): \(String(format: "%.1f", 100 * Double(r.ganaA) / Double(r.partidas)))% ±\(String(format: "%.1f", 50 / Double(r.partidas).squareRoot()))")
         }
+    case "voz": try ordenVoz(lemas, op)
     default: print(uso)
     }
 } catch { FileHandle.standardError.write("\(error)\n".data(using: .utf8)!); exit(1) }
