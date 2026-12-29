@@ -77,10 +77,20 @@ struct Renglones: Layout {
 /// The picture of a card, cut to fill its frame.
 struct Cuadro: View {
     let c: Carta, taller: Taller
+    /// When its pieces began to swing; they come to rest by themselves.
+    var gesto: Date?
+    static let dura = 1.5
     var body: some View {
-        Color(pigmento: "yeso").overlay {
-            if let p = taller.quieta(c) { ZStack { Image(decorative: p.fondo[0], scale: 1).resizable().scaledToFill(); Image(decorative: p.figura[0], scale: 1).resizable().scaledToFill() } }
-        }.clipped()
+        let p = taller.pintura(c)
+        TimelineView(.animation(paused: gesto == nil)) { t in
+            Canvas { g, s in
+                guard let p else { return }
+                let k = gesto.map { min(1, max(0, t.date.timeIntervalSince($0) / Self.dura)) } ?? 0, fuerza = 1.7 * sin(.pi * k)
+                let z = max(s.width / Arte.ancho, s.height / Arte.alto)
+                g.translateBy(x: (s.width - Arte.ancho * z) / 2, y: (s.height - Arte.alto * z) / 2); g.scaleBy(x: z, y: z)
+                for x in p.fondo + p.figura { var h = g; h.concatenate(x.transforma(k * 2, fuerza: fuerza)); h.draw(Image(decorative: x.imagen, scale: 1), in: x.marco) }
+            }
+        }.background(Color(pigmento: "yeso")).clipped()
     }
 }
 
@@ -92,9 +102,7 @@ struct CosaView: View {
         let viva = e.vivas.contains(o), elegida = e.borrador.map { $0.sujetos.contains(c.id) || $0.objeto == o } ?? (e.atacan.contains(c.id) || e.bloqueador == c.id || e.recoge == c.id || e.bloqueos.contains { $0.quien == c.id })
         let nombrada = e.habla?.señala.contains(c.id) ?? false, letra = lado * 0.155
         VStack(spacing: 0) {
-            Cuadro(c: k, taller: e.taller)
-                .overlay { if let d = e.efectos.gestos[c.id], let q = e.efectos.titeres[k.lema], !q.isEmpty { TitereView(piezas: q, desde: d) } }
-                .frame(width: lado, height: lado * 0.78).clipped()
+            Cuadro(c: k, taller: e.taller, gesto: e.efectos.gestos[c.id]).frame(width: lado, height: lado * 0.78)
                 .overlay(alignment: .topLeading) { lleva }
                 .overlay(alignment: .topTrailing) { if c.vidas > 1 { sello("×\(c.vidas)") } }
                 .overlay(alignment: .bottomLeading) { encima(k) }

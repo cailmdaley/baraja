@@ -1,21 +1,59 @@
 import Baraja
 import SwiftUI
 
-/// The picture of one card, painted and ready: each layer as a loop of frames (one if nothing moves).
+/// The picture of one card, painted and ready: each layer as the pieces that move.
 public struct Pintura: Sendable {
-    public var fondo: [CGImage], figura: [CGImage]
-    public static let fotogramas = 12, periodo = 2.4
+    public var fondo: [Figurilla], figura: [Figurilla]
+    /// Seconds a swing takes, out and back.
+    public static let periodo = 2.4
 
-    public init(_ arte: Arte, viva: Bool, escala: CGFloat = 2, desgaste: Double = 0.3) throws {
-        func bucle(_ capa: Arte.Capa) throws -> [CGImage] {
-            let n = viva && arte.seMueve(capa) ? Self.fotogramas : 1
-            return try (0..<n).map { try arte.pinta(capa, escala: escala, t: Double($0) / Double(n), desgaste: desgaste) }
-        }
-        fondo = try bucle(.fondo); figura = try bucle(.figura)
+    public init(_ arte: Arte, escala: CGFloat = 2, desgaste: Double = 0.3) throws {
+        fondo = try arte.figurillas(.fondo, escala: escala, desgaste: desgaste); figura = try arte.figurillas(.figura, escala: escala, desgaste: desgaste)
     }
-    func cuadro(_ capa: [CGImage], _ fecha: Date) -> CGImage {
-        capa[Int(fecha.timeIntervalSinceReferenceDate / Self.periodo * Double(capa.count)) % capa.count]
+}
+
+/// How strongly a card stirs: it eases in when someone starts to play with it, and settles three seconds after they stop.
+struct Brio {
+    static let reposo = 3.0, sube = 0.7, baja = 1.2
+    private var desde = Date.distantPast, base: CGFloat = 0, hasta = Date.distantPast
+
+    func fuerza(_ d: Date) -> CGFloat {
+        func suave(_ x: Double) -> CGFloat { let x = CGFloat(min(1, max(0, x))); return x * x * (3 - 2 * x) }
+        return (base + (1 - base) * suave(d.timeIntervalSince(desde) / Self.sube)) * (1 - suave(d.timeIntervalSince(hasta) / Self.baja))
     }
+    mutating func empieza(_ d: Date = .now) {
+        if d > hasta { base = fuerza(d); desde = d }
+        hasta = .distantFuture
+    }
+    mutating func acaba(_ d: Date = .now) { hasta = d + Self.reposo - Self.baja }
+}
+
+extension Carta {
+    /// How long a card stirs by itself when it opens, before it starts to settle. A verb makes its gesture twice.
+    var saludo: Double { clase == "verbo" ? Pintura.periodo * 2 - Brio.reposo + Brio.baja : 0.1 }
+}
+
+/// One layer of a picture, its pieces wherever their swings have carried them.
+private struct CapaView: View {
+    let piezas: [Figurilla], fecha: Date, fuerza: CGFloat
+    /// The width of the picture on the card, in points.
+    static let ancho: CGFloat = 328
+    var body: some View {
+        // Each piece is a view that is only moved, so nothing is drawn again from one frame to the next.
+        let k = Self.ancho / Arte.ancho, t = fecha.timeIntervalSinceReferenceDate / Pintura.periodo
+        ZStack(alignment: .topLeading) {
+            ForEach(piezas.indices, id: \.self) { i in
+                let p = piezas[i], m = p.transforma(t, fuerza: fuerza)
+                Image(decorative: p.imagen, scale: 1).resizable().frame(width: p.marco.width * k, height: p.marco.height * k)
+                    .transformEffect(CGAffineTransform(translationX: p.marco.minX, y: p.marco.minY).concatenating(m).en(k))
+            }
+        }.frame(width: Self.ancho, height: Arte.alto * k, alignment: .topLeading)
+    }
+}
+
+private extension CGAffineTransform {
+    /// The same motion on a canvas `k` times as large.
+    func en(_ k: CGFloat) -> CGAffineTransform { CGAffineTransform(a: a, b: b, c: c, d: d, tx: tx * k, ty: ty * k) }
 }
 
 public extension Color {
@@ -57,12 +95,15 @@ struct Perlas: View {
 }
 
 /// One card at its natural size, 360 × 520. Clicking the rule or the flavor text turns it into English.
+/// The figures stir while `agitada`, and for three seconds after.
 public struct CartaView: View {
-    let c: Carta, p: Pintura?, inclina: CGSize, interactiva: Bool
+    let c: Carta, p: Pintura?, inclina: CGSize, interactiva: Bool, agitada: Bool
     @State private var regla = false
     @State private var sabor = false
+    @State private var brio = Brio()
+    @State private var quieta = true
 
-    public init(_ c: Carta, _ p: Pintura?, inclina: CGSize = .zero, interactiva: Bool = false) { self.c = c; self.p = p; self.inclina = inclina; self.interactiva = interactiva }
+    public init(_ c: Carta, _ p: Pintura?, inclina: CGSize = .zero, interactiva: Bool = false, agitada: Bool = false) { self.c = c; self.p = p; self.inclina = inclina; self.interactiva = interactiva; self.agitada = agitada }
 
     var tinta: Color { Color(pigmento: "tinta") }
 
@@ -125,11 +166,19 @@ public struct CartaView: View {
     /// The scene, its figures standing a little in front of the wall.
     @ViewBuilder private var cuadro: some View {
         if let p {
-            TimelineView(.animation(minimumInterval: Pintura.periodo / Double(Pintura.fotogramas), paused: p.figura.count + p.fondo.count == 2)) { t in
+            TimelineView(.animation(paused: quieta)) { t in
+                let f = brio.fuerza(t.date)
                 ZStack {
-                    Image(decorative: p.cuadro(p.fondo, t.date), scale: 1).resizable().scaleEffect(1.07).offset(x: -inclina.width * 6, y: -inclina.height * 6)
-                    Image(decorative: p.cuadro(p.figura, t.date), scale: 1).resizable().scaleEffect(1.01)
+                    CapaView(piezas: p.fondo, fecha: t.date, fuerza: f).scaleEffect(1.07).offset(x: -inclina.width * 6, y: -inclina.height * 6)
+                    CapaView(piezas: p.figura, fecha: t.date, fuerza: f).scaleEffect(1.01)
                         .shadow(color: .black.opacity(0.35), radius: 2, x: 2 - inclina.width * 4, y: 3 - inclina.height * 4).offset(x: inclina.width * 7, y: inclina.height * 7)
+                }
+            }
+            .task(id: agitada) {
+                if agitada { brio.empieza(); quieta = false } else if !quieta {
+                    brio.acaba()
+                    try? await Task.sleep(for: .seconds(Brio.reposo + 0.1))
+                    if !Task.isCancelled { quieta = true }
                 }
             }
         } else { Color(pigmento: "yeso") }

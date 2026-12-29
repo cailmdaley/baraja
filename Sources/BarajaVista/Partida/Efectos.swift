@@ -6,7 +6,7 @@ struct Golpe { let quien: Int?, a: Objetivo, marca: Efectos.Marca }
 /// What moves over the table: lunges, teeth, flames, numbers, and creatures that fall to pieces like old plaster.
 @MainActor @Observable final class Efectos {
     enum Marca { case dientes, estrella, llamas }
-    enum Dibujo { case número(String, Color), marca(Marca), ruina(Pintura?) }
+    enum Dibujo { case número(String, Color), marca(Marca), ruina(CGImage) }
     struct Vivo: Identifiable { let id: Int, dibujo: Dibujo, marco: CGRect, inicio: Date, dura: Double }
 
     private(set) var vivos: [Vivo] = []
@@ -16,9 +16,6 @@ struct Golpe { let quien: Int?, a: Objetivo, marca: Efectos.Marca }
     private(set) var golpes = 0
     /// Creatures making their gesture, and since when.
     private(set) var gestos: [Int: Date] = [:]
-    /// Pictures taken apart into the pieces that move, by lemma: wall and figure, back to front.
-    private(set) var titeres: [String: [Figurilla]] = [:]
-    static let duraGesto = 1.5
     /// Where everything is on the table.
     @ObservationIgnored var marcos: [Objetivo: CGRect] = [:]
     @ObservationIgnored private var n = 0
@@ -28,27 +25,17 @@ struct Golpe { let quien: Int?, a: Objetivo, marca: Efectos.Marca }
         n += 1; vivos.append(Vivo(id: n, dibujo: d, marco: m, inicio: .now, dura: dura))
         Task { try? await Task.sleep(for: .seconds(dura + 0.1)); vivos.removeAll { -$0.inicio.timeIntervalSinceNow > $0.dura } }
     }
-    /// Has the pieces of a creature's picture ready before it is spoken of.
-    func prepara(_ c: Carta, _ taller: Taller) {
-        guard titeres[c.lema] == nil, let col = taller.coleccion else { return }
-        titeres[c.lema] = []
-        let desgaste = taller.memoria.desgaste(c.lema)
-        Task.detached(priority: .utility) {
-            guard let a = try? col.arte(c), let f = try? a.figurillas(.fondo, escala: 1.25, desgaste: desgaste) + a.figurillas(.figura, escala: 1.25, desgaste: desgaste) else { return }
-            await MainActor.run { self.titeres[c.lema] = f }
-        }
-    }
     /// The creatures a sentence is about move while it is said.
     func gesticulan(_ ids: some Sequence<Int>) {
         let t = Date.now; for i in ids { gestos[i] = t }
-        Task { try? await Task.sleep(for: .seconds(Self.duraGesto)); gestos = gestos.filter { $0.value != t } }
+        Task { try? await Task.sleep(for: .seconds(Cuadro.dura)); gestos = gestos.filter { $0.value != t } }
     }
     func numero(_ s: String, _ o: Objetivo, _ c: Color) {
         guard let m = marcos[o] else { return }
         let ya = vivos.filter { if case .número = $0.dibujo, $0.marco == m, -$0.inicio.timeIntervalSinceNow < 0.2 { return true }; return false }.count
         añade(.número(s, c), ya == 0 ? m : m.offsetBy(dx: CGFloat(ya) * 42, dy: 0), 1.5)
     }
-    func arruina(_ id: Int, _ p: Pintura?) { if let m = marcos[.criatura(id)] { añade(.ruina(p), m, 1.5) } }
+    func arruina(_ id: Int, _ p: Pintura?) { if let m = marcos[.criatura(id)], let i = p?.entera { añade(.ruina(i), m, 1.5) } }
 
     func embisten(_ g: [Golpe], _ e: Encuentro) async {
         guard e.ritmo > 0 else { return }
@@ -62,21 +49,6 @@ struct Golpe { let quien: Int?, a: Objetivo, marca: Efectos.Marca }
         await e.pausa(0.2); golpes += 1
     }
     func vuelven(_ e: Encuentro) async { if !empuje.isEmpty { await e.pausa(0.08); withAnimation(.spring(duration: 0.4, bounce: 0.3)) { empuje = [:] } } }
-}
-
-/// A picture whose pieces swing out and come back to rest.
-struct TitereView: View {
-    let piezas: [Figurilla], desde: Date
-    var body: some View {
-        TimelineView(.animation) { t in
-            Canvas { g, s in
-                let k = min(1, max(0, t.date.timeIntervalSince(desde) / Efectos.duraGesto)), fuerza = 1.7 * sin(.pi * k)
-                let z = max(s.width / Arte.ancho, s.height / Arte.alto)
-                g.translateBy(x: (s.width - Arte.ancho * z) / 2, y: (s.height - Arte.alto * z) / 2); g.scaleBy(x: z, y: z)
-                for p in piezas { var h = g; h.concatenate(p.transforma(k * 2, fuerza: fuerza)); h.draw(Image(decorative: p.imagen, scale: 1), in: p.marco) }
-            }
-        }
-    }
 }
 
 struct EfectosView: View {
@@ -148,8 +120,7 @@ struct EfectosView: View {
         g.opacity = 1
     }
     /// The picture whitens, cracks, and comes off the wall in pieces.
-    private func ruina(_ g: inout GraphicsContext, _ m: CGRect, _ p: Pintura?, _ semilla: Int, _ k: Double) {
-        guard let p else { return }
+    private func ruina(_ g: inout GraphicsContext, _ m: CGRect, _ p: CGImage, _ semilla: Int, _ k: Double) {
         let nx = 5, ny = 5, t = max(0, k - 0.16) * 1.35
         func az(_ i: Int, _ j: Int, _ s: Int) -> CGFloat { let x = sin(Double(i * 127 + j * 311 + s * 74 + semilla * 53)) * 43758.5; return CGFloat(x - floor(x)) }
         func nudo(_ i: Int, _ j: Int) -> CGPoint {
@@ -157,7 +128,7 @@ struct EfectosView: View {
             return CGPoint(x: m.minX + (CGFloat(i) + dx) * m.width / CGFloat(nx), y: m.minY + (CGFloat(j) + dy) * m.height / CGFloat(ny))
         }
         let lado = max(m.width, m.height * 4 / 3), caja = CGRect(x: m.midX - lado / 2, y: m.midY - lado * 3 / 8, width: lado, height: lado * 3 / 4)
-        let fondo = g.resolve(Image(decorative: p.fondo[0], scale: 1)), figura = g.resolve(Image(decorative: p.figura[0], scale: 1))
+        let cuadro = g.resolve(Image(decorative: p, scale: 1))
         for i in 0..<nx { for j in 0..<ny {
             let c = CGPoint(x: m.minX + (CGFloat(i) + 0.5) * m.width / CGFloat(nx), y: m.minY + (CGFloat(j) + 0.5) * m.height / CGFloat(ny))
             // The lower pieces go first.
@@ -166,8 +137,18 @@ struct EfectosView: View {
             h.opacity = max(0, 1 - s * 1.5)
             h.translateBy(x: c.x + (az(i, j, 4) - 0.5) * 70 * s, y: c.y + 330 * s * s - 20 * s); h.rotate(by: .degrees(Double(az(i, j, 5) - 0.5) * 260 * s)); h.translateBy(x: -c.x, y: -c.y)
             let trozo = Path { q in q.addLines([nudo(i, j), nudo(i + 1, j), nudo(i + 1, j + 1), nudo(i, j + 1)]); q.closeSubpath() }
-            h.clip(to: trozo); h.draw(fondo, in: caja); h.draw(figura, in: caja)
+            h.clip(to: trozo); h.draw(cuadro, in: caja)
             h.fill(trozo, with: .color(Color(pigmento: "yeso").opacity(min(0.7, k * 4)))); h.stroke(trozo, with: .color(tinta.opacity(0.6)), lineWidth: 1)
         } }
+    }
+}
+
+extension Pintura {
+    /// The whole picture at rest, as one image.
+    var entera: CGImage? {
+        let k: CGFloat = 1.25, w = Int(Arte.ancho * k), h = Int(Arte.alto * k)
+        guard let c = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        for x in fondo + figura { c.draw(x.imagen, in: CGRect(x: x.marco.minX * k, y: (Arte.alto - x.marco.maxY) * k, width: x.marco.width * k, height: x.marco.height * k)) }
+        return c.makeImage()
     }
 }

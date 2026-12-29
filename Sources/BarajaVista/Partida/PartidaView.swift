@@ -6,6 +6,8 @@ public struct PartidaView: View {
     let taller: Taller, sal: (() -> Void)?
     @State private var e: Encuentro?
     public init(_ taller: Taller, encuentro: Encuentro? = nil, sal: (() -> Void)? = nil) { self.taller = taller; self.sal = sal; _e = State(initialValue: encuentro) }
+    /// A match was going on when the app closed.
+    static func pendiente(_ t: Taller) -> Bool { t.diario.apunte?.dejada == false }
 
     public var body: some View {
         ZStack {
@@ -16,7 +18,7 @@ public struct PartidaView: View {
             } else { InicioView(taller: taller, sal: sal) { n in withAnimation { e = n }; n.empieza() } }
         }
         .environment(\.colorScheme, .dark)
-        .onAppear { if let e { e.empieza() } }
+        .onAppear { if e == nil, Self.pendiente(taller) { e = Encuentro(retoma: taller) }; e?.empieza() }
     }
 }
 
@@ -248,7 +250,7 @@ struct LateralView: View {
     let e: Encuentro, lee: Carta?
     var body: some View {
         VStack(spacing: 14) {
-            if let c = carta { CartaView(c, e.taller.quieta(c), interactiva: true).scaleEffect(0.75).frame(width: Marco.ancho * 0.75, height: Marco.alto * 0.75).id(c.lema) }
+            if let c = carta { CartaView(c, e.taller.pintura(c), interactiva: true).scaleEffect(0.75).frame(width: Marco.ancho * 0.75, height: Marco.alto * 0.75).id(c.lema) }
             ScrollView { LineasView(e: e, lineas: e.cronica) }.defaultScrollAnchor(.bottom)
         }.padding(20).foregroundStyle(Color(pigmento: "blanco")).background(Color(red: 0.105, green: 0.085, blue: 0.075))
     }

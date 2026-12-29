@@ -60,7 +60,7 @@ public struct Album: View {
         .fullScreenCover(isPresented: $jugando) { PartidaView(taller) { jugando = false } }
         .overlay { if let f = taller.fallo { Text(f).padding().background(.red).foregroundStyle(.white) } }
         .preferredColorScheme(.dark)
-        .onAppear { if let l = ProcessInfo.processInfo.environment["BARAJA_ABRE"] { abierta = taller.cartas.first { $0.lema == l } } }
+        .onAppear { if PartidaView.pendiente(taller) { jugando = true }; if let l = ProcessInfo.processInfo.environment["BARAJA_ABRE"] { abierta = taller.cartas.first { $0.lema == l } } }
     }
 
     private func letrero(_ e: Estante, _ n: Int) -> some View {
@@ -185,16 +185,18 @@ private struct Ficha: View {
 struct CartaEnMano: View {
     let c: Carta, taller: Taller, inclinacion: Inclinacion?
     @State private var dedo: CGSize?
+    @State private var saluda = false
     private let escala: CGFloat = 0.97
 
     var body: some View {
         let i = dedo ?? inclinacion?.i ?? .zero
-        CartaView(c, taller.viva(c) ?? taller.quieta(c), inclina: i, interactiva: true)
+        CartaView(c, taller.pintura(c, grande: true), inclina: i, interactiva: true, agitada: saluda || dedo != nil || hypot(i.width, i.height) > 0.4)
             .scaleEffect(escala).frame(width: Marco.ancho * escala, height: Marco.alto * escala)
             .rotation3DEffect(.degrees(i.width * 11), axis: (0, 1, 0), perspective: 0.5)
             .rotation3DEffect(.degrees(-i.height * 11), axis: (1, 0, 0), perspective: 0.5)
             .shadow(color: .black.opacity(0.55), radius: dedo == nil ? 10 : 18, x: -i.width * 14, y: 7 - i.height * 10)
             .scaleEffect(dedo == nil ? 1 : 1.03)
+            .task(id: inclinacion == nil) { if inclinacion != nil { saluda = true; try? await Task.sleep(for: .seconds(c.saludo)); saluda = false } }
             .gesture(Sostiene { p in
                 if let p { withAnimation(.interactiveSpring(duration: 0.18)) { dedo = CGSize(width: p.x * 2 - 1, height: p.y * 2 - 1) } } else { withAnimation(.spring(duration: 0.6, bounce: 0.35)) { dedo = nil } }
             })

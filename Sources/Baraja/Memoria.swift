@@ -71,6 +71,8 @@ public struct Resultado: Codable, Hashable, Sendable {
 public struct Apunte: Codable, Sendable {
     public var mios: [Mana], suyos: [Mana], nivel: Rival.Nivel, mazos: [[String]], empieza: Int, semilla: UInt64
     public var acciones: [Accion] = []
+    /// He walked away from it. If not, the app was closed under him, and it opens again by itself.
+    public var dejada = false
     /// The cards and rules it was played with; with others the decisions could mean something else.
     public var version: String
     public init(mios: [Mana], suyos: [Mana], nivel: Rival.Nivel, mazos: [[String]], empieza: Int, semilla: UInt64, version: String) {

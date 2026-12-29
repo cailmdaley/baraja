@@ -10,12 +10,12 @@ import UniformTypeIdentifiers
     public private(set) var fallo: String?
     public private(set) var medidas: [String: Double] = [:]
     public private(set) var coleccion: Coleccion?
-    private var quietas: [String: Pintura] = [:]
-    private var vivas: [String: Pintura] = [:]
+    private var chicas: [String: Pintura] = [:]
+    private var grandes: [String: Pintura] = [:]
     @ObservationIgnored private var pintando: Set<String> = []
     /// Lemmas in the order they were last looked at, the most recent last.
-    @ObservationIgnored private var usoQuietas: [String] = []
-    @ObservationIgnored private var usoVivas: [String] = []
+    @ObservationIgnored private var usoChicas: [String] = []
+    @ObservationIgnored private var usoGrandes: [String] = []
     @ObservationIgnored private var estampas: [String: Task<CGImage?, Never>] = [:]
     @ObservationIgnored private var usoEstampas: [String] = []
     private let voz = Voz()
@@ -26,10 +26,10 @@ import UniformTypeIdentifiers
     public var callado = ProcessInfo.processInfo.environment["BARAJA_CALLADO"] == "1"
 
     #if os(iOS)
-    // A still picture is 1.5 MB, a moving one 23 to 46 MB, a small finished card 1.7 MB.
-    static let cabenQuietas = 30, cabenVivas = 3, cabenEstampas = 24
+    // A small picture is about 1.5 MB, a big one 4, a small finished card 1.7.
+    static let cabenChicas = 30, cabenGrandes = 5, cabenEstampas = 24
     #else
-    static let cabenQuietas = 200, cabenVivas = 4, cabenEstampas = 0
+    static let cabenChicas = 200, cabenGrandes = 4, cabenEstampas = 0
     #endif
 
     /// `pinta` starts painting every card at once.
@@ -41,53 +41,49 @@ import UniformTypeIdentifiers
         // The first launch after an installation paints every small card and puts it on disk.
         Task { for c in cartas where !Self.enDisco(archivo(c)) { _ = await estampa(c); try? await Task.sleep(for: .milliseconds(30)) } }
         #else
-        for c in cartas { _ = quieta(c) }
+        for c in cartas { _ = pintura(c) }
         #endif
     }
 
-    /// The still picture. The first call starts painting it, and the view that asked is drawn again when it is ready.
-    public func quieta(_ c: Carta) -> Pintura? {
-        Self.usa(c.lema, &usoQuietas); pinta(c, viva: false)
-        return quietas[c.lema]
-    }
-    /// The moving picture, in the same way.
-    public func viva(_ c: Carta) -> Pintura? {
-        Self.usa(c.lema, &usoVivas); pinta(c, viva: true)
-        return vivas[c.lema]
+    /// The picture, at the size for a table or a shelf, or for an open card. The first call starts painting it, and the view that asked is drawn again when it is ready.
+    public func pintura(_ c: Carta, grande: Bool = false) -> Pintura? {
+        if grande { Self.usa(c.lema, &usoGrandes) } else { Self.usa(c.lema, &usoChicas) }
+        pinta(c, grande: grande)
+        return grande ? grandes[c.lema] ?? chicas[c.lema] : chicas[c.lema]
     }
 
     private static func usa(_ l: String, _ uso: inout [String]) {
         if uso.last != l { uso.removeAll { $0 == l }; uso.append(l) }
     }
 
-    private func pinta(_ c: Carta, viva: Bool) {
-        guard let col = coleccion, pintando.insert("\(c.lema)\(viva)").inserted else { return }
+    private func pinta(_ c: Carta, grande: Bool) {
+        guard let col = coleccion, pintando.insert("\(c.lema)\(grande)").inserted else { return }
         let desgaste = memoria.desgaste(c.lema)
-        Task.detached(priority: viva ? .userInitiated : .utility) {
+        Task.detached(priority: grande ? .userInitiated : .utility) {
             do {
-                let p = try Pintura(col.arte(c), viva: viva, escala: viva ? 2 : 1.25, desgaste: desgaste)
-                await MainActor.run { if viva { self.guarda(c.lema, p, &self.vivas, &self.usoVivas, Self.cabenVivas, viva) } else { self.guarda(c.lema, p, &self.quietas, &self.usoQuietas, Self.cabenQuietas, viva) } }
+                let p = try Pintura(col.arte(c), escala: grande ? 2 : 1.25, desgaste: desgaste)
+                await MainActor.run { if grande { self.guarda(c.lema, p, &self.grandes, &self.usoGrandes, Self.cabenGrandes, grande) } else { self.guarda(c.lema, p, &self.chicas, &self.usoChicas, Self.cabenChicas, grande) } }
             } catch { await MainActor.run { self.fallo = "\(error)" } }
         }
     }
 
     /// Keeps a picture, and lets go of the ones not looked at for longest.
-    private func guarda(_ l: String, _ p: Pintura, _ caja: inout [String: Pintura], _ uso: inout [String], _ caben: Int, _ viva: Bool) {
+    private func guarda(_ l: String, _ p: Pintura, _ caja: inout [String: Pintura], _ uso: inout [String], _ caben: Int, _ grande: Bool) {
         caja[l] = p
-        while uso.count > caben { let v = uso.removeFirst(); caja[v] = nil; pintando.remove("\(v)\(viva)") }
+        while uso.count > caben { let v = uso.removeFirst(); caja[v] = nil; pintando.remove("\(v)\(grande)") }
     }
 
     /// Writes an answer down, and restores or wears the picture of its word.
     public func anota(_ r: Respuesta) {
         diario.escribe(r, en: "formas.jsonl"); memoria.anota(r)
         guard r.intento == 1, let col = coleccion, let c = col.cartas.first(where: { $0.lema == r.carta }) else { return }
-        vivas[c.lema] = nil; pintando.remove("\(c.lema)true"); estampas[c.lema] = nil
-        guard quietas[c.lema] != nil else { return }
+        grandes[c.lema] = nil; pintando.remove("\(c.lema)true"); estampas[c.lema] = nil
+        guard chicas[c.lema] != nil else { return }
         // The old picture stays until the new one is dry.
         let desgaste = memoria.desgaste(c.lema)
         Task.detached(priority: .utility) {
-            guard let p = try? Pintura(col.arte(c), viva: false, escala: 1.25, desgaste: desgaste) else { return }
-            await MainActor.run { if self.quietas[c.lema] != nil { self.quietas[c.lema] = p } }
+            guard let p = try? Pintura(col.arte(c), escala: 1.25, desgaste: desgaste) else { return }
+            await MainActor.run { if self.chicas[c.lema] != nil { self.chicas[c.lema] = p } }
         }
     }
 
@@ -101,7 +97,7 @@ import UniformTypeIdentifiers
         let t = Task<CGImage?, Never> {
             let u = archivo(c), desgaste = memoria.desgaste(c.lema)
             if let i = await Task.detached(operation: { Self.lee(u) }).value { return i }
-            guard let col = coleccion, let p = try? await Task.detached(operation: { try Pintura(col.arte(c), viva: false, escala: 1.25, desgaste: desgaste) }).value else { return nil }
+            guard let col = coleccion, let p = try? await Task.detached(operation: { try Pintura(col.arte(c), escala: 1.25, desgaste: desgaste) }).value else { return nil }
             let i = autoreleasepool { let r = ImageRenderer(content: CartaView(c, p).background(Marco.mesa)); r.scale = 1.5; r.isOpaque = true; return r.cgImage }
             guard let i else { return nil }
             Task.detached(priority: .utility) { Self.escribe(i, u) }

@@ -95,7 +95,7 @@ do {
     case "cartas":
         let col = try Coleccion(dir), cs = lemas.isEmpty ? col.cartas : col.cartas.filter { lemas.contains($0.lema) }
         let im: [CGImage] = try cs.map { c in try MainActor.assumeIsolated {
-            let p = try Pintura(col.arte(c), viva: false)
+            let p = try Pintura(col.arte(c))
             let r = ImageRenderer(content: CartaView(c, p)); r.scale = 2
             guard let i = r.cgImage else { throw Fallo("\(c.lema): no image") }
             return i
@@ -110,7 +110,7 @@ do {
     case "memoria":
         let col = try Coleccion(dir), c = col.cartas.first { $0.lema == lemas[0] }!
         let im: [CGImage] = try [0.0, 0.35, 0.7, 1.0].map { w in try MainActor.assumeIsolated {
-            let r = ImageRenderer(content: CartaView(c, try Pintura(col.arte(c), viva: false, desgaste: w))); r.scale = 2; return r.cgImage!
+            let r = ImageRenderer(content: CartaView(c, try Pintura(col.arte(c), desgaste: w))); r.scale = 2; return r.cgImage!
         } }
         try guarda(hoja(im, columnas: 4, ancho: 480), op["-o"] ?? "out/memoria.png")
     case "revisa":

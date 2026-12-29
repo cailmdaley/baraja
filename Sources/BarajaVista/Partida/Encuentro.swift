@@ -104,21 +104,21 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
     }
     /// The match that was left half played, if there is one and the cards haven't changed since.
     public convenience init?(retoma taller: Taller) {
-        guard let a = taller.diario.apunte, let col = taller.coleccion, a.version == Self.version(col) else { return nil }
+        guard var a = taller.diario.apunte, let col = taller.coleccion, a.version == Self.version(col) else { return nil }
         taller.diario.apunte = nil
         self.init(taller, try! Catalogo(col.cartas), a, ritmo: 1)
-        taller.diario.apunte = a
+        a.dejada = false; taller.diario.apunte = a
     }
     private init(_ taller: Taller, _ cat: Catalogo, _ a: Apunte, ritmo: Double) {
         self.taller = taller; self.cat = cat; apunte = a; self.ritmo = ritmo; rival = Rival(a.nivel)
         glosa = UserDefaults.standard.object(forKey: "glosa") as? Bool ?? true; deMemoria = UserDefaults.standard.bool(forKey: "deMemoria")
         p = Partida(cat, a.mazos.map { $0.map { cat.indice[$0]! } }, empieza: a.empieza, semilla: a.semilla, cuenta: true)
         for x in a.acciones { p.haz(x) }
-        for c in taller.coleccion!.cartas where c.ficha == true { _ = taller.quieta(c) }
+        for c in taller.coleccion!.cartas where c.ficha == true { _ = taller.pintura(c) }
     }
     public func empieza() { Task { await corre() } }
     /// Leaves the match where it is; it can be taken up again.
-    func deja() { dejada = true; sigue() }
+    func deja() { dejada = true; if resultado == nil, ritmo > 0 { apunte.dejada = true; taller.diario.apunte = apunte }; sigue() }
 
     // MARK: what is going on
 
@@ -451,7 +451,6 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
         case .decir(let f):
             let d = p.dicha(f, 1), q = Lengua.piezas(d, p)
             h = Habla(id: nueva(), de: 1, piezas: q, es: Lengua.une(q), en: Lengua.english(d, p, tapada: d.si), tapada: d.si, señala: d.si ? [] : Set(d.sujetos + (d.objeto.criatura.map { [$0] } ?? [])), actúan: d.si ? [] : actúan(d))
-            if cat[d.carta].tipo == .Criatura { efectos.prepara(carta(d.carta), taller) }
         case .coger(let o, let c): let q = Lengua.coge(c, o, p); h = Habla(id: nueva(), de: 1, piezas: q, es: Lengua.une(q), en: Lengua.picks(c, o, p), señala: [c, o], actúan: [c])
         case .atacar(let ids): let q = Lengua.ataca(ids, p); h = Habla(id: nueva(), de: 1, piezas: q, es: Lengua.une(q), en: Lengua.attacks(ids, p), señala: Set(ids), actúan: Set(ids))
         case .bloquear(let b) where !b.isEmpty:
@@ -494,7 +493,7 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
         var muertas: [Int: Int] = [:]
         for s in nuevos { if case .muere(let c, let de) = s { muertas[c * 2 + de, default: 0] += 1 } }
         for c in antes.mesa where antes.esCriatura(c) && q.indice(c.id) == nil {
-            if let n = muertas[c.carta * 2 + c.de], n > 0 { muertas[c.carta * 2 + c.de] = n - 1; efectos.arruina(c.id, taller.quieta(carta(c.carta))) }
+            if let n = muertas[c.carta * 2 + c.de], n > 0 { muertas[c.carta * 2 + c.de] = n - 1; efectos.arruina(c.id, taller.pintura(carta(c.carta))) }
         }
         for s in nuevos {
             switch s {
@@ -505,7 +504,6 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
         }
         withAnimation(.spring(duration: ritmo == 0 ? 0 : 0.45, bounce: 0.2)) { p = q }
         efectos.gesticulan(q.mesa.filter { q.esCriatura($0) && antes.indice($0.id) == nil }.map(\.id))
-        for c in Set(mano) where cat[c].tipo == .Criatura { efectos.prepara(carta(c), taller) }
         await efectos.vuelven(self)
         let pasa = nuevos.contains { if case .turno = $0 { return true }; return false }
         await pausa(g.isEmpty ? (pasa ? 0.25 : 0.45) : 0.9)
@@ -546,7 +544,7 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
         case .quién: .quién(p, a: 1, nivel: n, semilla: semilla)
         }
         guard let a else { return }
-        for c in a.casillas { _ = taller.quieta(carta(c.carta)) }
+        for c in a.casillas { _ = taller.pintura(carta(c.carta)) }
         withAnimation(.snappy) { pregunta = Pregunta(que: que, acertijo: a, frase: habla?.es ?? "") }
         let dice = a.pistas.map(\.es).joined(separator: " ")
         taller.di(dice)
