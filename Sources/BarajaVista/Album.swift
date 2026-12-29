@@ -73,10 +73,12 @@ public struct Album: View {
     @State var filtro: Estante?
     @State var jugando = false
     @State var drafteando = false
+    /// The question and the first match: shown once, and again from the ? button.
+    @State var bienvenida = false
     let escala: CGFloat = 0.72
 
     public var body: some View {
-        if jugando { PartidaView(taller) { withAnimation { jugando = false } } } else if drafteando { DraftView(taller) { withAnimation { drafteando = false } } } else { estantería }
+        if bienvenida { BienvenidaView(taller) { drafteando = true } sal: { withAnimation { bienvenida = false } } } else if jugando { PartidaView(taller) { withAnimation { jugando = false } } } else if drafteando { DraftView(taller) { withAnimation { drafteando = false } } } else { estantería }
     }
     private var estantería: some View {
         ZStack {
@@ -92,6 +94,7 @@ public struct Album: View {
                 HStack(spacing: 8) {
                     Button { withAnimation { drafteando = true } } label: { Text("Draft").font(Letra.titulo(18)).padding(.horizontal, 16).padding(.vertical, 5) }.buttonStyle(Tablilla(color: "azul"))
                     Button { withAnimation { jugando = true } } label: { Text("Jugar").font(Letra.titulo(18)).padding(.horizontal, 16).padding(.vertical, 5) }.buttonStyle(Tablilla(color: "rojo"))
+                    Button { withAnimation { bienvenida = true } } label: { Text("?").font(Letra.titulo(18)).padding(.horizontal, 11).padding(.vertical, 5) }.buttonStyle(Tablilla(color: "piedra")).accessibilityLabel("Cómo se juega")
                     ForEach(Estante.allCases, id: \.self) { e in
                         Button { withAnimation(.snappy) { filtro = filtro == e ? nil : e } } label: {
                             HStack(spacing: 6) {
@@ -116,7 +119,7 @@ public struct Album: View {
         .onKeyPress(.escape) { abre(nil); return .handled }
         .onKeyPress(.rightArrow) { mueve(1) }
         .onKeyPress(.leftArrow) { mueve(-1) }
-        .onAppear { if PartidaView.pendiente(taller) { jugando = true }; if let l = ProcessInfo.processInfo.environment["BARAJA_ABRE"] { abierta = taller.cartas.first { $0.lema == l } } }
+        .onAppear { if PartidaView.pendiente(taller) { jugando = true } else if taller.guia.magic == nil { bienvenida = true }; if let l = ProcessInfo.processInfo.environment["BARAJA_ABRE"] { abierta = taller.cartas.first { $0.lema == l } } }
     }
     func abre(_ c: Carta?) { withAnimation(.spring(duration: 0.35, bounce: 0.2)) { abierta = c } }
     func mueve(_ d: Int) -> KeyPress.Result {

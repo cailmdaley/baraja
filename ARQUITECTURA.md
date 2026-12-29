@@ -59,6 +59,10 @@ Grammar arrives by sets, as Magic's keywords do. Each set has its own piece of g
 
 Around the matches, later: a map of the Spanish-speaking world kept for weeks, where winning moves something and towns are places to talk.
 
+## The guide
+
+`Guia` explains the game. The app asks once whether you have played Magic (`BienvenidaView`; the ? in the album asks again), and each `Leccion` has a text for either answer. A lesson is a condition on the match or the draft: it shows the first time the condition holds, in any match, and is learned when you tap it away or do what it says. The first match (`Encuentro(guiado:)`) is an ordinary one with simple decks, a rival with ten lives, and a deal chosen with `baraja-cli guiado` for what comes up in it. After changing its cards or the rules, run that again and choose another deal if need be.
+
 ## Memory
 
 A picture shows how well its word is remembered. Freshly learned it is a restored fresco; as it slips away, the plaster falls (`Arte.pinta(desgaste:)`). Packs favor the words about to be lost.

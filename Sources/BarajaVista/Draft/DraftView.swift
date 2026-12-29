@@ -24,6 +24,7 @@ private struct MesaDraftView: View {
                 let k = max(0.8, min(1.5, min(g.size.width / 393, g.size.height / 720)))
                 VStack(spacing: 0) {
                     barra(k)
+                    if s.carta == nil { LeccionView(guia: taller.guia, leccion: taller.guia.toca(s), k: k) }
                     if s.fase == .mazo { MazoView(s: s, k: k, glosa: glosa) { n in let x = Encuentro(taller, draft: s.d, nivel: n); withAnimation { e = x } } } else { SobreView(s: s, k: k, glosa: glosa); pie(k) }
                 }
                 .blur(radius: s.carta == nil ? 0 : 10).allowsHitTesting(s.carta == nil)
@@ -135,10 +136,13 @@ private struct AbiertaView: View {
         GeometryReader { g in
             let k = max(0.8, min(1.4, min(g.size.width / 393, g.size.height / 720)))
             VStack(spacing: 10 * k) {
+                let l = s.taller.guia.toca(s)
                 if case .escribe = s.fase { escribe(g.size, k) } else {
-                    let z = min(1.25, (g.size.width - 30) / Marco.ancho, (g.size.height - 205 * k) / Marco.alto)
+                    let z = min(1.25, (g.size.width - 30) / Marco.ancho, (g.size.height - (l == nil ? 205 : 235) * k) / Marco.alto)
                     CartaView(c, s.taller.pintura(c, grande: true), interactiva: true, agitada: agitada, oculta: oculta).scaleEffect(z).frame(width: Marco.ancho * z, height: Marco.alto * z)
-                    leyenda(k); Spacer(minLength: 0); botones(k)
+                    leyenda(k, breve: l != nil)
+                    LeccionView(guia: s.taller.guia, leccion: l, k: k)
+                    Spacer(minLength: 0); botones(k)
                 }
             }.padding(.vertical, 10 * k).frame(maxWidth: .infinity, maxHeight: .infinity)
         }
@@ -150,7 +154,7 @@ private struct AbiertaView: View {
     }
 
     /// The card's word and rule in English. A word to remember keeps its meaning until it is asked for.
-    @ViewBuilder private func leyenda(_ k: CGFloat) -> some View {
+    @ViewBuilder private func leyenda(_ k: CGFloat, breve: Bool) -> some View {
         VStack(spacing: 3 * k) {
             if case .llega(let g) = s.fase {
                 Rotulo(es: g ? "Llega gastada" : "¡Es tuya!", en: g ? "It arrives worn, and costs one more until you’ve said it \(Ejemplar.paraRestaurar) times without a mistake." : "It’s yours, good as new.", glosa: true, letra: 21 * k)
@@ -161,7 +165,7 @@ private struct AbiertaView: View {
                     if !oculta { Button { s.taller.di(c.palabra) } label: { HStack(spacing: 6) { Text(c.palabra).font(Letra.titulo(22 * k)); Image(systemName: "speaker.wave.2.fill").font(.system(size: 13 * k)).opacity(0.7) } }.buttonStyle(.plain).foregroundStyle(Color(pigmento: "amarillo")) }
                     Text(c.en).font(Letra.cursiva(20 * k))
                 }
-                if glosa { Text(c.regla.en).font(Letra.texto(14.5 * k)).opacity(0.85).multilineTextAlignment(.center).lineLimit(3).minimumScaleFactor(0.8) }
+                if glosa, !breve { Text(c.regla.en).font(Letra.texto(14.5 * k)).opacity(0.85).multilineTextAlignment(.center).lineLimit(3).minimumScaleFactor(0.8) }
             }
         }.padding(.horizontal, 20).multilineTextAlignment(.center)
     }
@@ -194,7 +198,7 @@ private struct AbiertaView: View {
         let h = min(260 * k, max(90, t.height - 235 * k))
         Cuadro(c: c, taller: s.taller).frame(width: h * 4 / 3, height: h).clipShape(RoundedRectangle(cornerRadius: 8)).overlay { RoundedRectangle(cornerRadius: 8).strokeBorder(Color(pigmento: "tinta"), lineWidth: 3) }
         if en { Text(c.en).font(Letra.cursiva(20 * k)).frame(height: 28 * k) } else { Button { en = true } label: { Text("What does it mean?").font(Letra.cursiva(17 * k)).underline().frame(height: 28 * k) }.buttonStyle(.plain).opacity(0.8) }
-        if let a = s.aviso { AvisoView(a: a, k: k).padding(.horizontal, 16) } else { Rotulo(es: "¿Cómo se dice?", en: c.clase == "nombre" ? "Write the word with its article, accents and all" : "Write the word, accents and all", glosa: glosa, letra: 20 * k) }
+        if let a = s.aviso { AvisoView(a: a, k: k).padding(.horizontal, 16) } else if let l = s.taller.guia.toca(s) { LeccionView(guia: s.taller.guia, leccion: l, k: k) } else { Rotulo(es: "¿Cómo se dice?", en: c.clase == "nombre" ? "Write the word with its article, accents and all" : "Write the word, accents and all", glosa: glosa, letra: 20 * k) }
         HStack(spacing: 8 * k) {
             TextField("", text: $escrito).textFieldStyle(.plain).font(Letra.titulo(24 * k)).foregroundStyle(Color(pigmento: "tinta")).autocorrectionDisabled().focused($foco).onSubmit(manda)
                 .background(alignment: .leading) { if escrito.isEmpty { Text(c.clase == "nombre" ? "el… / la…" : "…").font(Letra.cursiva(22 * k)).foregroundStyle(Color(pigmento: "tinta").opacity(0.45)) } }

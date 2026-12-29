@@ -61,6 +61,7 @@ struct MesaView: View {
                 lado(0, k).frame(maxHeight: .infinity)
             } else {
             lado(1, k).frame(maxHeight: .infinity)
+            LeccionView(guia: e.taller.guia, leccion: e.taller.guia.toca(e), k: k).frame(maxWidth: .infinity).background { Muralla(color: pared(1), semilla: 6).overlay(Color.black.opacity(0.4)) }
             if let q = e.pregunta {
                 FraseView(e: e, k: k, mira: $mira).frame(height: 130 * k)
                 VStack(spacing: 0) { AcertijoView(e: e, q: q).frame(maxHeight: 430 * k); Group { if q.elegida != nil { acierto(q, k) } }.frame(height: 78 * k) }
@@ -87,6 +88,7 @@ struct MesaView: View {
         return HStack(spacing: 0) {
             VStack(spacing: 0) { lado(1, k).frame(maxHeight: .infinity); lado(0, k).frame(maxHeight: .infinity) }.frame(width: s.width * 0.5)
             VStack(spacing: 0) {
+                if !escribe { LeccionView(guia: e.taller.guia, leccion: e.taller.guia.toca(e), k: k * 0.85) }
                 FraseView(e: e, k: k * (escribe ? 0.7 : 0.92), mira: $mira).frame(maxHeight: escribe ? 74 * k : .infinity).onTapGesture { tocaFrase() }
                 if let q = e.pregunta { AcertijoView(e: e, q: q).frame(height: s.height * 0.5); if q.elegida != nil { acierto(q, k * 0.8) } } else { ZStack { abajo(k) }.frame(height: (escribe ? 120 : 176) * k); if escribe { Spacer(minLength: 0) } }
             }.background { oscura }

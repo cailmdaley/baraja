@@ -108,6 +108,16 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
         let a = Apunte(mios: mio.colores, suyos: suyo.colores, nivel: nivel, mazos: mazos, empieza: Int(semilla / 7 % 2), semilla: semilla, version: Self.version(col))
         self.init(taller, try! Catalogo(col.cartas, mazos: mazos), a, ritmo: ritmo)
     }
+    /// The first match: few cards, simple ones, a rival with ten lives, and a good hand to begin with.
+    public convenience init(guiado taller: Taller, semilla: UInt64 = Encuentro.semillaGuiada, ritmo: Double = 1) {
+        func mazo(_ s: String) -> [String] { s.split(separator: " ").flatMap { let x = $0.split(separator: ":"); return Array(repeating: String(x[0]), count: Int(x[1])!) } }
+        let mazos = [mazo("perro:4 loba:4 oso:3 hombre:3 caballo:3 morder:3 golpear:2 fuerte:2 campo:9 cocina:7"), mazo("soldado:4 ladrón:4 diablo:2 toro:2 abuela:3 hambre:1 cueva:8 volcán:8 pueblo:8")]
+        let col = taller.coleccion!
+        var a = Apunte(mios: [.verde, .rojo], suyos: [.negro, .rojo], nivel: .fácil, mazos: mazos.map { $0.map { $0.precomposedStringWithCanonicalMapping } }, empieza: 0, semilla: semilla, version: Self.version(col))
+        a.vidas = [20, 10]
+        self.init(taller, try! Catalogo(col.cartas), a, ritmo: ritmo)
+    }
+    public static let semillaGuiada: UInt64 = 15
     /// The match that was left half played, if there is one and the cards haven't changed since.
     public convenience init?(retoma taller: Taller) {
         guard var a = taller.diario.apunte, let col = taller.coleccion, a.version == Self.version(col) else { return nil }
@@ -118,7 +128,7 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
     private init(_ taller: Taller, _ cat: Catalogo, _ a: Apunte, ritmo: Double) {
         self.taller = taller; self.cat = cat; apunte = a; self.ritmo = ritmo; rival = Rival(a.nivel)
         glosa = UserDefaults.standard.object(forKey: "glosa") as? Bool ?? true; deMemoria = UserDefaults.standard.bool(forKey: "deMemoria")
-        p = Partida(cat, a.mazos.map { $0.map { cat.indice[$0]! } }, empieza: a.empieza, semilla: a.semilla, cuenta: true)
+        p = Partida(cat, a.mazos.map { $0.map { cat.indice[$0]! } }, empieza: a.empieza, semilla: a.semilla, cuenta: true, vidas: a.vidas ?? [20, 20])
         for x in a.acciones { p.haz(x) }
         for c in taller.coleccion!.cartas where c.ficha == true { _ = taller.pintura(c) }
     }

@@ -124,9 +124,9 @@ public struct Partida: Sendable {
     }
     mutating func anota(_ s: Suceso) { if cuenta { sucesos.append(s) } }
 
-    public init(_ cat: Catalogo, _ mazos: [[Int]], empieza: Int = 0, semilla: UInt64, cuenta: Bool = false) {
+    public init(_ cat: Catalogo, _ mazos: [[Int]], empieza: Int = 0, semilla: UInt64, cuenta: Bool = false, vidas: [Int] = [20, 20]) {
         self.cat = cat; self.cuenta = cuenta; azar = Azar(s: semilla); activo = empieza; decide = empieza
-        jugadores = mazos.map { Jugador(mazo: $0) }
+        jugadores = zip(mazos, vidas).map { Jugador(vida: $1, mazo: $0) }
         for j in 0...1 {
             jugadores[j].mazo.shuffle(using: &azar)
             reparte(j)

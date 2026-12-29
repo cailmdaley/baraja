@@ -21,6 +21,8 @@ import UniformTypeIdentifiers
     /// What the player has said and how well he remembers it: the more forgotten a word, the more worn its picture.
     public let diario = Diario()
     public private(set) var memoria: Memoria
+    /// What explains the game, a little at a time.
+    public let guia = Guia()
     /// No voice, for matches nobody is listening to. BARAJA_CALLADO=1 starts that way.
     public var callado = ProcessInfo.processInfo.environment["BARAJA_CALLADO"] == "1"
     /// Whether the player wants to hear the game. Kept from one day to the next.

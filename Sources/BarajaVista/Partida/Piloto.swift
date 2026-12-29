@@ -8,6 +8,8 @@ import SwiftUI
     /// How often it picks a wrong form first.
     var yerra = 0.15
     private(set) var pasos = 0
+    /// Called before each step.
+    var mira: () -> Void = {}
     private let cabeza = Rival()
     init(_ e: Encuentro) { self.e = e }
 
@@ -16,7 +18,7 @@ import SwiftUI
         var quieto = 0, antes = ""
         while e.resultado == nil {
             await e.pausa(0.7)
-            await paso(); pasos += 1
+            mira(); await paso(); pasos += 1
             let ahora = "\(e.p.sucesos.count) \(e.p.turno) \(e.modo) \(e.habla?.id ?? 0) \(e.ejercicio?.hechos.count ?? -1) \(e.ejercicio?.fallos.count ?? 0)"
             quieto = ahora == antes ? quieto + 1 : 0; antes = ahora
             if quieto > 400 { e.queja("stuck at \(ahora), waiting for \(e.p.espera), decides \(e.p.decide), draft \(String(describing: e.borrador?.carta)), missing \(String(describing: e.falta))"); return false }
@@ -106,8 +108,23 @@ import SwiftUI
     return q
 }
 
+/// The first match, played `n` times from each of several deals: how often it is won, and how long it is.
+@MainActor public func ensayaGuiado(_ semillas: ClosedRange<UInt64>, _ n: Int) async {
+    let t = Taller(pinta: false); t.callado = true; t.guia.magic = false
+    for s in semillas {
+        var g = 0, turnos = 0, vistas: [String] = []
+        for k in 0..<n {
+            let e = Encuentro(guiado: t, semilla: s, ritmo: 0), i = Piloto(e); i.yerra = 0.2; t.guia.olvida(); t.guia.magic = false
+            i.mira = { if let l = t.guia.toca(e) { if k == 0 { vistas.append("\(e.p.turno)\(l.id)") }; t.guia.aprende(l.id) } }
+            e.empieza(); _ = await i.juega(); if e.resultado?.gana == true { g += 1 }; turnos += e.p.turno; e.deja()
+        }
+        print("deal \(s): won \(g) of \(n), \(turnos / n / 2) turns each · \(vistas.joined(separator: " "))")
+    }
+}
+
 /// A match for trying things out, set up from the environment:
 /// BARAJA_SEMILLA and BARAJA_COLORES ("VN") choose the match, BARAJA_MAZO and BARAJA_MAZO_RIVAL its decks ("dónde perro campo campo", repeated to forty), BARAJA_SOLO=1 lets the computer play both sides, BARAJA_RITMO sets its pace.
+/// BARAJA_GUIADO=1 is the tutorial's match, BARAJA_GUIA=0…9 a page of its welcome, and BARAJA_MAGIC=0 or 1 who is being taught.
 /// BARAJA_DRAFT="9 escribe" shows a draft instead, at its ninth pick and in that phase: sobre, mira, pide, escribe, falla, gastada, repaso, vuelta, mazo.
 public struct PartidaDePrueba: View {
     let taller: Taller
@@ -115,7 +132,8 @@ public struct PartidaDePrueba: View {
     public init(_ taller: Taller) {
         self.taller = taller
         let v = ProcessInfo.processInfo.environment
-        if let s = v["BARAJA_SEMILLA"].flatMap(UInt64.init) {
+        if let m = v["BARAJA_MAGIC"] { taller.guia.olvida(); taller.guia.magic = m == "1" }
+        if v["BARAJA_GUIADO"] != nil { _e = State(initialValue: Encuentro(guiado: taller, ritmo: v["BARAJA_RITMO"].flatMap(Double.init) ?? 1)) } else if let s = v["BARAJA_SEMILLA"].flatMap(UInt64.init) {
             let m = (v["BARAJA_COLORES"] ?? "VN").compactMap { Mana($0) }
             _e = State(initialValue: Encuentro(taller, mios: m, nivel: v["BARAJA_NIVEL"].flatMap(Int.init).flatMap(Rival.Nivel.init) ?? .fácil, semilla: s, ritmo: v["BARAJA_RITMO"].flatMap(Double.init) ?? 1,
                                                   mazos: ["BARAJA_MAZO", "BARAJA_MAZO_RIVAL"].map { v[$0].map { let c = $0.precomposedStringWithCanonicalMapping.split(separator: " ").map(String.init); return (0..<40).map { c[$0 % c.count] } } }))
@@ -124,7 +142,7 @@ public struct PartidaDePrueba: View {
     public var body: some View {
         // A phone's status bar and home bar take their room.
         let teléfono = ProcessInfo.processInfo.environment["BARAJA_VENTANA"] == "393x852"
-        Group { if let x = ProcessInfo.processInfo.environment["BARAJA_DRAFT"] { DraftView(abre: { Sala(taller, prueba: x) }) {} } else { PartidaView(taller, encuentro: e) } }.safeAreaPadding(.top, teléfono ? 59 : 0).safeAreaPadding(.bottom, teléfono ? 34 : 0)
+        Group { if let g = ProcessInfo.processInfo.environment["BARAJA_GUIA"], let n = Int(g) { BienvenidaView(taller, paso: n, alDraft: {}, sal: {}) } else if let x = ProcessInfo.processInfo.environment["BARAJA_DRAFT"] { DraftView(abre: { Sala(taller, prueba: x) }) {} } else { PartidaView(taller, encuentro: e) } }.safeAreaPadding(.top, teléfono ? 59 : 0).safeAreaPadding(.bottom, teléfono ? 34 : 0)
             .task { if ProcessInfo.processInfo.environment["BARAJA_SOLO"] == "1", let e { _ = await Piloto(e).juega() } }
     }
 }

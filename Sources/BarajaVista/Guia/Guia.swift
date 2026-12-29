@@ -1,0 +1,112 @@
+import Baraja
+import SwiftUI
+
+/// Something to know, told the first time it matters: one way for whoever has played Magic, another for whoever hasn't.
+struct Leccion: Identifiable, Equatable {
+    let id: String, magic: String, nuevo: String
+    init(_ id: String, magic: String, nuevo: String) { self.id = id; self.magic = magic; self.nuevo = nuevo }
+    init(_ id: String, _ ambos: String) { self.init(id, magic: ambos, nuevo: ambos) }
+}
+
+/// Who the player is, and what he has been told already. Kept on the device.
+@MainActor @Observable public final class Guia {
+    /// Whether he has played Magic; nil until he has been asked.
+    var magic: Bool? { didSet { UserDefaults.standard.set(magic, forKey: "magic") } }
+    private(set) var sabidas: Set<String> { didSet { UserDefaults.standard.set(Array(sabidas), forKey: "lecciones") } }
+    init() { magic = UserDefaults.standard.object(forKey: "magic") as? Bool; sabidas = Set(UserDefaults.standard.stringArray(forKey: "lecciones") ?? []) }
+
+    func aprende(_ id: String) { sabidas.insert(id) }
+    /// From the beginning again.
+    func olvida() { magic = nil; sabidas = [] }
+    func texto(_ l: Leccion) -> String { magic == true ? l.magic : l.nuevo }
+
+    private func primera(_ l: [(Bool, Leccion)]) -> Leccion? { magic == nil ? nil : l.first { $0.0 && !sabidas.contains($0.1.id) }?.1 }
+
+    /// What to tell in a match, as it stands.
+    func toca(_ e: Encuentro) -> Leccion? {
+        if let x = e.ejercicio, !e.ocupado, x.actual != nil || x.escrito { return primera([(true, Self.hueco)]) }
+        if e.borrador != nil, !e.ocupado { return primera([(e.falta == .quien, Self.quien), (e.falta == .aQuien, Self.aQuien)]) }
+        let puede = Set(e.jugables.map { e.cat[$0].tipo })
+        func hay(_ t: Ficha.Tipo) -> Bool { puede.contains(t) }
+        switch e.modo {
+        case .escucha: return primera([(e.habla?.de == 1, Self.escucha)])
+        case .bloquear: return primera([(true, Self.bloquear)])
+        case .truco: return primera([(true, Self.truco)])
+        case .principal: return primera([
+            (hay(.Lugar), Self.lugar), (hay(.Criatura), Self.criatura), (!e.puedenAtacar.isEmpty, Self.atacar),
+            (hay(.Verbo), Self.verbo), (hay(.Adjetivo), Self.adjetivo), (hay(.Objeto), Self.objeto), (hay(.Idea), Self.idea), (hay(.Pregunta), Self.pregunta),
+            (!e.p.haAtacado && puede.isEmpty && e.puedenAtacar.isEmpty, Self.fin),
+            (e.p.turno > 6, Self.leer), (e.p.turno > 8 && !puede.isEmpty, Self.pequeñas), (e.p.turno > 10 && !puede.isEmpty, Self.memoria),
+        ])
+        default: return nil
+        }
+    }
+    static let lugar = Leccion("lugar", magic: "Places are lands: one each turn. Tap one in your hand and say where you’re going.",
+        nuevo: "Everything you do costs *maná*, and places give it. You can go to one place each turn. Tap a place in your hand: they have no cost.")
+    static let hueco = Leccion("hueco", magic: "Casting is saying it. Fill each gap with the form that agrees. A mistake never costs you the card.",
+        nuevo: "To play a card you say its sentence. Fill each gap with the word that fits. If you get it wrong you’re told why, and you never lose the card.")
+    static let criatura = Leccion("criatura", magic: "The lit cards are the ones you can pay for. Creatures are creatures: strength / toughness, and they can’t attack the turn they come.",
+        nuevo: "The lit cards are the ones you can pay for now. Tap an animal or a person: it comes to your side and fights for you. On *2/3*, the 2 is how hard it hits and the 3 is how much it takes to kill it.")
+    static let atacar = Leccion("atacar", magic: "Tap creatures to declare attackers. One attack a turn; attackers tap, blocks are the rival’s.",
+        nuevo: "This one arrived on an earlier turn, so it can attack. Tap it. If nobody stops it, your rival loses as many lives as its first number. After attacking it rests, and can’t defend you until your next turn.")
+    static let fin = Leccion("fin", magic: "Nothing more to do: end the turn.", nuevo: "Nothing more you can do now. End your turn with the button: your rival plays, and then you draw a card and your places give *maná* again.")
+    static let escucha = Leccion("escucha", "Your rival speaks too. Tap the sentence for its English, and *Sigue* to see it happen.")
+    static let bloquear = Leccion("bloquear", magic: "Blocks: tap your creature, then the attacker it stops. Several can stop the same one.",
+        nuevo: "You’re being attacked. Tap one of your creatures, then the attacker it should stop: they hit each other, and one that takes as much damage as its second number dies. Or don’t block, and lose lives instead.")
+    static let truco = Leccion("truco", magic: "After blocks comes the only instant window: interjections, and adjectives with *estar*.",
+        nuevo: "Before the blows land, you can still say something quick to change how the fight ends. If you’d rather keep it, tap *Nada*.")
+    static let quien = Leccion("quien", magic: "Verbs are sorceries with an actor: tap the creature of yours that does it.", nuevo: "A verb needs somebody to do it. Tap one of your creatures.")
+    static let aQuien = Leccion("aQuien", magic: "Now its target.", nuevo: "And somebody it happens to. Tap a creature.")
+    static let verbo = Leccion("verbo", magic: "A verb is a sorcery, but one of your creatures does it. It isn’t an attack, so the creature doesn’t tap.",
+        nuevo: "A verb makes something happen once, and then the card is gone. *Morder*, to bite, lets your creature hurt another without attacking.")
+    static let adjetivo = Leccion("adjetivo", magic: "Adjectives with *ser* are auras; with *estar* they’re instants.", nuevo: "An adjective changes a creature. With *es* it’s for good; with *está* it’s only for this turn, so it’s best in a fight.")
+    static let objeto = Leccion("objeto", magic: "Things are artifacts. A dropped sword stays: another creature can pick it up for 1.", nuevo: "Things help whoever has them, or you. Hold the card to read what this one does.")
+    static let idea = Leccion("idea", magic: "Ideas are enchantments and sorceries.", nuevo: "Ideas change the whole table, or how a creature feels. Hold the card to read what this one does.")
+    static let pregunta = Leccion("pregunta", "A question gets an answer in clues. Understand it, and you get what you asked for.")
+    static let leer = Leccion("leer", "Hold any card to read it, in your hand or on the table. Tap its text for the English.")
+    static let pequeñas = Leccion("pequeñas", magic: "*Dos*, *siempre* and *si* aren’t in your deck: they’re kickers any sentence can take. They show up beside it when you have the mana.",
+        nuevo: "With mana to spare you can say more. When *dos*, *siempre* or *si* appears under a sentence, tap it: it happens twice, or every turn, or waits as a trap.")
+    static let memoria = Leccion("memoria", "Want more? The pencil hides the forms and you write the whole sentence. The first one each turn earns a drop of ink: one mana of any color.")
+
+    /// What to tell in a draft.
+    func toca(_ s: Sala) -> Leccion? {
+        switch s.fase {
+        case .sobre: primera([(true, Self.sobre), (s.d.tomas.count > 0, Self.conocidas), (s.d.tomas.count > 4, Self.colores)])
+        case .mira: primera([(!s.pide, Self.mira)])
+        case .escribe(let n): primera([(n == 1, Self.escribe)])
+        case .repaso(let v): primera([(!v, Self.repaso)])
+        case .mazo: primera([(true, Self.mazo)])
+        case .llega: nil
+        }
+    }
+    static let sobre = Leccion("sobre", magic: "A real draft: eight players, three packs of fourteen, and the other seven are after their own colors. Tap a card to meet its word.",
+        nuevo: "This is how you get your cards. Eight players each open a pack, keep one card and pass the rest on. By the end you’ll have forty-two, enough to build your own deck. Tap a card to look at it.")
+    static let mira = Leccion("mira", magic: "The first time, its name is free. The next time you’ll have to write it.",
+        nuevo: "Top right is what it costs. If you’re not sure, take creatures: they win games. And remember the word: next time its name will be gone.")
+    static let conocidas = Leccion("conocidas", magic: "Names disappear once you’ve met them. Take a sure word, or gamble on a better card.",
+        nuevo: "The words you’ve met have lost their names. To take one of those you’ll have to write it, so a word you know is worth more.")
+    static let colores = Leccion("colores", magic: "Your colors so far are at the bottom. Tap them to see your cards.",
+        nuevo: "At the bottom is how many you have of each color. Each place gives one color of *maná*, so a deck works best with two. Which are your best two?")
+    static let escribe = Leccion("escribe", "If you miss you get a hint. Miss twice and it’s still yours, but worn: it costs one more until you’ve used it well.")
+    static let repaso = Leccion("repaso", "While the pack goes round: do you remember this one? Think of its word, then turn it over. Your answer only decides when you’ll see it again.")
+    static let mazo = Leccion("mazo", magic: "A suggested 23, and lands split by your costs. Swap as you like.",
+        nuevo: "We’ve picked your best two colors and twenty-three cards for you, and the places come by themselves. You can play right away, or tap cards to swap them.")
+}
+
+/// The guide's words, on the table. Goes when it is tapped, or when what it says has been done.
+struct LeccionView: View {
+    let guia: Guia, leccion: Leccion?, k: CGFloat
+    var body: some View {
+        Group {
+            if let l = leccion {
+                Button { withAnimation(.snappy) { guia.aprende(l.id) } } label: {
+                    HStack(alignment: .center, spacing: 8 * k) {
+                        AvisoView(a: guia.texto(l), k: k * 0.95)
+                        Image(systemName: "xmark").font(.system(size: 11 * k, weight: .bold)).opacity(0.7)
+                    }
+                }.buttonStyle(.plain).padding(.horizontal, 12 * k).padding(.vertical, 5 * k).id(l.id).transition(.opacity)
+            }
+        }
+        .onChange(of: leccion?.id) { antes, _ in if let antes { guia.aprende(antes) } }
+    }
+}

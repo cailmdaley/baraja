@@ -9,6 +9,9 @@ public struct Album: View {
     @State private var abierta: Carta?
     @State private var jugando = false
     @State private var drafteando = false
+    /// The question and the first match: shown once, and again from the ? button.
+    @State private var bienvenida = false
+    @State private var luegoDraft = false
     @State private var estante = Estante.blanco
     @AppStorage("cartasPorFila") private var porFila = 2
     @Namespace private var sitio
@@ -47,6 +50,7 @@ public struct Album: View {
                 HStack(spacing: 8) {
                     Button { drafteando = true } label: { Text("Draft").font(Letra.titulo(22)).frame(maxWidth: .infinity, minHeight: 50) }.buttonStyle(Tablilla(color: "azul"))
                     Button { jugando = true } label: { Text("Jugar").font(Letra.titulo(22)).frame(maxWidth: .infinity, minHeight: 50) }.buttonStyle(Tablilla(color: "rojo"))
+                    Button { bienvenida = true } label: { Text("?").font(Letra.titulo(22)).frame(width: 50, height: 50) }.buttonStyle(Tablilla(color: "piedra")).accessibilityLabel("Cómo se juega")
                 }.padding(.horizontal, 8)
                 HStack(spacing: 0) {
                     ForEach(Estante.allCases, id: \.self) { e in
@@ -61,11 +65,12 @@ public struct Album: View {
         .background(Marco.mesa)
         .simultaneousGesture(MagnifyGesture().onEnded { g in withAnimation(.snappy) { porFila = g.magnification > 1 ? 2 : 3 } })
         .fullScreenCover(item: $abierta) { c in Fichas(cartas: estantes.flatMap(\.cartas), taller: taller, lema: c.lema, sitio: sitio) }
+        .fullScreenCover(isPresented: $bienvenida, onDismiss: { if luegoDraft { luegoDraft = false; drafteando = true } }) { BienvenidaView(taller) { luegoDraft = true } sal: { bienvenida = false } }
         .fullScreenCover(isPresented: $drafteando) { DraftView(taller) { drafteando = false } }
         .fullScreenCover(isPresented: $jugando) { PartidaView(taller) { jugando = false } }
         .overlay { if let f = taller.fallo { Text(f).padding().background(.red).foregroundStyle(.white) } }
         .preferredColorScheme(.dark)
-        .onAppear { if PartidaView.pendiente(taller) { jugando = true }; if let l = ProcessInfo.processInfo.environment["BARAJA_ABRE"] { abierta = taller.cartas.first { $0.lema == l } } }
+        .onAppear { if PartidaView.pendiente(taller) { jugando = true } else if taller.guia.magic == nil { bienvenida = true }; if let l = ProcessInfo.processInfo.environment["BARAJA_ABRE"] { abierta = taller.cartas.first { $0.lema == l } } }
     }
 
     private func letrero(_ e: Estante, _ n: Int) -> some View {
