@@ -13,8 +13,8 @@
  "en": "murderer",
  "coste": "1N",
  "regla": {
-  "es": "El asesino mata a toda criatura a la que hiere.",
-  "en": "The murderer kills every creature he wounds."
+  "es": "El asesino mata a toda criatura a la que hace daño.",
+  "en": "The murderer kills any creature he deals damage to."
  },
  "sabor": {
   "es": "A tal punto cundía la matazón, que hasta los asesinos se asesinaron.",

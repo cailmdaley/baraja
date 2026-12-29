@@ -13,8 +13,8 @@
  "en": "mother",
  "coste": "3V",
  "regla": {
-  "es": "La madre no viene sola: trae a su hijo, 1/1.",
-  "en": "The mother doesn’t come alone: she brings her son, 1/1."
+  "es": "Cuando viene, trae a su hijo, 1/1.",
+  "en": "When she comes into play, she brings her son, 1/1."
  },
  "sabor": {
   "es": "El corazón de las madres vive en una sola tantas vidas como hijos tiene.",

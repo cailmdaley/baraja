@@ -12,8 +12,8 @@
  "en": "fire",
  "coste": "R",
  "regla": {
-  "es": "Quemas a una criatura o a tu rival: dos de daño.",
-  "en": "You burn a creature or your opponent: two damage."
+  "es": "El fuego hace dos de daño a una criatura o a tu rival.",
+  "en": "Fire deals two damage to a creature or to your opponent."
  },
  "sabor": {
   "es": "Tu fuego es, en resumen, una fuente de frío.",

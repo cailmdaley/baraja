@@ -60,6 +60,8 @@ public struct Coste: Codable, Hashable, Sendable, CustomStringConvertible {
 /// One word, and the card it becomes.
 public struct Carta: Codable, Identifiable, Hashable, Sendable {
     public var id: String { lema }
+    /// What it does, without what is written on it.
+    public var sinTextos: Carta { var c = self; c.en = ""; c.regla = Texto(es: "", en: ""); c.sabor = c.regla; return c }
     public var lema: String
     /// The name as printed on the card.
     public var titulo: String

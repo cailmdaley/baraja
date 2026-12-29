@@ -15,8 +15,8 @@
  "en": "to hit",
  "coste": "2R",
  "regla": {
-  "es": "Una criatura tuya golpea a una criatura rival con toda su fuerza. Por 2 más, golpean dos.",
-  "en": "One of your creatures hits an enemy creature with all its strength. For 2 more, two of them hit."
+  "es": "Una criatura tuya golpea a una de tu rival: le hace tanto daño como su fuerza. Por 2 más, golpean dos.",
+  "en": "One of your creatures hits one of your opponent’s: it deals damage equal to its strength. For 2 more, two of them hit."
  },
  "sabor": {
   "es": "¡La vida brota como un mar violento / donde la mano del amor golpea!",

@@ -44,6 +44,7 @@ struct MesaView: View {
         }
         // The keyboard covers the table instead of squeezing it; what is being written moves above it.
         .ignoresSafeArea(.keyboard)
+        .environment(\.dedo, e.taller.guia.magic == nil ? Dedo() : e.taller.guia.dedo(e.taller.guia.toca(e), e))
         .overlay { if let c = lee { LecturaView(c: c, taller: e.taller) { withAnimation(.snappy) { lee = nil } } } }
         .sheet(isPresented: $cronica) { CronicaView(e: e) }
         .sensoryFeedback(.impact(weight: .heavy), trigger: e.efectos.golpes)
@@ -187,7 +188,7 @@ struct MesaView: View {
         }
         if !es.isEmpty, e.ejercicio == nil, e.borrador == nil {
             Button { withAnimation(.snappy) { if e.modo == .escucha { e.sigue() } else { e.pasa() } } } label: { Rotulo(es: es, en: en, glosa: e.glosa, letra: 16 * k).padding(.horizontal, 12 * k).frame(minWidth: 96 * k, minHeight: 42 * k, maxHeight: 42 * k) }
-                .buttonStyle(Tablilla(color: color)).keyboardShortcut(.space, modifiers: []).fixedSize()
+                .buttonStyle(Tablilla(color: color)).keyboardShortcut(.space, modifiers: []).fixedSize().overlay(alignment: .bottomTrailing) { Señal(k: k) { $0.boton } }
         }
     }
     @ViewBuilder private func abajo(_ k: CGFloat) -> some View {
@@ -205,6 +206,14 @@ struct MesaView: View {
         return Button { e.sigue() } label: { Rotulo(es: es, en: en, glosa: e.glosa, letra: 19 * k).padding(.horizontal, 20 * k).frame(height: 54 * k) }
             .buttonStyle(Tablilla(color: bien ? "verde" : "piedra")).padding(10 * k)
     }
+}
+
+/// The guide's hand, where it is pointing here.
+struct Señal: View {
+    var k: CGFloat = 1
+    let aqui: (Dedo) -> Bool
+    @Environment(\.dedo) private var dedo
+    var body: some View { if aqui(dedo) { DedoView(letra: 30 * k).offset(x: 8 * k, y: 14 * k) } }
 }
 
 /// A waiting sentence, small. On the rival's, the plaster has taken the names.

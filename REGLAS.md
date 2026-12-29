@@ -65,7 +65,9 @@ Every color also has its own adjective: *blanco* keeps watch, *azul* flies, *neg
 
 As in Magic. Attackers tire. Each can be blocked by one creature or several, damage is dealt at once, and it heals at the end of the turn. After blocks, both players may say something quick: an interjection, or an adjective with *estar*.
 
-What creatures can do, on the card, is a verb in the present: *vuela* (flying), *golpea primero* (first strike), *es rápido* (haste), *vigila* (vigilance), *arrolla* (trample), *se escurre* (can't be blocked), *bebe sangre* (lifelink), *mata a toda criatura que hiere* (deathtouch).
+What creatures can do, on the card, is a verb in the present: *vuela* (flying), *golpea primero* (first strike), *es rápido* (haste), *vigila* (vigilance), *arrolla* (trample), *se escurre* (can't be blocked), *bebe sangre* (lifelink), *mata a toda criatura a la que hace daño* (deathtouch).
+
+The rules on the cards are worded as Magic words them, and each mechanic always says the same: *cuando viene* (when it comes into play), *cuando hace daño a tu rival* (when it deals damage to your opponent), *este turno*, *robas una carta*. The flavor text is where the words vary.
 
 ## Speaking well
 

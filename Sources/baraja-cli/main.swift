@@ -143,7 +143,7 @@ do {
         }
     case "pantalla":
         let m = (op["-t"] ?? "393x852").split(separator: "x").compactMap { Double($0) }
-        setenv("BARAJA_DIARIO", NSTemporaryDirectory() + "baraja-pantalla-\(getpid())", 1); setenv("BARAJA_CALLADO", "1", 1); if lemas.first == "guia" { setenv("BARAJA_GUIA", lemas[1], 1) } else if lemas.first == "partida" { if op["--semilla"] == nil { setenv("BARAJA_GUIADO", "1", 1) } else { setenv("BARAJA_SEMILLA", op["--semilla"]!, 1) }; setenv("BARAJA_MAGIC", "1", 1); if lemas.count > 1 { setenv("BARAJA_TURNO", lemas.dropFirst().joined(separator: " "), 1) } } else { setenv("BARAJA_DRAFT", lemas.joined(separator: " "), 1) }; setenv("BARAJA_VENTANA", op["-t"] ?? "393x852", 1)
+        setenv("BARAJA_DIARIO", NSTemporaryDirectory() + "baraja-pantalla-\(getpid())", 1); setenv("BARAJA_CALLADO", "1", 1); if lemas.first == "guia" { setenv("BARAJA_GUIA", lemas[1], 1) } else if lemas.first == "partida" { if op["--semilla"] == nil { setenv("BARAJA_GUIADO", "1", 1) } else { setenv("BARAJA_SEMILLA", op["--semilla"]!, 1) }; setenv("BARAJA_MAGIC", "1", 0); if lemas.count > 1 { setenv("BARAJA_TURNO", lemas.dropFirst().joined(separator: " "), 1) } } else { setenv("BARAJA_DRAFT", lemas.joined(separator: " "), 1) }; setenv("BARAJA_VENTANA", op["-t"] ?? "393x852", 1)
         NSApplication.shared.setActivationPolicy(.prohibited)
         let w = NSWindow(contentRect: NSRect(x: -9000, y: -9000, width: m[0], height: m[1]), styleMask: .borderless, backing: .buffered, defer: false), h = NSHostingView(rootView: PartidaDePrueba(Taller()).frame(width: m[0], height: m[1]))
         w.contentView = h; w.orderBack(nil)

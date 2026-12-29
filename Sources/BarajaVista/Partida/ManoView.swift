@@ -42,6 +42,7 @@ struct ManoView: View {
                 let x = CGFloat(i) - medio, sube = encima == i, giro = Double(x) * min(3.2, 18 / Double(max(1, n)))
                 CartaMano(c: e.carta(c), taller: e.taller, ancho: w, apagada: e.modo != .nada && e.modo != .escucha && !jugables.contains(c))
                     .shadow(color: .black.opacity(0.5), radius: 4, x: -2, y: 2)
+                    .overlay { Señal(k: 1.2) { $0.carta == i } }
                     // Accessibility finds each card by the part of it that shows.
                     .contentShape(.accessibility, Tira(ancho: i == m.count - 1 ? w : min(w, paso)))
                     .rotationEffect(.degrees(sube ? 0 : giro)).scaleEffect(sube ? 1.12 : 1, anchor: .bottom)

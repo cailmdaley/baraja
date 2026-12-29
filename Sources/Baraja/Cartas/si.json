@@ -8,8 +8,8 @@
  "en": "if",
  "coste": "",
  "regla": {
-  "es": "Eliges una criatura rival. El resto de la frase espera: si ataca, se cumple, y robas una carta.",
-  "en": "You choose an enemy creature. The rest of the sentence waits: if it attacks, it comes true, and you draw a card."
+  "es": "Eliges una criatura de tu rival. El resto de la frase espera: si ataca, se cumple, y robas una carta.",
+  "en": "You choose one of your opponent’s creatures. The rest of the sentence waits: if it attacks, it comes true, and you draw a card."
  },
  "sabor": {
   "es": "…y si no, no.",

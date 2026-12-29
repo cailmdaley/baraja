@@ -13,8 +13,8 @@
  "en": "mermaid, siren",
  "coste": "3A",
  "regla": {
-  "es": "Cuando ataca, canta, y una criatura rival duerme durante su próximo turno.",
-  "en": "When she attacks, she sings, and an enemy creature sleeps through its next turn."
+  "es": "Cuando ataca, canta, y una criatura de tu rival duerme durante su próximo turno.",
+  "en": "When she attacks, she sings, and one of your opponent’s creatures sleeps through its next turn."
  },
  "sabor": {
   "es": "¡Sirena, cómo turba tu voz engañadora!",

@@ -13,8 +13,8 @@
  "en": "spider",
  "coste": "2V",
  "regla": {
-  "es": "La araña atrapa a las que vuelan y mata a toda criatura a la que hiere.",
-  "en": "The spider catches the ones that fly and kills every creature it wounds."
+  "es": "La araña atrapa a las que vuelan. Mata a toda criatura a la que hace daño.",
+  "en": "The spider can block fliers. It kills any creature it deals damage to."
  },
  "sabor": {
   "es": "Y he pensado en sus ojos invisibles, / los pilotos fatales de la araña.",

@@ -14,7 +14,7 @@
  "coste": "1R",
  "regla": {
   "es": "El soldado es rápido: puede atacar el turno en que viene.",
-  "en": "The soldier is fast: he can attack the turn he comes."
+  "en": "The soldier is fast: he can attack the turn he comes into play."
  },
  "sabor": {
   "es": "Soldado que huye sirve para otra guerra.",

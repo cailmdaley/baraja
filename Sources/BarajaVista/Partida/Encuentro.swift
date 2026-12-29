@@ -87,10 +87,11 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
 
     // MARK: starting
 
+    /// Changes when the rules or what a card does change, and a half-played match can't be replayed. Its words can change freely.
     static func version(_ col: Coleccion) -> String {
         let e = JSONEncoder(); e.outputFormatting = .sortedKeys
         var h: UInt64 = 0xcbf29ce484222325
-        for c in col.cartas { for b in (try? e.encode(c)) ?? Data() { h = (h ^ UInt64(b)) &* 0x100000001b3 } }
+        for c in col.cartas { for b in (try? e.encode(c.sinTextos)) ?? Data() { h = (h ^ UInt64(b)) &* 0x100000001b3 } }
         return "1-" + String(h, radix: 16)
     }
 
@@ -314,9 +315,9 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
         if modo == .responder { borrador = Borrador(carta: c, todas: []); ejercicio = haz(Lengua.piezas(p.dicha(Frase(carta: i), 0), p), .decir(Frase(carta: i)), "No."); dilo(); return true }
         if cat[c].tipo == .Lugar { ejercicio = haz(Lengua.ir(carta(c)), .ir(i), Lengua.going(carta(c))); if ejercicio!.huecos.isEmpty { dilo() }; return true }
         var b = Borrador(carta: c, todas: frases.filter { mano[$0.carta] == c })
-        // When there is only one enemy to act on, or one creature to do it, it goes in by itself.
-        if cat[c].tipo != .Pregunta, [.rival, .mia].contains(cat[c].objetivo), !cat[c].conSujeto || cat[c].objetivo == .rival, case let o = Set(b.todas.map(\.objeto)), o.count == 1 { b.objeto = o.first! }
-        if cat[c].conSujeto, case let s = Set(b.todas.map(\.sujetos)), s.count == 1 { b.sujetos = s.first! }
+        // When there is only one enemy to act on, or one creature to do it, it goes in by itself, once the player has learned to choose.
+        if !taller.guia.pendiente(Guia.aQuien(cat[c]).id), cat[c].tipo != .Pregunta, [.rival, .mia].contains(cat[c].objetivo), !cat[c].conSujeto || cat[c].objetivo == .rival, case let o = Set(b.todas.map(\.objeto)), o.count == 1 { b.objeto = o.first! }
+        if !taller.guia.pendiente("quienHace"), cat[c].conSujeto, case let s = Set(b.todas.map(\.sujetos)), s.count == 1 { b.sujetos = s.first! }
         borrador = b; prepara()
         return true
     }
@@ -340,7 +341,7 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
             } else {
                 bloqueos.removeAll { $0.quien == id }
                 let a = p.ataque.filter { bloquea(id, $0) }
-                if a.count == 1 { bloqueos.append(Bloqueo(quien: id, a: a[0])) } else { bloqueador = id }
+                if a.count == 1, !taller.guia.pendiente(Guia.aQuienBloquea.id) { bloqueos.append(Bloqueo(quien: id, a: a[0])) } else { bloqueador = id }
             }
             prepara()
         }
@@ -405,10 +406,19 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
                 if e.escrito, e.regalados.isEmpty, !p.jugadores[0].haEscrito { p.haz(.tinta); apunta(.tinta); efectos.numero("+1 tinta", .jugador(0), Color(pigmento: "celeste")); await pausa(0.5) }
                 if let q = qué(b.carta) { await pregunta(q, &f); a = .decir(f) }
             }
+            let antes = p
             await aplica(a); suelta()
+            if case .decir(let f) = a { cuentaDaño(antes, f) }
             if let b, e.fallos.isEmpty, e.intentos < 2 { for c in [b.carta] + b.adjetivos where carta(c).gastada == true { restaura(carta(c)) } }
             await corre()
         }
+    }
+    /// The first time a creature bites or hits another, the numbers behind what happened.
+    private func cuentaDaño(_ q: Partida, _ f: Frase) {
+        guard taller.guia.magic == false, taller.guia.pendiente("cuentas"), cat[q.jugadores[0].mano[f.carta]].hace(.golpea), f.sujetos.count == 1, let s = q.indice(f.sujetos[0]), let id = f.objeto.criatura, let o = q.indice(id) else { return }
+        taller.guia.aprende("cuentas")
+        let (n, t) = (q.cuerpo(q.mesa[s]).p, q.cuerpo(q.mesa[o]).t), quien = "*\(carta(q.mesa[s].carta).titulo)*", aQuien = "*\(carta(q.mesa[o].carta).titulo)*"
+        aviso = "\(quien) hits with \(n), and \(aQuien) can take \(t). " + (p.indice(id) == nil ? "So it’s dead, and your creature isn’t hurt." : "So it’s hurt but alive, and it heals when the turn ends.")
     }
     /// A worn card said without a mistake is a step nearer to being whole again, from the next match on.
     private func restaura(_ c: Carta) {

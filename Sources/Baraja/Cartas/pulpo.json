@@ -13,8 +13,8 @@
  "en": "octopus",
  "coste": "6AA",
  "regla": {
-  "es": "Cuando viene, abraza a todas las criaturas rivales, que duermen durante su próximo turno.",
-  "en": "When it comes, it hugs all the enemy creatures, and they sleep through their next turn."
+  "es": "Cuando viene, abraza a todas las criaturas de tu rival, que duermen durante su próximo turno.",
+  "en": "When it comes into play, it hugs all your opponent’s creatures, and they sleep through their next turn."
  },
  "sabor": {
   "es": "Más complicado que calzoncillos de pulpo.",

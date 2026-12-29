@@ -128,6 +128,7 @@ struct CosaView: View {
             else if nombrada { RoundedRectangle(cornerRadius: 12).strokeBorder(Color(pigmento: "blanco"), lineWidth: 3).padding(-3) }
             else if viva { Perlas(color: Color(pigmento: "amarillo"), r: 2, radio: 13).padding(-4) }
         }
+        .overlay { Señal { $0.mesa.contains(o) } }
         .rotationEffect(.degrees(c.girada ? 5 : 0))
         .shadow(color: .black.opacity(0.45), radius: 5, y: 3)
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("mesa")) } action: { e.efectos.marcos[o] = $0 }
@@ -227,6 +228,7 @@ struct JugadorView: View {
             }
             .frame(width: 42 * k, height: 42 * k)
             .overlay { if e.vivas.contains(.jugador(j)) { Perlas(color: Color(pigmento: "amarillo"), r: 2, radio: 30 * k).padding(-5) } else if e.borrador?.objeto == .jugador(j) { Circle().strokeBorder(Color(pigmento: "amarillo"), lineWidth: 4).padding(-5) } }
+            .overlay { Señal { $0.mesa.contains(.jugador(j)) } }
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("mesa")) } action: { e.efectos.marcos[.jugador(j)] = $0 }
             HStack(spacing: 5 * k) {
                 if j == 1 { cuenta(g.mano.count, "rectangle.portrait.on.rectangle.portrait.fill") }

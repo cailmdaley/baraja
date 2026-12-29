@@ -15,8 +15,8 @@
  "en": "to bite",
  "coste": "V",
  "regla": {
-  "es": "Una criatura tuya muerde a una criatura rival con toda su fuerza. Por 1 más, muerden dos.",
-  "en": "One of your creatures bites an enemy creature with all its strength. For 1 more, two of them bite."
+  "es": "Una criatura tuya muerde a una de tu rival: le hace tanto daño como su fuerza. Por 1 más, muerden dos.",
+  "en": "One of your creatures bites one of your opponent’s: it deals damage equal to its strength. For 1 more, two of them bite."
  },
  "sabor": {
   "es": "El tiempo es una lima que muerde sin hacer ruido.",
