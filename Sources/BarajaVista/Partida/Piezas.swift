@@ -173,11 +173,53 @@ struct Sueño: View {
     }
 }
 
-/// A player: life, cards, mana and ink.
+/// The places of one player, behind the creatures: the same word stacked, the spent ones turned on their side.
+/// Those that would pay for the sentence being made are lit.
+struct LugaresView: View {
+    let e: Encuentro, j: Int, k: CGFloat, lee: (Carta) -> Void
+    private var alto: CGFloat { 42 * k }
+    private var ancho: CGFloat { alto * 0.76 }
+    /// Where each place goes: its middle, from the left, in a row `cabe` wide at most.
+    private func sitios(_ l: [Lugar], _ cabe: CGFloat) -> [CGFloat] {
+        let orden = l.indices.sorted { (e.carta(l[$0].carta).da ?? "", l[$0].carta, l[$0].girado ? 1 : 0, $0) < (e.carta(l[$1].carta).da ?? "", l[$1].carta, l[$1].girado ? 1 : 0, $1) }
+        var x = [CGFloat](repeating: 0, count: l.count), fin: CGFloat = 0, antes: Int?
+        for i in orden {
+            let w = l[i].girado ? alto : ancho, junto = antes.map { l[$0].carta == l[i].carta && l[$0].girado == l[i].girado } ?? false
+            let izq = antes == nil ? 0 : junto ? fin - w + 11 * k : fin + 5 * k
+            x[i] = izq + w / 2; fin = izq + w; antes = i
+        }
+        let z = min(1, (cabe - alto) / max(1, fin - alto))
+        return x.map { ($0 - fin / 2) * z + cabe / 2 }
+    }
+    var body: some View {
+        let l = e.p.jugadores[j].lugares, paga = j == 0 && !e.ocupado ? e.coste.map { e.p.pagarían(0, $0) } ?? [] : []
+        GeometryReader { g in
+            let x = sitios(l, g.size.width)
+            ForEach(Array(l.enumerated()), id: \.offset) { i, s in
+                let c = e.carta(s.carta)
+                Cuadro(c: c, taller: e.taller).frame(width: ancho, height: alto)
+                    .overlay(alignment: .topLeading) { SimboloView(c.da == "*" ? nil : c.da.flatMap { Mana($0.first!) }, 14 * k).padding(2 * k) }
+                    .saturation(s.girado ? 0.4 : 1).brightness(s.girado ? -0.16 : 0)
+                    .clipShape(RoundedRectangle(cornerRadius: 4 * k))
+                    .overlay { RoundedRectangle(cornerRadius: 4 * k).strokeBorder(Color(pigmento: paga.contains(i) ? "amarillo" : "tinta"), lineWidth: paga.contains(i) ? 3 : 1.8) }
+                    .rotationEffect(.degrees(s.girado ? 90 : 0)).shadow(color: .black.opacity(0.4), radius: 2, x: -1, y: 1)
+                    .contentShape(Rectangle())
+                    .onTapGesture { if e.habla?.espera == true { e.sigue() } else { lee(c) } }
+                    .accessibilityElement(children: .ignore).accessibilityLabel("\(c.titulo)\(s.girado ? ", cansado" : "")").accessibilityAddTraits(.isButton)
+                    .position(x: x[i], y: g.size.height / 2).zIndex(x[i])
+                    .transition(.scale(scale: 0.4).combined(with: .opacity).combined(with: .offset(y: j == 0 ? 70 : -70)))
+            }
+        }
+        .frame(height: alto + 4 * k).padding(.horizontal, j == 0 ? 12 * k : 0)
+        .animation(.spring(duration: 0.35), value: l.map(\.girado)).animation(.easeOut(duration: 0.15), value: paga)
+    }
+}
+
+/// A player: life, cards and ink.
 struct JugadorView: View {
     let e: Encuentro, j: Int, k: CGFloat
     var body: some View {
-        let g = e.p.jugadores[j], fuentes = e.p.fuentes(j), m = min(20 * k, 178 * k / CGFloat(max(1, fuentes.count)) - 1)
+        let g = e.p.jugadores[j]
         HStack(spacing: 8 * k) {
             ZStack {
                 Circle().fill(Color(pigmento: "amarillo")); Circle().fill(Color(pigmento: "rojo")).padding(4 * k); Circle().strokeBorder(Color(pigmento: "tinta"), lineWidth: 2.2)
@@ -186,17 +228,12 @@ struct JugadorView: View {
             .frame(width: 42 * k, height: 42 * k)
             .overlay { if e.vivas.contains(.jugador(j)) { Perlas(color: Color(pigmento: "amarillo"), r: 2, radio: 30 * k).padding(-5) } else if e.borrador?.objeto == .jugador(j) { Circle().strokeBorder(Color(pigmento: "amarillo"), lineWidth: 4).padding(-5) } }
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("mesa")) } action: { e.efectos.marcos[.jugador(j)] = $0 }
-            VStack(alignment: .leading, spacing: 3 * k) {
-                HStack(spacing: 1) {
-                    ForEach(Array(fuentes.enumerated()), id: \.offset) { _, f in SimboloView(f.mana, m).opacity(f.libre ? 1 : 0.3).saturation(f.libre ? 1 : 0.3) }
-                    ForEach(0..<g.tinta, id: \.self) { _ in Gota().fill(Color(pigmento: "celeste")).overlay(Gota().stroke(Color(pigmento: "tinta"), lineWidth: 1.5)).frame(width: 12 * k, height: 17 * k) }
-                }.frame(height: 20 * k)
-                HStack(spacing: 5 * k) {
-                    if j == 1 { cuenta(g.mano.count, "rectangle.portrait.on.rectangle.portrait.fill") }
-                    cuenta(g.mazo.count, "square.stack.3d.up.fill")
-                    if e.p.corona == j { medalla("corona") }
-                    if e.p.siesta == j { medalla("siesta") }
-                }.frame(height: 14 * k)
+            HStack(spacing: 5 * k) {
+                if j == 1 { cuenta(g.mano.count, "rectangle.portrait.on.rectangle.portrait.fill") }
+                cuenta(g.mazo.count, "square.stack.3d.up.fill")
+                if e.p.corona == j { medalla("corona") }
+                if e.p.siesta == j { medalla("siesta") }
+                ForEach(0..<g.tinta, id: \.self) { _ in Gota().fill(Color(pigmento: "celeste")).overlay(Gota().stroke(Color(pigmento: "tinta"), lineWidth: 1.5)).frame(width: 12 * k, height: 17 * k) }
             }
         }
     }

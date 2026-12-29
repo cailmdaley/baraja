@@ -73,6 +73,7 @@ baraja memoria lema  [-o out/memoria.png]               one card from freshly re
 baraja gramatica [-n 20000]                             what the small words are worth in matches won
 baraja ensayo [-n 20]                                   matches played through the screen's own controls; what got stuck
 baraja pantalla "9 escribe" [-t 393x852] [-o out/pantalla.png]   a screen of the draft at a phone's size, without opening a window
+baraja pantalla partida 9 truco fuerte [--semilla 7]     a match at turn nine, where the player can say something quick, with that card picked
 baraja guiado [-n 20]                                   the tutorial's match from several deals: won how often, and what is explained when
 baraja fases lema    [-o out/fases.png]                 the motion loop of one picture, frame by frame
 baraja web           [-o out/web]                       the site's pictures, data and pages (needs avifenc)
@@ -142,7 +143,7 @@ do {
         }
     case "pantalla":
         let m = (op["-t"] ?? "393x852").split(separator: "x").compactMap { Double($0) }
-        setenv("BARAJA_DIARIO", NSTemporaryDirectory() + "baraja-pantalla-\(getpid())", 1); setenv("BARAJA_CALLADO", "1", 1); if lemas.first == "guia" { setenv("BARAJA_GUIA", lemas[1], 1) } else if lemas.first == "partida" { setenv("BARAJA_GUIADO", "1", 1) } else { setenv("BARAJA_DRAFT", lemas.joined(separator: " "), 1) }; setenv("BARAJA_VENTANA", op["-t"] ?? "393x852", 1)
+        setenv("BARAJA_DIARIO", NSTemporaryDirectory() + "baraja-pantalla-\(getpid())", 1); setenv("BARAJA_CALLADO", "1", 1); if lemas.first == "guia" { setenv("BARAJA_GUIA", lemas[1], 1) } else if lemas.first == "partida" { if op["--semilla"] == nil { setenv("BARAJA_GUIADO", "1", 1) } else { setenv("BARAJA_SEMILLA", op["--semilla"]!, 1) }; setenv("BARAJA_MAGIC", "1", 1); if lemas.count > 1 { setenv("BARAJA_TURNO", lemas.dropFirst().joined(separator: " "), 1) } } else { setenv("BARAJA_DRAFT", lemas.joined(separator: " "), 1) }; setenv("BARAJA_VENTANA", op["-t"] ?? "393x852", 1)
         NSApplication.shared.setActivationPolicy(.prohibited)
         let w = NSWindow(contentRect: NSRect(x: -9000, y: -9000, width: m[0], height: m[1]), styleMask: .borderless, backing: .buffered, defer: false), h = NSHostingView(rootView: PartidaDePrueba(Taller()).frame(width: m[0], height: m[1]))
         w.contentView = h; w.orderBack(nil)

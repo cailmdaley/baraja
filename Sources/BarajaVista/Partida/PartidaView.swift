@@ -67,9 +67,9 @@ struct MesaView: View {
                 VStack(spacing: 0) { AcertijoView(e: e, q: q).frame(maxHeight: 430 * k); Group { if q.elegida != nil { acierto(q, k) } }.frame(height: 78 * k) }
                     .frame(height: min(s.height * 0.58, 500 * k)).background { Muralla(color: "noche").overlay(Color.black.opacity(0.3)).ignoresSafeArea() }
             } else {
-                FraseView(e: e, k: k, mira: $mira).frame(height: (escribe ? 150 : 172) * k).onTapGesture { tocaFrase() }.zIndex(1)
+                FraseView(e: e, k: k, mira: $mira).frame(height: 150 * k).onTapGesture { tocaFrase() }.zIndex(1)
                 lado(0, k).frame(maxHeight: .infinity)
-                ZStack { abajo(k) }.frame(height: 188 * k).background { oscura }
+                ZStack { abajo(k) }.frame(height: 178 * k).background { oscura }
             }
             }
         }
@@ -105,8 +105,8 @@ struct MesaView: View {
         let cosas = e.p.mesa.filter { $0.de == j && $0.lleva == nil }.sorted { (e.p.esCriatura($0) ? 0 : 1, $0.id) < (e.p.esCriatura($1) ? 0 : 1, $1.id) }
         let barra = HStack(spacing: 8 * k) {
             JugadorView(e: e, j: j, k: k).contentShape(Rectangle()).onTapGesture { if j == 1 { e.tocaRival() } }
-            Spacer(minLength: 0)
-            if j == 1 { menu(k) } else { boton(k) }
+            // The rival's places fit beside his life; the player's bar has the button.
+            if j == 1 { lugares(1, k).frame(maxWidth: .infinity); menu(k) } else { Spacer(minLength: 0); boton(k) }
         }.padding(.horizontal, 12 * k).padding(.vertical, 5 * k)
         return VStack(spacing: 0) {
             #if os(macOS)
@@ -127,11 +127,14 @@ struct MesaView: View {
                     }
                 }.frame(maxWidth: .infinity, maxHeight: .infinity)
             }.zIndex(2)
-            if j == 0 { carteles(0, k); barra }
+            if j == 0 { lugares(0, k); carteles(0, k); barra }
         }
         .background { Muralla(color: pared(j), semilla: j * 4 + 2).overlay(Color.black.opacity(0.4)).ignoresSafeArea() }
         .contentShape(Rectangle()).onTapGesture { if e.habla?.espera == true { e.sigue() } }
         .zIndex(e.efectos.enElAire.contains { id in e.p.indice(id).map { e.p.mesa[$0].de == j } ?? false } ? 3 : 0)
+    }
+    @ViewBuilder private func lugares(_ j: Int, _ k: CGFloat) -> some View {
+        if !e.p.jugadores[j].lugares.isEmpty { LugaresView(e: e, j: j, k: k) { lee = $0 } }
     }
     /// Chooses what can be chosen now; anything else is read.
     private func toca(_ c: Cosa) { if e.habla?.espera == true { e.sigue() } else if !withAnimation(.snappy, { e.toca(c.id) }) { lee = e.carta(c.carta) } }

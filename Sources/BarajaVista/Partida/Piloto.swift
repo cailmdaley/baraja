@@ -125,6 +125,7 @@ import SwiftUI
 /// A match for trying things out, set up from the environment:
 /// BARAJA_SEMILLA and BARAJA_COLORES ("VN") choose the match, BARAJA_MAZO and BARAJA_MAZO_RIVAL its decks ("dónde perro campo campo", repeated to forty), BARAJA_SOLO=1 lets the computer play both sides, BARAJA_RITMO sets its pace.
 /// BARAJA_GUIADO=1 is the tutorial's match, BARAJA_GUIA=0…9 a page of its welcome, and BARAJA_MAGIC=0 or 1 who is being taught.
+/// BARAJA_TURNO="9 truco" starts it at turn nine, when the player can say something quick (principal, bloquear, truco, responder); a third word is a card he then picks.
 /// BARAJA_DRAFT="9 escribe" shows a draft instead, at its ninth pick and in that phase: sobre, mira, pide, escribe, falla, gastada, repaso, vuelta, mazo.
 public struct PartidaDePrueba: View {
     let taller: Taller
@@ -138,12 +139,24 @@ public struct PartidaDePrueba: View {
             _e = State(initialValue: Encuentro(taller, mios: m, nivel: v["BARAJA_NIVEL"].flatMap(Int.init).flatMap(Rival.Nivel.init) ?? .fácil, semilla: s, ritmo: v["BARAJA_RITMO"].flatMap(Double.init) ?? 1,
                                                   mazos: ["BARAJA_MAZO", "BARAJA_MAZO_RIVAL"].map { v[$0].map { let c = $0.precomposedStringWithCanonicalMapping.split(separator: " ").map(String.init); return (0..<40).map { c[$0 % c.count] } } }))
         }
+        if let x = v["BARAJA_TURNO"]?.split(separator: " ").map(String.init) { e?.adelanta(Int(x[0]) ?? 1, x.count > 1 ? x[1] : "principal"); if x.count > 2, let e { Task { try? await Task.sleep(for: .seconds(2)); e.elige(e.mano.firstIndex { e.carta($0).lema == x[2] } ?? e.mano.firstIndex { e.jugables.contains($0) && !e.carta($0).esLugar } ?? 0) } } }
     }
     public var body: some View {
         // A phone's status bar and home bar take their room.
         let teléfono = ProcessInfo.processInfo.environment["BARAJA_VENTANA"] == "393x852"
         Group { if let g = ProcessInfo.processInfo.environment["BARAJA_GUIA"], let n = Int(g) { BienvenidaView(taller, paso: n, alDraft: {}, sal: {}) } else if let x = ProcessInfo.processInfo.environment["BARAJA_DRAFT"] { DraftView(abre: { Sala(taller, prueba: x) }) {} } else { PartidaView(taller, encuentro: e) } }.safeAreaPadding(.top, teléfono ? 59 : 0).safeAreaPadding(.bottom, teléfono ? 34 : 0)
             .task { if ProcessInfo.processInfo.environment["BARAJA_SOLO"] == "1", let e { _ = await Piloto(e).juega() } }
+    }
+}
+
+extension Encuentro {
+    /// The computer plays both sides at once until turn `n`, or later, when the player is to decide what `modo` asks for.
+    func adelanta(_ n: Int, _ modo: String) {
+        for _ in 0..<4000 {
+            if case .fin = p.espera { return }
+            if p.turno >= n, p.decide == 0, "\(p.espera)".hasPrefix(modo) { return }
+            p.haz(rival.decide(p))
+        }
     }
 }
 
