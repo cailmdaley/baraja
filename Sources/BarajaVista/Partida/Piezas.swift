@@ -100,7 +100,7 @@ struct CosaView: View {
     var body: some View {
         let k = e.carta(c.carta), (p, t, r) = e.p.cuerpo(c), es = e.p.esCriatura(c), o = Objetivo.criatura(c.id)
         let viva = e.vivas.contains(o), elegida = e.borrador.map { $0.sujetos.contains(c.id) || $0.objeto == o } ?? (e.atacan.contains(c.id) || e.bloqueador == c.id || e.recoge == c.id || e.bloqueos.contains { $0.quien == c.id })
-        let nombrada = e.habla?.señala.contains(c.id) ?? false, letra = lado * 0.155
+        let nombrada = (e.habla?.señala ?? e.p.pila.last.map { e.hablaEnPila($0).señala } ?? []).contains(c.id), letra = lado * 0.155
         VStack(spacing: 0) {
             Cuadro(c: k, taller: e.taller, gesto: e.efectos.gestos[c.id]).frame(width: lado, height: lado * 0.78)
                 .overlay(alignment: .topLeading) { lleva }

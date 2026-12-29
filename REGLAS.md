@@ -12,14 +12,14 @@ You have 20 lives and a deck of 40 cards, 17 of them places. You draw seven. On 
 | animal, person | Criatura | *Viene una loba.* | a creature |
 | thing | Objeto | *La niña tiene una espada.* | an artifact, equipment |
 | idea | Idea | *Hay fiesta. La loba tiene hambre.* | an enchantment, a sorcery |
-| verb | Verbo | *La loba muerde al caballero.* | a sorcery with an actor |
+| verb | Verbo | *La loba muerde al caballero.* | a sorcery with an actor (some are instant) |
 | adjective with *ser* | Adjetivo | *El perro es negro.* | an aura: for good |
 | adjective with *estar* | Adjetivo | *El caballero está muerto.* | an instant: this turn's state, though death lasts |
 | adverb | Adverbio | *El toro nunca ataca ni bloquea.* | an aura |
 | interjection | Interjección | *¡Adiós, caballero!* | an instant |
 | question | Pregunta | *¿Dónde está la playa? ¿Qué tienes? ¿Quién ataca?* | a search, a discard, a creature put to sleep |
 
-A verb needs an actor: a creature of yours that is awake (*muerde*), or you (*leo un libro*).
+A verb needs an actor: a creature of yours that is awake (*muerde*), or you (*leo un libro*, *pienso*). Non-creature instants print *instantáneo* or *instantánea* on their type line; creatures with flash (*gato*, *ladrón*, *ángel*, *pez*, *araña*) say *Viene al instante (en cualquier momento)*. All of them carry a golden star in your hand.
 
 ## Grammar is not in the deck
 
@@ -70,11 +70,30 @@ It is the sentence said most often, so it is never the same twice in a row. A ma
 3. *La loba va al mar. La loba y el oso van… La loba y yo vamos… Voy al mar con la loba.*
 4. *Ya no estoy en el pueblo: estoy en el mar. Paso por el campo y llego al mar. Voy al mar a nadar*, and not *a preparar la cena*.
 
+## The stack
+
+Any sentence can be answered before it comes true by an instant or a flash creature, and that answer by another. The stack reads as an argument on the wall, and comes true from the last sentence back:
+
+> *El caballero golpea a la loba.*
+> *—Pero antes, la loba está fuerte.*
+> *—¡No!*
+
+If a sentence's target has left the table (or become too strong to eat) by the time it comes true, nothing happens (*No pasa nada: el caballero ya no está.*) and its cards go to the graveyard. *¡No!* targets any sentence on the stack, including another *¡No!*.
+
+Modeled on Magic Arena, the game stops only when you hold a quick card you can pay for with a legal target:
+
+- in response to a sentence on the stack,
+- after attackers are declared and before blocks (for flash blockers, removal, bounce, or waking a tapped defender),
+- after blockers are declared and before combat damage,
+- at the end of your rival's turn (for flash creatures, instant draw, or end-of-turn removal).
+
+A **Pass turn** (`>>`) button lets all remaining stops through for the rest of the rival's turn without skipping blocks. **Control total** (in the menu, off by default) stops at every window, including on top of your own sentences, for holding priority or bluffing.
+
 ## Attacking
 
-As in Magic. Attackers tire. Each can be blocked by one creature or several, damage is dealt at once, and it heals at the end of the turn. After blocks, both players may say something quick: an interjection, or an adjective with *estar*.
+As in Magic. Attackers tire. Each can be blocked by one creature or several, damage is dealt at once, and it heals at the end of the turn. Quick cards can be played both after attackers (before blocks) and after blocks (before damage).
 
-What creatures can do, on the card, is a verb in the present: *vuela* (flying), *golpea primero* (first strike), *es rápido* (haste), *vigila* (vigilance), *arrolla* (trample), *se escurre* (can't be blocked), *bebe sangre* (lifelink), *mata a toda criatura a la que hace daño* (deathtouch).
+What creatures can do, on the card, is a verb in the present: *vuela* (flying), *golpea primero* (first strike), *es rápido* (haste), *vigila* (vigilance), *arrolla* (trample), *se escurre* (can't be blocked), *bebe sangre* (lifelink), *mata a toda criatura a la que hace daño* (deathtouch), *viene al instante* (flash).
 
 The rules on the cards are worded as Magic words them, and each mechanic always says the same: *cuando viene* (when it comes into play), *cuando hace daño a tu rival* (when it deals damage to your opponent), *este turno*, *robas una carta*. The flavor text is where the words vary.
 
@@ -103,6 +122,6 @@ Power follows rarity because costs are set by playing. `baraja-cli simula` build
 
 | | common | uncommon | rare | mythic |
 |---|---|---|---|---|
-| points added when drawn, on average | 2.7 | 4.8 | 8.6 | 12.3 |
+| points added when drawn, on average | 2.8 | 4.1 | 8.6 | 13.4 |
 
-Every pair of colors wins between 46 and 52 percent, whoever starts wins 54.6 percent, and a match lasts about 10 turns each. A rival without *dos*, *siempre* and *si* loses 57 percent of the time, which is what grammar is worth. The computer is a simple player: it undervalues tricks, *no*, and anything that pays off late, so trust the numbers for creatures and spells that act at once, and your own matches for the rest.
+Every pair of colors wins between 47 and 54 percent, whoever starts wins 53.8 percent, and a match lasts about 10.4 turns each. A rival without *dos*, *siempre* and *si* loses 57 percent of the time, which is what grammar is worth. The computer is a simple player: it undervalues tricks, *no*, and anything that pays off late, so trust the numbers for creatures and spells that act at once, and your own matches for the rest.

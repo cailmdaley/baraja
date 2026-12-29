@@ -121,7 +121,7 @@ public struct CartaView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 5)).overlay(RoundedRectangle(cornerRadius: 5).stroke(tinta, lineWidth: 3))
 
             HStack {
-                Text(c.subtipo.map { "\(c.tipo) · \($0)" } ?? c.tipo).font(Letra.titulo(15)).foregroundStyle(tinta)
+                Text(c.lineaTipo).font(Letra.titulo(15)).foregroundStyle(tinta)
                 Spacer()
                 Rectangle().fill(Marco.rareza(c.rareza)).overlay(Rectangle().stroke(tinta, lineWidth: 1.6)).frame(width: 11, height: 11).rotationEffect(.degrees(45))
             }

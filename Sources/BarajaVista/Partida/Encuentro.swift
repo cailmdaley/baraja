@@ -64,6 +64,10 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
     /// An object on the table that someone is about to pick up.
     var recoge: Int?
     var pregunta: Pregunta?
+    /// Frozen presentation of every sentence currently on the stack, captured when it was said.
+    var enPila: [Int: Habla] = [:]
+    /// Auto-pass all priority windows for the rest of this turn (Arena's Pass Turn). Clears on the next turn.
+    var dejaPasar = false
     /// A comment, in English with Spanish between asterisks.
     var aviso: String?
     /// While a sentence is being carried out nothing can be chosen.
@@ -80,6 +84,7 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
 
     @ObservationIgnored private var toque: CheckedContinuation<Void, Never>?
     @ObservationIgnored private var cuenta = 0
+    @ObservationIgnored private var ultimoTurno = 0
     /// The way each player last went to a place, and the way he is about to.
     @ObservationIgnored private var ultimoViaje: [Lengua.Paso?] = [nil, nil]
     @ObservationIgnored private var porViajar: [Lengua.Paso?] = [nil, nil]
@@ -95,7 +100,7 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
         let e = JSONEncoder(); e.outputFormatting = .sortedKeys
         var h: UInt64 = 0xcbf29ce484222325
         for c in col.cartas { for b in (try? e.encode(c.sinTextos)) ?? Data() { h = (h ^ UInt64(b)) &* 0x100000001b3 } }
-        return "1-" + String(h, radix: 16)
+        return "2-" + String(h, radix: 16)
     }
 
     /// `mazos` replaces the decks with others, to see particular cards at work.
@@ -121,7 +126,7 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
         a.vidas = [20, 10]
         self.init(taller, try! Catalogo(col.cartas), a, ritmo: ritmo)
     }
-    public static let semillaGuiada: UInt64 = 15
+    public nonisolated static let semillaGuiada: UInt64 = 22
     /// The match that was left half played, if there is one and the cards haven't changed since.
     public convenience init?(retoma taller: Taller) {
         guard var a = taller.diario.apunte, let col = taller.coleccion, a.version == Self.version(col) else { return nil }
@@ -134,6 +139,8 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
         glosa = UserDefaults.standard.object(forKey: "glosa") as? Bool ?? true; deMemoria = UserDefaults.standard.bool(forKey: "deMemoria")
         p = Partida(cat, a.mazos.map { $0.map { cat.indice[$0]! } }, empieza: a.empieza, semilla: a.semilla, cuenta: true, vidas: a.vidas ?? [20, 20])
         for x in a.acciones { p.haz(x) }
+        ultimoTurno = p.turno
+        for d in p.pila { enPila[d.id] = construyeHabla(d, en: p) }
         for c in taller.coleccion!.cartas where c.ficha == true { _ = taller.pintura(c) }
     }
     public func empieza() { Task { await corre() } }
@@ -142,7 +149,7 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
 
     // MARK: what is going on
 
-    enum Modo: Equatable { case nada, escucha, principal, truco, bloquear, responder, pregunta, fin }
+    enum Modo: Equatable { case nada, escucha, principal, prioridad, bloquear, pregunta, fin }
     var modo: Modo {
         if resultado != nil { return .fin }
         if pregunta != nil { return .pregunta }
@@ -150,11 +157,24 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
         guard !ocupado, p.decide == 0 else { return .nada }
         switch p.espera {
         case .principal: return .principal
-        case .truco: return .truco
+        case .prioridad: return .prioridad
         case .bloquear: return .bloquear
-        case .responder: return .responder
+        case .pregunta: return .pregunta
         case .fin: return .fin
         }
+    }
+    var pasoPrioridad: Partida.Paso? { if case .prioridad(let paso) = p.espera { return paso }; return nil }
+    var enRespuesta: Bool { !p.pila.isEmpty }
+    var controlTotal: Bool { p.control[0] }
+    func hablaEnPila(_ d: Dicha) -> Habla { enPila[d.id] ?? construyeHabla(d, en: p) }
+    private func construyeHabla(_ d: Dicha, en q: Partida) -> Habla {
+        let esNo = cat[d.carta].hace(.contra)
+        let base = Lengua.piezas(d, q), ps = d.enRespuesta ? Lengua.respuesta(base, esNo: esNo) : base
+        let enBase = Lengua.english(d, q, tapada: d.si && d.de == 1)
+        let en = d.enRespuesta ? Lengua.englishRespuesta(enBase, esNo: esNo) : enBase
+        let tapada = d.si && d.de == 1
+        return Habla(id: d.id, de: d.de, piezas: ps, es: Lengua.une(ps), en: en, tono: d.trampa ? .salta : .dice, tapada: tapada,
+                     señala: tapada ? [] : Set(d.sujetos + (d.objeto.criatura.map { [$0] } ?? [])), actúan: tapada ? [] : actúan(d))
     }
     func carta(_ i: Int) -> Carta { cat[i].carta }
     /// What is true of a creature only for now, in words.
@@ -162,7 +182,7 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
         c.hoyEsta.map { Lengua.dicho(carta($0), de: carta(c.carta)) } + (c.calla ? ["no bloquea"] : []) + (c.sinDaño ? ["no hace daño"] : []) + (c.intocable ? ["esquiva"] : [])
     }
     var mano: [Int] { p.jugadores[0].mano }
-    var frases: [Frase] { Rival().frases(p, 0, rapidas: modo == .truco, todas: true) }
+    var frases: [Frase] { Rival().frases(p, 0, rapidas: modo == .prioridad, todas: true) }
     /// What a question asks.
     private func qué(_ c: Int) -> Pregunta.Que? { let f = cat[c]; return f.tipo != .Pregunta ? nil : f.hace(.busca) ? .dónde : f.hace(.tira) ? .qué : .quién }
     /// Creatures the player could send to attack.
@@ -172,17 +192,16 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
     var jugables: Set<Int> {
         switch modo {
         case .principal: return Set(frases.map { mano[$0.carta] } + (p.jugadores[0].haIdo ? [] : mano.filter { cat[$0].tipo == .Lugar }))
-        case .truco: return Set(frases.map { mano[$0.carta] })
-        case .responder: return Set(mano.filter { cat[$0].hace(.contra) })
+        case .prioridad: return Set(frases.map { mano[$0.carta] })
         default: return []
         }
     }
     /// Why a card can't be used.
     func porQueNo(_ c: Int) -> (es: String, en: String) {
         let f = cat[c]
-        if modo == .truco && !f.rapida { return ("Ahora, solo algo rápido.", "Right now, only something quick.") }
+        if modo == .prioridad && !f.rapida { return ("Ahora, solo algo rápido.", "Right now, only an instant or flash card.") }
         if f.tipo == .Lugar { return ("Ya has ido a un lugar este turno.", "You have already gone to a place this turn.") }
-        if f.hace(.contra) { return ("Espera a que hable tu rival.", "Wait for your rival to speak.") }
+        if f.hace(.contra) { return ("Espera a que haya una frase en la pila.", "Wait for a sentence on the stack.") }
         if !p.puedePagar(0, f.coste) { return ("Te falta maná.", "You don’t have the mana for it.") }
         return ("No hay a quién.", "There is no creature it could act on.")
     }
@@ -233,7 +252,7 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
     enum Ficha: Hashable { case gramatica(Gramatica), adjetivo(Int) }
     /// The small words and adjectives that could go into the sentence, and whether each is in it.
     var fichas: [(ficha: Ficha, palabra: String, dentro: Bool, coste: Coste)] {
-        guard let b = borrador, modo == .principal || modo == .truco else { return [] }
+        guard let b = borrador, modo == .principal || modo == .prioridad else { return [] }
         var r: [(ficha: Ficha, palabra: String, dentro: Bool, coste: Coste)] = []
         for g in [Gramatica.dos, .siempre, .si] {
             var c = b; c.gramatica = g
@@ -264,20 +283,32 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
     /// The sentence so far, with questions where a creature is missing.
     var enBorrador: [Pieza]? {
         guard let b = borrador else { return nil }
-        return Lengua.borrador(dicha(b), p)
+        let ps = Lengua.borrador(dicha(b), p)
+        return enRespuesta ? Lengua.respuesta(ps, esNo: cat[b.carta].hace(.contra)) : ps
     }
     private func dicha(_ b: Borrador) -> Dicha {
         var f = Frase(carta: mano.firstIndex(of: b.carta)!); f.gramatica = b.gramatica; f.sujetos = b.sujetos; f.objeto = b.objeto; f.pide = b.pide
         f.adjetivos = b.adjetivos.compactMap { mano.firstIndex(of: $0) }
         return p.dicha(f, 0)
     }
-    enum Falta { case quien, aQuien, que }
+    enum Falta { case quien, aQuien, que, queDicha }
     /// What the player has to choose next, if anything.
     var falta: Falta? {
         guard let b = borrador, ejercicio == nil else { return nil }
+        if cat[b.carta].hace(.contra) { return .queDicha }
         if cat[b.carta].tipo == .Pregunta { return .que }
         if cat[b.carta].conSujeto, b.sujetos.isEmpty || cat[b.carta].objetivo == .nada { return .quien }
         return .aQuien
+    }
+    /// Stack sentences that can be targeted by the "no" being cast.
+    var dichasVivas: Set<Int> {
+        guard let b = borrador, cat[b.carta].hace(.contra) else { return [] }
+        return Set(b.todas.compactMap { if case .dicha(let id) = $0.objeto { return id }; return nil })
+    }
+    func tocaDicha(_ id: Int) {
+        guard var b = borrador, dichasVivas.contains(id) else { return }
+        b.objeto = .dicha(id); borrador = b; prepara()
+        if let e = ejercicio, !e.escrito, e.huecos.isEmpty { dilo() }
     }
     /// The nouns left in the deck, to ask for.
     var buscables: [Int] {
@@ -292,9 +323,11 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
             // A question needs no creature: the answer names it.
             var preguntada: Frase? { guard let q = qué(b.carta), q != .dónde || b.pide != nil else { return nil }; var f = b.todas[0]; f.objeto = .nada; f.pide = b.pide; return f }
             guard let f = cat[b.carta].tipo == .Pregunta ? preguntada : entera(b) else { return }
-            let d = p.dicha(f, 0)
-            ejercicio = haz(Lengua.piezas(d, p), .decir(f), Lengua.english(d, p), Lengua.inglesObjeto(d, p))
-            ejercicio!.escrito = deMemoria
+            let d = p.dicha(f, 0), esNo = cat[d.carta].hace(.contra)
+            let ps = enRespuesta ? Lengua.respuesta(Lengua.piezas(d, p), esNo: esNo) : Lengua.piezas(d, p)
+            let en = enRespuesta ? Lengua.englishRespuesta(Lengua.english(d, p), esNo: esNo) : Lengua.english(d, p)
+            ejercicio = haz(ps, .decir(f), en, Lengua.inglesObjeto(d, p))
+            ejercicio!.escrito = deMemoria && !esNo
         } else if !atacan.isEmpty {
             let q = Lengua.ataca(atacan, p)
             ejercicio = haz(q, .atacar(atacan), Lengua.attacks(atacan, p), solo: q.count - 1)
@@ -319,7 +352,6 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
         if let b = borrador, fichas.contains(where: { $0.ficha == .adjetivo(c) }), b.carta != c { toca(.adjetivo(c)); return true }
         guard jugables.contains(c) else { let q = porQueNo(c); aviso = "*\(q.es)* \(q.en)"; return false }
         suelta()
-        if modo == .responder { borrador = Borrador(carta: c, todas: []); ejercicio = haz(Lengua.piezas(p.dicha(Frase(carta: i), 0), p), .decir(Frase(carta: i)), "No."); dilo(); return true }
         if cat[c].tipo == .Lugar {
             let v = viaje(c, 0)
             ejercicio = haz(v.piezas, .ir(i), v.en)
@@ -328,6 +360,11 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
             return true
         }
         var b = Borrador(carta: c, todas: frases.filter { mano[$0.carta] == c })
+        if cat[c].hace(.contra) {
+            let objetivos = Set(b.todas.map(\.objeto))
+            if objetivos.count == 1 { b.objeto = objetivos.first!; borrador = b; prepara(); dilo(); return true }
+            borrador = b; prepara(); return true
+        }
         // When there is only one enemy to act on, or one creature to do it, it goes in by itself, once the player has learned to choose.
         if !taller.guia.pendiente(Guia.aQuien(cat[c]).id), cat[c].tipo != .Pregunta, [.rival, .mia].contains(cat[c].objetivo), !cat[c].conSujeto || cat[c].objetivo == .rival, case let o = Set(b.todas.map(\.objeto)), o.count == 1 { b.objeto = o.first! }
         if !taller.guia.pendiente("quienHace"), cat[c].conSujeto, case let s = Set(b.todas.map(\.sujetos)), s.count == 1 { b.sujetos = s.first! }
@@ -417,18 +454,17 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
         ocupado = true
         let b = borrador
         Task {
-            var a = e.accion
+            let a = e.accion
             let quienes = b.map { Set($0.sujetos + ($0.objeto.criatura.map { [$0] } ?? [])) } ?? Set(atacan + bloqueos.map(\.quien))
             await muestra(Habla(id: nueva(), de: 0, piezas: e.piezas, es: Lengua.une(e.piezas), en: e.en, señala: quienes, actúan: b.map { Set($0.sujetos.isEmpty ? $0.objeto.criatura.map { [$0] } ?? [] : $0.sujetos) } ?? quienes))
-            if case .decir(var f) = a, let b {
+            if case .decir = a, let b {
                 dichas.append(carta(b.carta).lema); dichas += b.adjetivos.map { carta($0).lema }
                 if e.escrito, e.regalados.isEmpty, !p.jugadores[0].haEscrito { p.haz(.tinta); apunta(.tinta); efectos.numero("+1 tinta", .jugador(0), Color(pigmento: "celeste")); await pausa(0.5) }
-                if let q = qué(b.carta) { await pregunta(q, &f); a = .decir(f) }
             }
             let antes = p
             if case .ir(let i) = a { ultimoViaje[0] = porViajar[0]; taller.anota(Respuesta(carta: carta(mano[i]).lema, clase: Memoria.viaje, pedida: porViajar[0]?.rawValue ?? "", dada: "", bien: e.fallos.isEmpty && e.intentos < 2, deMemoria: e.escrito, intento: 1, frase: Lengua.une(e.piezas))) }
             await aplica(a); suelta()
-            if case .decir(let f) = a { cuentaDaño(antes, f) }
+            if case .decir(let f) = a, p.pila.isEmpty { cuentaDaño(antes, f) }
             if let b, e.fallos.isEmpty, e.intentos < 2 { for c in [b.carta] + b.adjetivos where carta(c).gastada == true { restaura(carta(c)) } }
             await corre()
         }
@@ -452,6 +488,18 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
         let a: Accion = modo == .bloquear ? .bloquear([]) : .pasar
         suelta(); ocupado = true
         Task { await aplica(a); await corre() }
+    }
+    /// Lets all remaining priority stops pass automatically until the next turn.
+    func dejaPasarTurno() {
+        guard !ocupado else { return }
+        dejaPasar = true
+        if modo == .prioridad { pasa() }
+    }
+    /// Turns Arena-style full control on or off (recorded so the match stays replayable).
+    func ponControlTotal(_ on: Bool) {
+        guard p.control[0] != on else { return }
+        p.haz(.control(0, on)); apunta(.control(0, on))
+        if !on, !ocupado, p.decide != 0 { ocupado = true; Task { await corre() } }
     }
     /// Goes on after reading what the rival said.
     func sigue() { let t = toque; toque = nil; t?.resume() }
@@ -480,11 +528,23 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
     /// Lets the rival act until the player has something to decide.
     private func corre() async {
         while !dejada {
+            if p.turno != ultimoTurno { ultimoTurno = p.turno; dejaPasar = false }
             if case .fin(let g) = p.espera { acaba(g); return }
             if p.decide == 0 {
+                if case .pregunta(let d) = p.espera {
+                    ocupado = false
+                    withAnimation(.snappy) { habla = nil }
+                    let r = await pregunta(d); if dejada { return }
+                    ocupado = true
+                    await aplica(r)
+                    continue
+                }
+                if case .prioridad(let paso) = p.espera {
+                    if dejaPasar || (!controlTotal && !p.puedeResponder(0, en: paso)) {
+                        ocupado = true; await aplica(.pasar); continue
+                    }
+                }
                 ocupado = false
-                // Nothing quick can be said after all: the attack goes on.
-                if modo == .truco, frases.isEmpty { ocupado = true; await aplica(.pasar); continue }
                 if modo == .bloquear { suelta() }
                 withAnimation(.snappy) { habla = nil }
                 return
@@ -499,11 +559,18 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
     /// What the rival is about to do, said before it happens.
     private func presenta(_ a: Accion) async {
         var h: Habla?
+        var sinEspera = false
         switch a {
         case .ir(let i): let v = viaje(p.jugadores[1].mano[i], 1); ultimoViaje[1] = v.paso; h = Habla(id: nueva(), de: 1, piezas: v.piezas, es: Lengua.une(v.piezas), en: v.en)
         case .decir(let f):
-            let d = p.dicha(f, 1), q = Lengua.piezas(d, p)
-            h = Habla(id: nueva(), de: 1, piezas: q, es: Lengua.une(q), en: Lengua.english(d, p, tapada: d.si), tapada: d.si, señala: d.si ? [] : Set(d.sujetos + (d.objeto.criatura.map { [$0] } ?? [])), actúan: d.si ? [] : actúan(d))
+            var d = p.dicha(f, 1); d.enRespuesta = !p.pila.isEmpty
+            let esNo = cat[d.carta].hace(.contra)
+            let base = Lengua.piezas(d, p), q = d.enRespuesta ? Lengua.respuesta(base, esNo: esNo) : base
+            let enBase = Lengua.english(d, p, tapada: d.si), en = d.enRespuesta ? Lengua.englishRespuesta(enBase, esNo: esNo) : enBase
+            h = Habla(id: nueva(), de: 1, piezas: q, es: Lengua.une(q), en: en, tapada: d.si, señala: d.si ? [] : Set(d.sujetos + (d.objeto.criatura.map { [$0] } ?? [])), actúan: d.si ? [] : actúan(d))
+            // If the player will immediately get priority on the stack to answer this sentence, don't make them tap Sigue first.
+            var prueba = p; prueba.cuenta = false; prueba.haz(a)
+            if case .prioridad = prueba.espera, prueba.decide == 0, !prueba.pila.isEmpty, !dejaPasar { sinEspera = true }
         case .coger(let o, let c): let q = Lengua.coge(c, o, p); h = Habla(id: nueva(), de: 1, piezas: q, es: Lengua.une(q), en: Lengua.picks(c, o, p), señala: [c, o], actúan: [c])
         case .atacar(let ids): let q = Lengua.ataca(ids, p); h = Habla(id: nueva(), de: 1, piezas: q, es: Lengua.une(q), en: Lengua.attacks(ids, p), señala: Set(ids), actúan: Set(ids))
         case .bloquear(let b) where !b.isEmpty:
@@ -513,9 +580,9 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
         default: break
         }
         guard var h else { return }
-        h.espera = true
-        // Going somewhere needs no answer: it moves on by itself unless its English is being read.
-        if case .ir = a { let id = h.id; Task { await pausa(2.6); if habla?.id == id, !glosaDeHabla { sigue() } } }
+        h.espera = !sinEspera
+        // Going somewhere (or anything while "let it all through" is active) moves on by itself unless its English is being read.
+        if !sinEspera, (a.esIr || dejaPasar) { let id = h.id, s = dejaPasar ? 1.6 : 2.6; Task { await pausa(s); if habla?.id == id, !glosaDeHabla { sigue() } } }
         glosaDeHabla = false
         await muestra(h)
     }
@@ -527,13 +594,30 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
         var q = p; let k = q.sucesos.count, antes = p
         q.haz(a); apunta(a)
         let nuevos = Array(q.sucesos[k...])
+        // Capture frozen display pieces for every sentence that entered the stack.
         for s in nuevos {
             switch s {
-            case .salta(let d, let t), .repite(let d, let t):
-                var h = Habla(id: nueva(), de: d.de, piezas: Lengua.piezas(d, p), es: t, en: Lengua.english(d, p), tono: .repite, señala: Set(d.sujetos + (d.objeto.criatura.map { [$0] } ?? [])), actúan: actúan(d), espera: true)
-                if case .salta = s { h.tono = .salta }
+            case .dice(let d, _): enPila[d.id] = construyeHabla(d, en: antes)
+            case .salta(let d, let t):
+                let h = Habla(id: nueva(), de: d.de, piezas: Lengua.piezas(d, antes), es: t, en: Lengua.english(d, antes), tono: .salta, señala: Set(d.sujetos + (d.objeto.criatura.map { [$0] } ?? [])), actúan: actúan(d), espera: q.pila.isEmpty || q.decide != 0)
+                enPila[d.id] = h
                 glosaDeHabla = false
                 await muestra(h); if dejada { return }
+            case .repite(let d, let t):
+                let h = Habla(id: nueva(), de: d.de, piezas: Lengua.piezas(d, antes), es: t, en: Lengua.english(d, antes), tono: .repite, señala: Set(d.sujetos + (d.objeto.criatura.map { [$0] } ?? [])), actúan: actúan(d), espera: true)
+                glosaDeHabla = false
+                await muestra(h); if dejada { return }
+            case .noPasa(_, let motivo):
+                let en = motivo == "No pasa nada." ? "Nothing happens." : motivo.contains("demasiado fuerte") ? "Nothing happens: it’s too strong now." : "Nothing happens: the target is no longer there."
+                if motivo != "No pasa nada." {
+                    let h = Habla(id: nueva(), de: 0, piezas: [Pieza(motivo)], es: motivo, en: en, espera: false)
+                    cronica.append(Linea(id: h.id, de: 0, es: motivo, en: en))
+                    withAnimation(.snappy) { habla = h }
+                    taller.di(motivo, .regla)
+                    await pausa(1.1)
+                } else {
+                    cronica.append(Linea(id: nueva(), de: 0, es: motivo, en: en))
+                }
             default: break
             }
         }
@@ -557,11 +641,14 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
         }
         // A new state is called out over the creature, and stays written on it.
         for c in q.mesa { let ya = antes.indice(c.id).map { porHoy(antes.mesa[$0]) } ?? []; for x in porHoy(c) where !ya.contains(x) { efectos.numero(x, .criatura(c.id), Color(pigmento: "amarillo")) } }
+        let activas = Set(q.pila.map(\.id))
+        enPila = enPila.filter { activas.contains($0.key) }
         withAnimation(.spring(duration: ritmo == 0 ? 0 : 0.45, bounce: 0.2)) { p = q }
         efectos.gesticulan(q.mesa.filter { q.esCriatura($0) && antes.indice($0.id) == nil }.map(\.id))
         await efectos.vuelven(self)
         let pasa = nuevos.contains { if case .turno = $0 { return true }; return false }
-        await pausa(g.isEmpty ? (pasa ? 0.25 : 0.45) : 0.9)
+        let soloPila = !q.pila.isEmpty && g.isEmpty && !nuevos.contains { if case .resuelve = $0 { return true }; return false }
+        await pausa(g.isEmpty ? (soloPila ? 0.15 : pasa ? 0.25 : 0.45) : 0.9)
     }
     /// Who strikes whom, and how.
     private func golpes(_ a: Accion, _ s: [Partida.Suceso], _ q: Partida) -> [Golpe] {
@@ -572,9 +659,13 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
             if f.hace(.golpea) || f.hace(.come) { r += d.sujetos.filter { p.indice($0) != nil }.map { Golpe(quien: $0, a: d.objeto, marca: f.carta.lema == "golpear" ? .estrella : .dientes) } }
             else if f.hace(.hiere) { r.append(Golpe(quien: nil, a: d.objeto, marca: .llamas)) }
         }
-        let seResponde: Bool = { if case .responder = q.espera { return true }; return false }()
-        if case .responder(let d) = p.espera { if a == .pasar { de(d) } } else if case .decir(let f) = a, !seResponde { de(p.dicha(f, p.decide)) }
-        for x in s { if case .salta(let d, _) = x { var e = d; e.gramatica = []; de(e) } else if case .repite(let d, _) = x { de(d) } }
+        for x in s {
+            switch x {
+            case .resuelve(let d): de(d)
+            case .repite(let d, _): de(d)
+            default: break
+            }
+        }
         // The fight itself.
         var atacan = p.ataque, b = p.bloqueos, hayDaño = false
         for x in s { if case .ataca(let ids, _) = x { atacan = ids } else if case .bloquea(let y, _) = x { b = y } else if case .daño = x { hayDaño = true } }
@@ -587,32 +678,34 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
         return r
     }
 
-    /// Puts the rival's answer on the table as a riddle, waits for a card to be tapped, and fills in what the question gets.
-    /// A question the rival is about to deny gets no answer.
-    private func pregunta(_ que: Pregunta.Que, _ f: inout Frase) async {
-        var q = p; q.haz(.decir(f))
-        if case .responder = q.espera, rival.decide(q) != .pasar { return }
+    /// Runs a question's riddle when the question resolves off the stack, and returns the player's answer.
+    private func pregunta(_ d: Dicha) async -> Accion {
+        guard let que = qué(d.carta) else { return .respondePregunta(carta: nil, criatura: nil) }
         let n = taller.memoria.nivelDePistas, semilla = apunte.semilla &+ UInt64(p.sucesos.count)
         let a: Acertijo? = switch que {
-        case .dónde: .dónde(cat, pide: f.pide!, mazo: p.jugadores[0].mazo.filter { [.Lugar, .Criatura, .Objeto].contains(cat[$0].tipo) }, nivel: n, semilla: semilla)
+        case .dónde:
+            (d.pide ?? p.mejorNombre(0).map { p.jugadores[0].mazo[$0] }).map {
+                .dónde(cat, pide: $0, mazo: p.jugadores[0].mazo.filter { [.Lugar, .Criatura, .Objeto].contains(cat[$0].tipo) }, nivel: n, semilla: semilla)
+            }
         case .qué: .qué(p, a: 1, nivel: n, semilla: semilla)
         case .quién: .quién(p, a: 1, nivel: n, semilla: semilla)
         }
-        guard let a else { return }
+        guard let a else { return .respondePregunta(carta: nil, criatura: nil) }
         for c in a.casillas { _ = taller.pintura(carta(c.carta)) }
-        withAnimation(.snappy) { pregunta = Pregunta(que: que, acertijo: a, frase: habla?.es ?? "") }
+        let frase = enPila[d.id]?.es ?? Lengua.frase(d, p)
+        withAnimation(.snappy) { pregunta = Pregunta(que: que, acertijo: a, frase: frase) }
         let dice = a.pistas.map(\.es).joined(separator: " ")
         taller.di(dice, .rival)
         for x in a.pistas { cronica.append(Linea(id: nueva(), de: 1, es: x.es, en: x.en)) }
         await withCheckedContinuation { toque = $0 }
-        guard !dejada, let i = pregunta?.elegida else { return }
+        guard !dejada, let i = pregunta?.elegida else { return .respondePregunta(carta: nil, criatura: nil) }
         taller.anota(Respuesta(carta: ["dónde", "qué", "quién"][que == .dónde ? 0 : que == .qué ? 1 : 2], clase: "comprensión", pedida: carta(a.casillas[a.buena].carta).lema, dada: carta(a.casillas[i].carta).lema, bien: i == a.buena, deMemoria: false, intento: 1, frase: dice))
         await pausa(0.4)
         await withCheckedContinuation { toque = $0 }
         withAnimation(.snappy) { pregunta = nil }
         switch que {
-        case .dónde, .qué: f.pide = a.casillas[i].carta
-        case .quién: f.objeto = i == a.buena ? .criatura(p.criaturas(1)[i].id) : .nada
+        case .dónde, .qué: return .respondePregunta(carta: a.casillas[i].carta, criatura: nil)
+        case .quién: return .respondePregunta(carta: nil, criatura: i == a.buena ? p.criaturas(1)[i].id : nil)
         }
     }
     /// A card of the question grid.
@@ -637,3 +730,4 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
 }
 
 extension Objetivo { var criatura: Int? { if case .criatura(let id) = self { return id }; return nil } }
+extension Accion { var esIr: Bool { if case .ir = self { return true }; return false } }

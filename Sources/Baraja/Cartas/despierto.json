@@ -1,0 +1,44 @@
+{
+ "lema": "despierto",
+ "titulo": "Despierto",
+ "numero": 103,
+ "clase": "adjetivo",
+ "tipo": "Adjetivo",
+ "subtipo": "estar",
+ "formas": [
+  "despierto",
+  "despierta",
+  "despiertos",
+  "despiertas"
+ ],
+ "en": "awake",
+ "coste": "1V",
+ "regla": {
+  "es": "Una criatura tuya está despierta: se levanta y tiene +2/+2 este turno. Robas una carta.",
+  "en": "One of your creatures is awake: it untaps and gets +2/+2 this turn. You draw a card."
+ },
+ "sabor": {
+  "es": "Decir que sueño es engaño: / Bien sé que despierto estoy.",
+  "en": "To say I’m dreaming is a trick: I know well that I am awake.",
+  "fuente": "Pedro Calderón de la Barca, La vida es sueño (España, 1635)",
+  "contexto": "Prince Segismundo, raised in chains in a tower and drugged into waking up in a royal palace, insists to his startled courtiers that this time he is truly awake. Estar despierto is “to be awake”; ser despierto means “quick-witted.”",
+  "obra": "calderon-teatro"
+ },
+ "rango": 901,
+ "objetivo": "mia",
+ "rapida": true,
+ "efectos": [
+  {
+   "haz": "despierta"
+  },
+  {
+   "haz": "hoy",
+   "p": 2,
+   "t": 2
+  },
+  {
+   "haz": "roba",
+   "n": 1
+  }
+ ]
+}

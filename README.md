@@ -10,7 +10,7 @@ It plays like Magic: The Gathering. Nouns are creatures, places and things, verb
 
 The cards are drawn in code, in the manner of the Romanesque wall paintings of the Catalan Pyrenees. Their costs come from thousands of matches that the computer plays against itself.
 
-There are 100 cards and an app for the Mac and the iPhone, with an album and a first version of the match.
+There are 103 cards and an app for the Mac and the iPhone, with an album, drafting, and matches with a full Magic-style stack.
 
 If something in the Spanish sounds wrong, please [say so](https://github.com/cailmdaley/baraja/issues).
 

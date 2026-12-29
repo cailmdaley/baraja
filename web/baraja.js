@@ -114,7 +114,7 @@ function carta(c, abierta = false) {
   return h('article.carta', { 'data-color': c.color, 'data-rareza': c.rareza, lang: 'es' }, h('div.tabla-carta', {},
     h('header.cinta', {}, h('h3', {}, c.titulo), h('span.coste', { 'aria-label': c.coste || null }, coste(c))),
     cuadro(c),
-    h('p.tipo.cinta', {}, c.tipo + (c.subtipo ? ' · ' + c.subtipo : ''), h('i.rombo', { title: c.rareza })),
+    h('p.tipo.cinta', {}, c.lineaTipo || (c.tipo + (c.subtipo ? ' · ' + c.subtipo : '')), h('i.rombo', { title: c.rareza })),
     h('div.texto.cinta', {}, h('div.caben', {}, texto('regla', c.regla), c.sabor.es ? h('hr') : null, texto('sabor', c.sabor), c.sabor.fuente ? h('p.fuente', {}, c.sabor.fuente) : null),
       c.fuerza != null ? h('b.fuerza', {}, `${c.fuerza}/${c.resistencia}`) : null),
     h('footer', {}, `ROM · ${String(c.numero).padStart(3, '0')} · ${c.tipo === 'Lugar' ? 'lugar' : c.estante === 'fichas' ? 'criatura' : c.rareza}`)))

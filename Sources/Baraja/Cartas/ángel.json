@@ -13,8 +13,8 @@
  "en": "angel",
  "coste": "3BB",
  "regla": {
-  "es": "El ángel vuela y vigila (ataca sin cansarse).",
-  "en": "The angel flies and keeps watch (attacks without tiring)."
+  "es": "Viene al instante (en cualquier momento). El ángel vuela y vigila (ataca sin cansarse).",
+  "en": "Flash (can come at any time). The angel flies and keeps watch (attacks without tiring)."
  },
  "sabor": {
   "es": "En tanto que la carne adormécese ahíta / el ángel interior gime sus desconsuelos.",
@@ -26,6 +26,7 @@
  "rango": 1000,
  "fuerza": 2,
  "resistencia": 4,
+ "rapida": true,
  "rasgos": [
   "vuela",
   "vigila"

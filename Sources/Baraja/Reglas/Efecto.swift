@@ -29,6 +29,7 @@ public struct Efecto: Codable, Hashable, Sendable {
         case rana, traga                    // turns into a frog; is swallowed until this leaves
         case paz, corona, tesoro, contra
         case protege, esquiva               // deals no damage this turn; what would hurt it hurts its attacker's side
+        case salva, despierta               // can't die this turn; untaps and wakes up
     }
     public var cuando: Cuando?
     public var haz: Haz
@@ -108,6 +109,17 @@ public struct Ficha: Sendable {
     public var habitual: Bool { tipo == .Verbo && !rapida || carta.habito == true }
     public var condicional: Bool { [.rival, .criatura, .cualquiera].contains(objetivo) && [.Verbo, .Adjetivo, .Interjección].contains(tipo) && !encima && !hace(.protege) && !efectos.contains { $0.1.haz == .hoy && ($0.1.p ?? 0) > 0 } }
     public func hace(_ h: Efecto.Haz) -> Bool { efectos.contains { $0.1.haz == h } }
+    /// Useful to cast at instant speed on an empty stack before blockers are declared (flash blockers, removal, bounce, untap, pure draw).
+    public var utilEnAtaque: Bool {
+        rapida && (tipo == .Criatura || hace(.vuelve) || hace(.mata) || hace(.hiere) || hace(.duerme) || hace(.despierta)
+            || (hace(.roba) && !hace(.presta) && !hace(.protege))
+            || efectos.contains { $0.1.haz == .hoy && ($0.1.t ?? 0) < 0 })
+    }
+    /// Useful to cast at instant speed on an empty stack at the end of the rival's turn (flash, draw, removal, bounce, burn).
+    public var utilAlFinal: Bool {
+        rapida && (tipo == .Criatura || hace(.vuelve) || hace(.mata) || hace(.hiere) || hace(.duerme) || hace(.roba)
+            || efectos.contains { $0.1.haz == .hoy && ($0.1.t ?? 0) < 0 })
+    }
 }
 
 /// Every card the engine knows, by index.

@@ -13,8 +13,8 @@
  "en": "fish",
  "coste": "2A",
  "regla": {
-  "es": "El pez se escurre: nadie lo puede bloquear.",
-  "en": "The fish slips away: nobody can block it."
+  "es": "Viene al instante (en cualquier momento). El pez se escurre: nadie lo puede bloquear.",
+  "en": "Flash (can come at any time). The fish slips away: nobody can block it."
  },
  "sabor": {
   "es": "De modo que entre tanto / los peces agua en que vivir no tienen.",
@@ -26,6 +26,7 @@
  "rango": 1576,
  "fuerza": 2,
  "resistencia": 2,
+ "rapida": true,
  "rasgos": [
   "escurre"
  ]

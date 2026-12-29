@@ -10,7 +10,7 @@ struct Azar: RandomNumberGenerator, Sendable, Codable {
 }
 
 /// What a sentence acts on.
-public enum Objetivo: Hashable, Sendable, Codable { case nada, criatura(Int), jugador(Int) }
+public enum Objetivo: Hashable, Sendable, Codable { case nada, criatura(Int), jugador(Int), dicha(Int) }
 
 /// A play: one sentence, made of cards from the hand and creatures on the table.
 public struct Frase: Hashable, Sendable, Codable {
@@ -36,6 +36,8 @@ public enum Accion: Hashable, Sendable, Codable {
     case bloquear([Bloqueo])
     case pasar
     case tinta                                  // a sentence said by heart earns a drop of ink, once a turn
+    case respondePregunta(carta: Int?, criatura: Int?)
+    case control(Int, Bool)                     // full control: stop at every priority window, including own plays
 }
 public struct Bloqueo: Hashable, Sendable, Codable {
     public var quien: Int, a: Int
@@ -44,12 +46,19 @@ public struct Bloqueo: Hashable, Sendable, Codable {
 
 /// A sentence that has been said, with its cards out of the hand.
 public struct Dicha: Hashable, Sendable {
+    public var id = 0
     public var de: Int, carta: Int
     public var gramatica: Gramatica = []
     public var adjetivos: [Int] = [], sujetos: [Int] = [], objeto: Objetivo = .nada, pide: Int?
+    /// Said in response to something already on the stack ("Pero antes…").
+    public var enRespuesta = false
+    /// A "si" trap that has sprung and now sits on the stack.
+    public var trampa = false
+    /// Card indices remembered when said, so fizzle notices can still name creatures that left the table.
+    public var cartaObjeto: Int?, cartaSujeto: Int?
     public var dos: Bool { gramatica.contains(.dos) }
     public var siempre: Bool { gramatica.contains(.siempre) }
-    public var si: Bool { gramatica.contains(.si) }
+    public var si: Bool { gramatica.contains(.si) && !trampa }
     /// How many words you chose to put in it.
     public var palabras: Int { 1 + gramatica.rawValue.nonzeroBitCount + adjetivos.count }
 }
@@ -69,7 +78,7 @@ public struct Cosa: Identifiable, Sendable {
     public var noAtaca = false, noBloquea = false, obligada = false
     /// Adjectives that are true of it until the turn ends.
     public var hoyEsta: [Int] = []
-    public var calla = false, sinDaño = false, intocable = false
+    public var calla = false, sinDaño = false, intocable = false, inmortal = false
     public var vidas = 1
     /// Cards on it: adjectives, ideas. Each goes to the graveyard of whoever said it.
     public var encima: [(carta: Int, de: Int)] = []
@@ -96,16 +105,27 @@ public struct Jugador: Sendable {
 
 /// A match. It never asks anyone anything: `espera` says who must decide what, and `haz` takes the decision.
 public struct Partida: Sendable {
+    /// Where in the turn a priority window falls.
+    public enum Paso: Hashable, Sendable {
+        case principal          // main phase, while a sentence is on the stack
+        case ataque             // after attackers are declared, before blocks
+        case bloqueo            // after blockers are declared, before combat damage
+        case final              // end of the active player's turn
+    }
     public enum Espera: Hashable, Sendable {
         case principal          // say, go, attack, or pass to end the turn
-        case responder(Dicha)   // the rival has said something; answer or pass
+        case prioridad(Paso)    // quick words on the stack or at a step stop, or pass
         case bloquear
-        case truco              // after blocks: something quick, or pass
+        case pregunta(Dicha)    // a question on top of the stack is resolving: waiting for the answer
         case fin(ganador: Int?)
     }
     public let cat: Catalogo
     public internal(set) var jugadores: [Jugador]
     public internal(set) var mesa: [Cosa] = []
+    /// Sentences said and not yet carried out: the last one happens first.
+    public internal(set) var pila: [Dicha] = []
+    /// Full control per player: stops at every priority window, including after one's own plays.
+    public internal(set) var control = [false, false]
     public internal(set) var turno = 0, activo: Int, decide: Int
     public internal(set) var espera = Espera.principal
     public internal(set) var ataque: [Int] = [], bloqueos: [Bloqueo] = [], haAtacado = false
@@ -115,13 +135,14 @@ public struct Partida: Sendable {
     public internal(set) var siesta: Int?
     public internal(set) var corona: Int?
     var azar: Azar
-    private var siguiente = 1
+    private var siguiente = 1, siguienteDicha = 1, pasaron = 0
+    private var pasoPregunta = Paso.principal
     /// What has happened, for whoever is telling the story.
     public internal(set) var sucesos: [Suceso] = []
     public var cuenta = false
 
     public enum Suceso: Hashable, Sendable {
-        case turno(Int), ir(Int, carta: Int), dice(Dicha, String), noPasa(Dicha), viene(Int), muere(carta: Int, de: Int), roba(Int, Int)
+        case turno(Int), ir(Int, carta: Int), dice(Dicha, String), resuelve(Dicha), noPasa(Dicha, String), viene(Int), muere(carta: Int, de: Int), roba(Int, Int)
         case ataca([Int], String), bloquea([Bloqueo], String), daño(Objetivo, Int), vida(Int, Int), salta(Dicha, String), repite(Dicha, String), nota(String), fin(Int?)
     }
     mutating func anota(_ s: Suceso) { if cuenta { sucesos.append(s) } }
@@ -241,47 +262,143 @@ public struct Partida: Sendable {
     public mutating func haz(_ a: Accion) {
         switch (espera, a) {
         case (_, .tinta): if !jugadores[decide].haEscrito { jugadores[decide].tinta += 1; jugadores[decide].haEscrito = true }
+        case (_, .control(let j, let on)):
+            control[j] = on
+            if !on, case .prioridad = espera { avanzaPrioridad() }
         case (.principal, .ir(let i)):
             let c = jugadores[activo].mano.remove(at: i)
             jugadores[activo].haIdo = true
             jugadores[activo].lugares.append(Lugar(carta: c)); anota(.ir(activo, carta: c))
             for (k, e, r) in cat[c].efectos where k == .viene { efecto(e, r, de: activo, fuente: nil, Dicha(de: activo, carta: c)) }
-        case (.principal, .decir(let f)), (.truco, .decir(let f)): di(f, decide)
+        case (.principal, .decir(let f)): di(f, decide, en: .principal)
+        case (.prioridad(let paso), .decir(let f)): di(f, decide, en: paso)
         case (.principal, .coger(let o, let c)):
             guard let i = indice(o) else { return }
             paga(activo, Coste("1")); mesa[i].lleva = c; limpia()
         case (.principal, .atacar(let ids)): empiezaAtaque(ids)
-        case (.principal, .pasar): acabaTurno()
-        case (.responder(let d), .decir(let f)):
-            // Only "no" answers a sentence.
-            let c = jugadores[decide].mano[f.carta]
-            paga(decide, coste(f, decide)); jugadores[decide].mano.remove(at: f.carta); jugadores[decide].tumba.append(c)
-            let no = Dicha(de: decide, carta: c)
-            if cuenta { anota(.dice(no, Lengua.frase(no, self))); anota(.noPasa(d)) }
-            tira(d); sigue(d)
-        case (.responder(let d), _): resuelve(d); sigue(d)
+        case (.principal, .pasar):
+            if !haAtacado, mesa.contains(where: { $0.obligada && puedeAtacar($0) }) { empiezaAtaque([]); return }
+            entraPrioridad(.final, decide: activo, pasaron: 0, autoSaltaPropio: true)
         case (.bloquear, .bloquear(let b)):
             bloqueos = b
             if cuenta, !b.isEmpty { anota(.bloquea(b, Lengua.bloqueo(b, self))) }
-            espera = .truco; decide = activo; pasaSiNada()
+            entraPrioridad(.bloqueo, decide: activo, pasaron: 0)
         case (.bloquear, _): haz(.bloquear([]))
-        case (.truco, .pasar):
-            if decide == activo { decide = 1 - activo; pasaSiNada() } else { golpes(); acabaAtaque() }
+        case (.prioridad(let paso), .pasar):
+            pasaPrioridad(paso)
+            avanzaPrioridad()
+        case (.pregunta(var d), .respondePregunta(let c, let id)):
+            let f = cat[d.carta]
+            if f.hace(.busca) || f.hace(.tira) { d.pide = c }
+            if f.hace(.duerme) { d.objeto = id.map { .criatura($0) } ?? .nada }
+            anota(.resuelve(d))
+            ejecuta(d); tira(d)
+            if d.palabras >= 3 { roba(d.de, 1) }
+            limpia()
+            trasResolver(en: pasoPregunta)
         default: break
         }
     }
 
-    /// Skips a chance to act for a player who has nothing quick to say.
-    private mutating func pasaSiNada() {
-        guard case .truco = espera else { return }
-        if !jugadores[decide].mano.contains(where: { cat[$0].rapida && puedePagar(decide, cat[$0].coste) }) { haz(.pasar) }
+    /// Whether player `j` has any quick card they can legally play right now, at this step.
+    public func puedeResponder(_ j: Int, en paso: Paso) -> Bool {
+        let enPila = !pila.isEmpty
+        for c in jugadores[j].mano {
+            let f = cat[c]
+            guard f.rapida, puedePagar(j, f.coste) else { continue }
+            if f.hace(.contra) {
+                if pila.contains(where: { control[j] || $0.de != j }) { return true }
+                continue
+            }
+            if !enPila {
+                if paso == .ataque && !f.utilEnAtaque { continue }
+                if paso == .final && !f.utilAlFinal { continue }
+            }
+            if tieneObjetivoLegal(f, j) { return true }
+        }
+        return false
     }
-    private mutating func sigue(_ d: Dicha) {
+    private func tieneObjetivoLegal(_ f: Ficha, _ j: Int) -> Bool {
+        if f.hace(.esquiva) { return !criaturas(j).isEmpty }
+        if f.hace(.hoy) && f.carta.persona == "criatura" && f.objetivo == .nada {
+            return criaturas(j).filter { $0.sueño == 0 }.count >= 2
+        }
+        if f.hace(.presta) {
+            let mias = criaturas(j)
+            return mias.count >= 2 && mias.contains { $0.sueño == 0 && !$0.girada && !ataque.contains($0.id) }
+        }
+        if f.conSujeto {
+            let activas = criaturas(j).filter { $0.sueño == 0 }
+            guard !activas.isEmpty else { return false }
+            switch f.objetivo {
+            case .nada: return true
+            case .rival: return !criaturas(1 - j).isEmpty
+            case .mia: return criaturas(j).count >= 2
+            case .criatura: return mesa.filter(esCriatura).count >= 2
+            case .cualquiera: return true
+            }
+        }
+        switch f.objetivo {
+        case .nada, .cualquiera: return true
+        case .rival: return f.tipo == .Criatura || !criaturas(1 - j).isEmpty
+        case .mia: return !criaturas(j).isEmpty
+        case .criatura: return mesa.contains(where: esCriatura)
+        }
+    }
+
+    private mutating func entraPrioridad(_ paso: Paso, decide j: Int, pasaron k: Int = 0, autoSaltaPropio: Bool = false) {
         if case .fin = espera { return }
-        decide = enAtaque ? decideTruco : activo
-        espera = enAtaque ? .truco : .principal
+        espera = .prioridad(paso); decide = j; pasaron = k
+        avanzaPrioridad(autoSaltaPropio: autoSaltaPropio)
     }
-    private var enAtaque = false, decideTruco = 0
+
+    /// Auto-passes priority like Magic Arena whenever a player has no legal quick play (unless full control is on).
+    private mutating func avanzaPrioridad(autoSaltaPropio: Bool = false) {
+        var saltarPropio = autoSaltaPropio
+        while case .prioridad(let paso) = espera {
+            let j = decide
+            let debeSaltar = !control[j] && (saltarPropio || !puedeResponder(j, en: paso))
+            saltarPropio = false
+            guard debeSaltar else { return }
+            pasaPrioridad(paso)
+        }
+    }
+
+    private mutating func pasaPrioridad(_ paso: Paso) {
+        pasaron += 1
+        if pasaron < 2 { decide = 1 - decide; return }
+        if let top = pila.popLast() { resuelveDesdePila(top, en: paso); return }
+        switch paso {
+        case .principal: espera = .principal; decide = activo
+        case .ataque:
+            ataque = ataque.filter { indice($0) != nil }
+            if ataque.isEmpty { acabaAtaque(); return }
+            let def = 1 - activo
+            if mesa.contains(where: { b in b.de == def && ataque.contains { a in puedeBloquear(b, mesa[indice(a)!]) } }) {
+                espera = .bloquear; decide = def
+            } else {
+                bloqueos = []
+                espera = .prioridad(.bloqueo); decide = activo; pasaron = 0
+            }
+        case .bloqueo: golpes(); acabaAtaque()
+        case .final: acabaTurno()
+        }
+    }
+
+    private mutating func trasResolver(en paso: Paso) {
+        if case .fin = espera { return }
+        if pila.isEmpty && (paso == .ataque || paso == .bloqueo) {
+            ataque = ataque.filter { indice($0) != nil }
+            if ataque.isEmpty { acabaAtaque(); return }
+        }
+        if !pila.isEmpty {
+            espera = .prioridad(paso); decide = activo; pasaron = 0
+        } else if paso == .principal {
+            espera = .principal; decide = activo
+        } else {
+            espera = .prioridad(paso); decide = activo; pasaron = 0
+        }
+    }
 
     /// A play as the sentence it would be, before it is said: what `Lengua` turns into words.
     public func dicha(_ f: Frase, _ j: Int) -> Dicha {
@@ -289,19 +406,91 @@ public struct Partida: Sendable {
         var d = Dicha(de: j, carta: mano[f.carta])
         d.gramatica = f.gramatica; d.adjetivos = f.adjetivos.map { mano[$0] }
         d.sujetos = f.sujetos; d.objeto = f.objeto; d.pide = f.pide
+        if case .criatura(let id) = f.objeto, let i = indice(id) { d.cartaObjeto = mesa[i].carta }
+        if let s = f.sujetos.first, let i = indice(s) { d.cartaSujeto = mesa[i].carta }
         return d
     }
 
-    private mutating func di(_ f: Frase, _ j: Int) {
-        let d = dicha(f, j)
+    private mutating func di(_ f: Frase, _ j: Int, en paso: Paso) {
+        var d = dicha(f, j)
+        d.id = siguienteDicha; siguienteDicha += 1
+        d.enRespuesta = !pila.isEmpty
+        if cat[d.carta].hace(.contra), d.objeto == .nada, let top = pila.last { d.objeto = .dicha(top.id) }
         paga(j, coste(f, j))
         for i in f.mano.sorted(by: >) { jugadores[j].mano.remove(at: i) }
-        if cuenta { anota(.dice(d, Lengua.frase(d, self))) }
-        let r = 1 - j
-        enAtaque = espera == .truco; decideTruco = j
-        if jugadores[r].mano.contains(where: { cat[$0].hace(.contra) && puedePagar(r, cat[$0].coste) }) {
-            espera = .responder(d); decide = r
-        } else { resuelve(d); sigue(d) }
+        pila.append(d)
+        if cuenta { anota(.dice(d, Lengua.frase(d, self, enRespuesta: d.enRespuesta))) }
+        entraPrioridad(paso, decide: j, pasaron: 0, autoSaltaPropio: true)
+    }
+
+    /// Whether a sentence on top of the stack has lost all legal targets and does nothing. Returns the Spanish explanation.
+    func sePierde(_ d: Dicha) -> String? {
+        let f = cat[d.carta]
+        if f.hace(.contra) {
+            guard case .dicha(let tid) = d.objeto, pila.contains(where: { $0.id == tid }) else { return "No pasa nada." }
+            return nil
+        }
+        // Creatures still enter even if their ETB target disappeared; equipment still lands on the table.
+        if f.tipo == .Criatura || f.equipo { return nil }
+        if f.conSujeto {
+            let vivos = d.sujetos.compactMap(indice)
+            if vivos.isEmpty { return Lengua.falla(d.cartaSujeto.map { cat[$0].carta }) }
+            if case .criatura(let id) = d.objeto {
+                guard let oi = indice(id) else { return Lengua.falla(d.cartaObjeto.map { cat[$0].carta }) }
+                if f.hace(.come), cuerpo(mesa[oi]).p >= cuerpo(mesa[vivos[0]]).p {
+                    return "No pasa nada: ahora es demasiado fuerte."
+                }
+            }
+            return nil
+        }
+        if case .criatura(let id) = d.objeto, indice(id) == nil {
+            return Lengua.falla(d.cartaObjeto.map { cat[$0].carta })
+        }
+        return nil
+    }
+
+    private mutating func resuelveDesdePila(_ d: Dicha, en paso: Paso) {
+        if let motivo = sePierde(d) {
+            anota(.noPasa(d, motivo))
+            tira(d)
+            trasResolver(en: paso)
+            return
+        }
+        let f = cat[d.carta]
+        if f.hace(.contra) {
+            if case .dicha(let tid) = d.objeto, let k = pila.firstIndex(where: { $0.id == tid }) {
+                let negada = pila.remove(at: k)
+                anota(.resuelve(d))
+                anota(.noPasa(negada, "No pasa nada."))
+                tira(negada)
+            }
+            tira(d)
+            if d.palabras >= 3 { roba(d.de, 1) }
+            limpia()
+            trasResolver(en: paso)
+            return
+        }
+        if f.tipo == .Pregunta {
+            let hayAcertijo: Bool =
+                f.hace(.busca) ? jugadores[d.de].mazo.contains { [.Lugar, .Criatura, .Objeto].contains(cat[$0].tipo) }
+                : f.hace(.tira) ? !jugadores[1 - d.de].mano.isEmpty
+                : criaturas(1 - d.de).contains { !$0.noAtaca && cuerpo($0).p > 0 && !cuerpo($0).r.contains(.quieto) }
+            if hayAcertijo {
+                pasoPregunta = paso; espera = .pregunta(d); decide = d.de
+                return
+            }
+            // Nothing left to ask about: resolve any unconditional part (such as drawing a card).
+            anota(.resuelve(d))
+            for (k, e, r) in f.efectos where k == .decir && e.haz == .roba { efecto(e, r, de: d.de, fuente: nil, d) }
+            tira(d)
+            if d.palabras >= 3 { roba(d.de, 1) }
+            limpia()
+            trasResolver(en: paso)
+            return
+        }
+        anota(.resuelve(d))
+        resuelve(d)
+        trasResolver(en: paso)
     }
 
     /// Puts the cards of a sentence in the graveyard.
@@ -313,26 +502,31 @@ public struct Partida: Sendable {
 
     mutating func resuelve(_ d: Dicha) {
         let f = cat[d.carta]
-        // A sentence with three words of yours in it is eloquent: it draws a card.
+        // A sentence with three words of yours in it is eloquent: it draws a card (not twice when a "si" trap springs).
         let palabras = d.palabras
-        defer { if palabras >= 3 { roba(d.de, 1) }; limpia() }
+        defer { if !d.trampa && palabras >= 3 { roba(d.de, 1) }; limpia() }
         var d = d
-        if f.tipo == .Verbo, let s = d.sujetos.first { for a in d.adjetivos { pon(a, en: s, de: d.de) }; d.adjetivos = [] }
+        if f.tipo == .Verbo, !d.adjetivos.isEmpty {
+            if let s = d.sujetos.first(where: { indice($0) != nil }) { for a in d.adjetivos { pon(a, en: s, de: d.de) } }
+            else { jugadores[d.de].tumba += d.adjetivos }
+            d.adjetivos = []
+        }
         if d.si { trampas.append(d); return }
         if d.siempre { repetidas.append(d) }
         if f.queda && !f.encima {
             let id = entra(d.carta, de: d.de, dueño: d.de, ficha: false, d)
-            if f.equipo, case .criatura(let c) = d.objeto, let i = indice(id) { mesa[i].lleva = c }
+            if f.equipo, case .criatura(let c) = d.objeto, indice(c) != nil, let i = indice(id) { mesa[i].lleva = c }
             for a in d.adjetivos { pon(a, en: id, de: d.de) }
             if d.dos { _ = entra(d.carta, de: d.de, dueño: d.de, ficha: true, d) }
             return
         }
         if f.encima {
-            guard case .criatura(let c) = d.objeto else { tira(d); return }
+            guard case .criatura(let c) = d.objeto, indice(c) != nil else { tira(d); return }
             pon(d.carta, en: c, de: d.de); return
         }
         for _ in 0..<(d.dos ? 2 : 1) { ejecuta(d) }
         tira(d)
+        if d.trampa { roba(d.de, 1) }
     }
 
     private mutating func ejecuta(_ d: Dicha) {
@@ -381,8 +575,8 @@ public struct Partida: Sendable {
     }
     private mutating func acaba(_ g: Int?) { if case .fin = espera { return }; espera = .fin(ganador: g); anota(.fin(g)) }
 
-    /// Damage from a creature (or from nobody) to a creature or a player.
-    mutating func hiere(_ o: Objetivo, _ n: Int, por: Int?) {
+    /// Damage from a creature (or from a spell cast by `origen`) to a creature or a player.
+    mutating func hiere(_ o: Objetivo, _ n: Int, por: Int?, de origen: Int? = nil) {
         guard n > 0 else { return }
         let fi = por.flatMap(indice)
         if let fi, mesa[fi].sinDaño { return }
@@ -390,7 +584,7 @@ public struct Partida: Sendable {
         switch o {
         case .criatura(let id):
             guard let i = indice(id) else { return }
-            if mesa[i].intocable { if let fi { pierde(mesa[fi].de, n) }; return }
+            if mesa[i].intocable { if let q = fi.map({ mesa[$0].de }) ?? origen { pierde(q, n) }; return }
             mesa[i].daño += n; if r.contains(.envenena) { mesa[i].envenenada = true }
             anota(.daño(o, n))
         case .jugador(let j):
@@ -399,7 +593,7 @@ public struct Partida: Sendable {
                 if corona == j { corona = mesa[fi].de }
                 for (k, e, ra) in cat[mesa[fi].carta].efectos where k == .hiere { efecto(e, ra, de: mesa[fi].de, fuente: por, Dicha(de: mesa[fi].de, carta: mesa[fi].carta)) }
             }
-        case .nada: return
+        case .nada, .dicha: return
         }
         if let fi, r.contains(.bebe) { gana(mesa[fi].de, n) }
     }
@@ -423,7 +617,7 @@ public struct Partida: Sendable {
         case .vida: gana(j, n)
         case .pierde: pierde(j, n)
         case .quema: pierde(rival, n)
-        case .hiere: hiere(d.objeto, n, por: nil)
+        case .hiere: hiere(d.objeto, n, por: nil, de: j)
         case .golpea: for s in d.sujetos { if let i = indice(s), mesa[i].sueño == 0 { hiere(d.objeto, cuerpo(mesa[i]).p, por: s) } }
         case .come:
             guard let s = d.sujetos.first.flatMap(indice), let o = blanco, cuerpo(mesa[o]).p < cuerpo(mesa[s]).p else { return }
@@ -478,11 +672,13 @@ public struct Partida: Sendable {
         case .contra: break
         case .protege: if let o = blanco { mesa[o].sinDaño = true }
         case .esquiva: for i in quienes { mesa[i].intocable = true }
+        case .salva: for i in quienes { mesa[i].inmortal = true }
+        case .despierta: for i in quienes { mesa[i].girada = false; mesa[i].sueño = 0 }
         }
     }
 
     /// The noun in the deck most worth asking for: a place when places are short, or the best thing there is mana for.
-    func mejorNombre(_ j: Int) -> Int? {
+    public func mejorNombre(_ j: Int) -> Int? {
         let g = jugadores[j], n = g.lugares.count
         if n + g.mano.filter({ cat[$0].tipo == .Lugar }).count < 4 { return mejorLugar(j) }
         return g.mazo.indices.filter { [.Criatura, .Objeto].contains(cat[g.mazo[$0]].tipo) && cat[g.mazo[$0]].coste.total <= n + 1 }.max {
@@ -531,6 +727,7 @@ public struct Partida: Sendable {
     private mutating func sale(_ c: Cosa) { if let (k, d) = c.dentro { entra(k, de: d, dueño: d, ficha: false) } }
 
     private mutating func muere(_ i: Int) {
+        if mesa[i].inmortal && cuerpo(mesa[i]).t > 0 { return }
         if mesa[i].vidas > 1 {
             mesa[i].vidas -= 1; mesa[i].daño = 0; mesa[i].envenenada = false; mesa[i].girada = true; mesa[i].hoyT = max(0, mesa[i].hoyT)
             let id = mesa[i].id; ataque.removeAll { $0 == id }
@@ -545,7 +742,7 @@ public struct Partida: Sendable {
     }
     /// Creatures with no toughness left die.
     mutating func limpia() {
-        while let i = mesa.firstIndex(where: { esCriatura($0) && ($0.envenenada || cuerpo($0).t <= $0.daño) }) {
+        while let i = mesa.firstIndex(where: { esCriatura($0) && (cuerpo($0).t <= 0 || (!$0.inmortal && ($0.envenenada || cuerpo($0).t <= $0.daño))) }) {
             if mesa[i].vidas > 1, cuerpo(mesa[i]).t <= 0 { mesa[i].vidas = 1 }
             muere(i)
         }
@@ -565,18 +762,20 @@ public struct Partida: Sendable {
             if let o = blancoDeAtaque(e, c.de) { d.objeto = .criatura(o) }
             efecto(e, r, de: c.de, fuente: id, d)
         } } }
-        // "Si el caballero ataca…": the rival's waiting sentences spring.
-        for t in trampas where t.de != activo {
+        // "Si el caballero ataca…": the rival's waiting sentences spring onto the stack, where they can be answered.
+        var saltaron = false
+        for var t in trampas where t.de != activo {
             guard case .criatura(let id) = t.objeto, ataque.contains(id), let k = trampas.firstIndex(of: t) else { continue }
-            trampas.remove(at: k); if cuenta { anota(.salta(t, Lengua.frase(t, self))) }
-            ejecuta(t); tira(t); roba(t.de, 1)
+            trampas.remove(at: k)
+            t.trampa = true; t.id = siguienteDicha; siguienteDicha += 1; t.enRespuesta = false
+            pila.append(t); saltaron = true
+            if cuenta { anota(.salta(t, Lengua.frase(t, self))) }
         }
         limpia()
         let quedan = ataque.filter { indice($0) != nil }; ataque = quedan
         if case .fin = espera { return }
-        if ataque.isEmpty { acabaAtaque(); return }
-        espera = .bloquear; decide = 1 - activo
-        if !mesa.contains(where: { b in b.de == decide && ataque.contains { a in puedeBloquear(b, mesa[indice(a)!]) } }) { haz(.bloquear([])) }
+        if ataque.isEmpty && pila.isEmpty { acabaAtaque(); return }
+        entraPrioridad(.ataque, decide: activo, pasaron: 0, autoSaltaPropio: !saltaron)
     }
     /// A creature that does something to a rival creature when it attacks picks the strongest one awake.
     private func blancoDeAtaque(_ e: Efecto, _ j: Int) -> Int? {
@@ -611,7 +810,7 @@ public struct Partida: Sendable {
         }
     }
     private mutating func acabaAtaque() {
-        ataque = []; bloqueos = []; enAtaque = false
+        ataque = []; bloqueos = []
         if case .fin = espera { return }
         espera = .principal; decide = activo
     }
@@ -619,11 +818,9 @@ public struct Partida: Sendable {
     // MARK: turns
 
     private mutating func acabaTurno() {
-        // Whoever must attack does, even if nobody asked.
-        if !haAtacado, mesa.contains(where: { $0.obligada && puedeAtacar($0) }) { empiezaAtaque([]); return }
         for i in mesa.indices {
             mesa[i].hoyP = 0; mesa[i].hoyT = 0; mesa[i].hoy = []; mesa[i].hoyEsta = []; mesa[i].daño = 0
-            mesa[i].calla = false; mesa[i].sinDaño = false; mesa[i].intocable = false
+            mesa[i].calla = false; mesa[i].sinDaño = false; mesa[i].intocable = false; mesa[i].inmortal = false
         }
         limpia()
         if case .fin = espera { return }

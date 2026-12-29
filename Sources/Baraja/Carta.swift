@@ -107,6 +107,15 @@ public struct Carta: Codable, Identifiable, Hashable, Sendable {
     public var rareza: Rareza { Rareza(rango: rango) }
     public var colores: [Mana] { da.flatMap { $0.first }.flatMap { Mana($0) }.map { [$0] } ?? coste.colores }
     public var esLugar: Bool { tipo == "Lugar" }
+    /// Printed type line: adds "instantáneo" / "instantánea" for non-creature instants.
+    public var lineaTipo: String {
+        var partes = [tipo]
+        if let s = subtipo { partes.append(s) }
+        if rapida == true && tipo != "Criatura" {
+            partes.append(["Interjección", "Idea", "Pregunta"].contains(tipo) ? "instantánea" : "instantáneo")
+        }
+        return partes.joined(separator: " · ")
+    }
 }
 
 /// A folder of cards: `<lema>.json` for the word, `<lema>.svg` for its picture.

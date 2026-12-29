@@ -145,8 +145,9 @@ struct Web {
     // MARK: words
 
     private struct Ficha: Encodable {
-        let lema, ruta, titulo, clase, tipo, en, coste, color, rareza, estante: String
+        let lema, ruta, titulo, clase, tipo, lineaTipo, en, coste, color, rareza, estante: String
         let subtipo, da: String?
+        let rapida: Bool
         let numero, rango: Int
         let fuerza, resistencia: Int?
         let formas: [String]
@@ -157,11 +158,11 @@ struct Web {
     private func datos() throws {
         let historias = try JSONDecoder().decode([String: String].self, from: Data(contentsOf: URL(fileURLWithPath: "web/historias.json")))
         let errores = Dictionary(uniqueKeysWithValues: try String(contentsOf: dibujos.appendingPathComponent("medidas.tsv"), encoding: .utf8).split(separator: "\n").map { l in let c = l.split(separator: "\t"); return (String(c[0]), Double(c[2])!) })
-        let fs = try col.cartas.map { c -> Ficha in
+        let fs = col.cartas.map { c -> Ficha in
             if c.sabor.contexto != nil, historias[c.lema] == nil { print("\(c.lema): no story in Spanish in web/historias.json") }
-            return Ficha(lema: c.lema, ruta: Self.ruta(c), titulo: c.titulo, clase: c.clase, tipo: c.tipo, en: c.en, coste: c.coste.description, color: Marco.color(c),
+            return Ficha(lema: c.lema, ruta: Self.ruta(c), titulo: c.titulo, clase: c.clase, tipo: c.tipo, lineaTipo: c.lineaTipo, en: c.en, coste: c.coste.description, color: Marco.color(c),
                          rareza: c.rareza.nombre, estante: c.ficha == true ? "fichas" : c.tipo == "Gramática" ? "gramática" : c.esLugar ? "lugares" : c.colores.first?.nombre ?? "cosas",
-                         subtipo: c.subtipo, da: c.da, numero: c.numero, rango: c.rango, fuerza: c.fuerza, resistencia: c.resistencia, formas: c.formas,
+                         subtipo: c.subtipo, da: c.da, rapida: c.rapida == true, numero: c.numero, rango: c.rango, fuerza: c.fuerza, resistencia: c.resistencia, formas: c.formas,
                          regla: c.regla, sabor: c.sabor, historia: historias[c.lema], medida: col.medidas[c.lema], error: errores[c.lema])
         }
         let e = JSONEncoder(); e.outputFormatting = [.withoutEscapingSlashes, .sortedKeys]

@@ -1,27 +1,43 @@
 import Baraja
 import SwiftUI
 
-/// The middle of the table: a band of plaster with the sentence on it, written as it is made.
+/// The middle of the table: a band of plaster with the sentence on it, written as it is made,
+/// or an argument of stacked sentences waiting to come true from the last word back.
 struct FraseView: View {
     let e: Encuentro, k: CGFloat
     /// A waiting sentence being read again.
     @Binding var mira: Habla?
 
-    private var rival: Bool { (mira ?? e.habla)?.de == 1 || e.pregunta != nil }
+    private var mostrandoPila: Bool { mira == nil && e.habla == nil && e.pregunta == nil && !e.p.pila.isEmpty && (e.ejercicio == nil && e.borrador == nil || e.falta == .queDicha) }
+    private var rival: Bool {
+        if let h = mira ?? e.habla { return h.de == 1 }
+        if e.pregunta != nil { return true }
+        if mostrandoPila { return e.p.pila.count == 1 ? e.p.pila[0].de == 1 : true }
+        return false
+    }
+    private var colorFondo: String {
+        if mostrandoPila && e.p.pila.count > 1 { return "noche" }
+        return rival ? "granate" : "yeso"
+    }
     var body: some View {
         // What was here before leaves at once, so two sentences are never on the wall together.
-        ZStack { VStack(spacing: 6 * k) { contenido }.id(clave) }.transaction(value: clave) { $0.animation = nil }
-        .padding(.horizontal, 18 * k).padding(.vertical, 10 * k).frame(maxWidth: .infinity, maxHeight: .infinity)
+        ZStack { VStack(spacing: 5 * k) { contenido }.id(clave) }.transaction(value: clave) { $0.animation = nil }
+        .padding(.horizontal, 16 * k).padding(.vertical, (mostrandoPila && e.p.pila.count > 1 ? 15 : 8) * k).frame(maxWidth: .infinity, maxHeight: .infinity)
         .foregroundStyle(Color(pigmento: rival ? "blanco" : "tinta"))
-        .background { Muralla(color: rival ? "granate" : "yeso", semilla: 9) }
+        .background { Muralla(color: colorFondo, semilla: 9) }
         .overlay(alignment: .top) { filete }.overlay(alignment: .bottom) { filete }
-        .animation(.easeInOut(duration: 0.25), value: rival)
+        .animation(.easeInOut(duration: 0.25), value: colorFondo)
         .contentShape(Rectangle())
     }
     /// What the band is about: when it changes, everything on it does.
     private var clave: String {
         if let h = mira ?? e.habla { return "h\(h.id)" }
-        return e.pregunta != nil ? "pregunta" : e.ejercicio != nil ? "ejercicio" : e.borrador != nil ? "borrador" : "\(e.modo) \(e.recoge ?? 0) \(e.bloqueador ?? 0)"
+        if e.pregunta != nil { return "pregunta" }
+        if e.falta == .queDicha { return "pila-no-\(e.p.pila.map(\.id))" }
+        if e.ejercicio != nil { return "ejercicio-\(e.p.pila.count)" }
+        if e.borrador != nil { return "borrador-\(e.p.pila.count)" }
+        if !e.p.pila.isEmpty { return "pila-\(e.p.pila.map(\.id))" }
+        return "\(e.modo) \(String(describing: e.pasoPrioridad)) \(e.recoge ?? 0) \(e.bloqueador ?? 0)"
     }
     /// The black and white line and the pearls between two scenes.
     private var filete: some View {
@@ -48,24 +64,107 @@ struct FraseView: View {
                         .overlay { if !e.glosaDeHabla { Capsule().strokeBorder(lineWidth: 1.4).opacity(0.6) } }.opacity(e.glosaDeHabla ? 1 : 0.8).multilineTextAlignment(.center)
                 }
             }
+        } else if e.falta == .queDicha {
+            pilaArgumento(eligiendo: true)
         } else if let x = e.ejercicio {
+            if let top = e.p.pila.last { contestoA(e.hablaEnPila(top)) }
             if x.escrito {
-                Text(x.en).font(Letra.cursiva(25 * k)).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                Text(x.en).font(Letra.cursiva(23 * k)).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                 if let d = x.dictado, !d.bien { Dictada(d: d, k: k) }
-            } else { Escrita(piezas: x.piezas, k: k, ejercicio: x) ; if e.glosa { Text(x.en).font(Letra.cursiva(15 * k)).opacity(0.6).multilineTextAlignment(.center) } }
-        } else if let q = e.enBorrador { Escrita(piezas: q, k: k, abierta: true)
-        } else if e.recoge != nil { Rotulo(es: "¿Quién la coge?", en: "Who picks it up?", glosa: e.glosa, letra: 26 * k)
+            } else {
+                Escrita(piezas: x.piezas, k: k, ejercicio: x)
+                if e.glosa { Text(x.en).font(Letra.cursiva(14.5 * k)).opacity(0.6).multilineTextAlignment(.center) }
+            }
+        } else if let q = e.enBorrador {
+            if let top = e.p.pila.last { contestoA(e.hablaEnPila(top)) }
+            Escrita(piezas: q, k: k, abierta: true)
+        } else if !e.p.pila.isEmpty {
+            if e.p.pila.count == 1 {
+                let h = e.hablaEnPila(e.p.pila[0])
+                Escrita(piezas: h.piezas, k: k, clara: h.de == 1, tapada: h.tapada).id(h.id)
+                HStack(spacing: 8 * k) {
+                    if h.tono == .salta { Text("¡Ahora!").font(Letra.titulo(14 * k)).foregroundStyle(Color(pigmento: h.de == 1 ? "amarillo" : "rojo")) }
+                    Text(e.glosaDeHabla ? h.en : "¿?").font(e.glosaDeHabla ? Letra.cursiva(16 * k) : Letra.titulo(13 * k)).padding(.horizontal, 8 * k).padding(.vertical, 1.5 * k)
+                        .overlay { if !e.glosaDeHabla { Capsule().strokeBorder(lineWidth: 1.4).opacity(0.6) } }.opacity(e.glosaDeHabla ? 1 : 0.8)
+                    if e.modo == .prioridad {
+                        Text(e.glosa ? "¿Respondes? · In response?" : "¿Respondes?").font(Letra.cursiva(14 * k)).opacity(0.78)
+                    }
+                }
+            } else {
+                pilaArgumento(eligiendo: false)
+            }
+        } else if e.recoge != nil {
+            Rotulo(es: "¿Quién la coge?", en: "Who picks it up?", glosa: e.glosa, letra: 26 * k)
         } else {
             switch e.modo {
             case .principal: Rotulo(es: e.p.haAtacado ? "¿Algo más?" : "¿Qué dices?", en: "Tap a card to say something" + (e.puedenAtacar.isEmpty ? "" : ", or creatures to attack"), glosa: e.glosa, letra: 28 * k)
             case .bloquear: Rotulo(es: e.bloqueador == nil ? "¿Quién bloquea?" : "¿A quién?", en: e.bloqueador == nil ? "Tap a creature of yours to stop an attacker" : "Tap the attacker it stops", glosa: e.glosa, letra: 28 * k)
-            case .truco: Rotulo(es: "¿Algo rápido?", en: "A chance to say something quick before the blows land", glosa: e.glosa, letra: 28 * k)
-            case .responder:
-                if case .responder(let d) = e.p.espera { Escrita(piezas: Lengua.piezas(d, e.p), k: k) }
-                Rotulo(es: "¿Dices que no?", en: "Your No would stop this sentence", glosa: e.glosa, letra: 17 * k)
+            case .prioridad:
+                switch e.pasoPrioridad {
+                case .ataque: Rotulo(es: "Antes de bloquear", en: "Before blocks — play a quick card, or go on", glosa: e.glosa, letra: 26 * k)
+                case .bloqueo: Rotulo(es: "¿Algo rápido?", en: "Before damage — play a quick card, or let combat happen", glosa: e.glosa, letra: 26 * k)
+                case .final:
+                    let mio = e.p.activo == 0
+                    Rotulo(es: mio ? "Fin de tu turno" : "Fin del turno rival", en: mio ? "End of your turn — quick card or end" : "End of your rival’s turn — quick card before your turn", glosa: e.glosa, letra: 25 * k)
+                default: Rotulo(es: "¿Algo rápido?", en: "Play a quick card, or pass", glosa: e.glosa, letra: 26 * k)
+                }
             default: Rotulo(es: e.p.activo == 1 ? "Le toca a tu rival" : "", en: "Your rival’s turn", glosa: e.glosa && e.p.activo == 1, letra: 20 * k).opacity(0.5)
             }
         }
+    }
+
+    /// A one-line reminder of the sentence being answered while the player drafts a reply.
+    private func contestoA(_ h: Habla) -> some View {
+        let es = h.tapada ? Encuentro.tapada(h.piezas) : h.es
+        return HStack(spacing: 5 * k) {
+            Image(systemName: "arrow.turn.down.right").font(.system(size: 11 * k, weight: .bold))
+            Text(es).font(Letra.cursiva(14 * k)).lineLimit(1).truncationMode(.tail)
+        }
+        .foregroundStyle(Color(pigmento: h.de == 1 ? "blanco" : "tinta"))
+        .padding(.horizontal, 10 * k).padding(.vertical, 2.5 * k)
+        .background(Capsule().fill(Color(pigmento: h.de == 1 ? "granate" : "piedra").opacity(0.9)))
+        .overlay(Capsule().strokeBorder(Color(pigmento: "tinta"), lineWidth: 1.2))
+    }
+
+    /// The whole stack as an argument: oldest at the top, newest (resolves first) highlighted at the bottom.
+    private func pilaArgumento(eligiendo: Bool) -> some View {
+        let pila = e.p.pila
+        return ScrollView(.vertical, showsIndicators: false) {
+            VStack(spacing: 4 * k) {
+                ForEach(Array(pila.enumerated()), id: \.element.id) { idx, d in
+                    let h = e.hablaEnPila(d), esTop = idx == pila.count - 1
+                    let viva = eligiendo && e.dichasVivas.contains(d.id)
+                    let texto = (idx > 0 ? "— " : "") + (h.tapada ? Encuentro.tapada(h.piezas) : h.es)
+                    HStack(spacing: 6 * k) {
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(texto).font(Letra.titulo((esTop ? 19 : 15) * k)).lineLimit(2).minimumScaleFactor(0.75)
+                            if e.glosaDeHabla { Text(h.en).font(Letra.cursiva(12.5 * k)).opacity(0.82).lineLimit(1) }
+                        }
+                        Spacer(minLength: 4)
+                        if esTop && !eligiendo {
+                            Text(e.glosa ? "1.º · first" : "1.º").font(Letra.titulo(11.5 * k))
+                                .foregroundStyle(Color(pigmento: "tinta"))
+                                .padding(.horizontal, 6 * k).padding(.vertical, 2 * k)
+                                .background(Capsule().fill(Color(pigmento: "amarillo")))
+                        }
+                    }
+                    .foregroundStyle(Color(pigmento: h.de == 1 ? "blanco" : "tinta"))
+                    .padding(.horizontal, 10 * k).padding(.vertical, (esTop ? 4.5 : 3) * k)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background { Muralla(color: h.de == 1 ? "granate" : "yeso", semilla: idx + 2).clipShape(RoundedRectangle(cornerRadius: 7)) }
+                    .overlay {
+                        if viva { Perlas(color: Color(pigmento: "amarillo"), r: 2, radio: 7) }
+                        else { RoundedRectangle(cornerRadius: 7).strokeBorder(Color(pigmento: esTop ? "amarillo" : "tinta"), lineWidth: esTop ? 2.4 : 1.4) }
+                    }
+                    .opacity(esTop || viva ? 1 : 0.84)
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        if viva { withAnimation(.snappy) { e.tocaDicha(d.id) } }
+                        else { withAnimation(.snappy) { e.glosaDeHabla.toggle() } }
+                    }
+                }
+            }.padding(.vertical, 2)
+        }.defaultScrollAnchor(.bottom)
     }
 }
 

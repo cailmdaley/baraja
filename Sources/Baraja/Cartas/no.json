@@ -19,11 +19,11 @@
   "obra": "machado-poesias"
  },
  "rango": 3,
- "rapida": false,
+ "rapida": true,
  "efectos": [
   {
    "haz": "contra"
   }
  ],
- "dice": "No."
+ "dice": "¡No!"
 }

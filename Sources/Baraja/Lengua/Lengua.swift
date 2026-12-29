@@ -32,7 +32,7 @@ public struct Pieza: Hashable, Sendable {
     public var falta: Falta?
     /// Part of a name: what the fallen plaster takes with it when a sentence waits face up.
     public var señala = false
-    init(_ t: String, _ o: [String] = [], _ p: Prueba? = nil) { texto = t; if o.count > 1 { opciones = o; prueba = p } }
+    public init(_ t: String, _ o: [String] = [], _ p: Prueba? = nil) { texto = t; if o.count > 1 { opciones = o; prueba = p } }
     init(sinForma t: String = "…") { texto = t; falta = .forma }
     init(falta: Falta) { texto = falta == .quién ? "¿quién?" : "¿a quién?"; self.falta = falta }
 }
@@ -147,8 +147,8 @@ public enum Lengua {
         let sujeto = lista(varios), quienes = une(sujeto, suelta: true)
         let siempre = d.siempre ? [Pieza("siempre")] : [], veces = d.dos ? [Pieza("dos"), Pieza("veces")] : []
 
-        // "Si el caballero ataca, está muerto."
-        if d.si, let o = objeto, c.persona != "criatura" || c.dice != nil {
+        // "Si el caballero ataca, está muerto." (both when set as a trap and when sprung on the stack)
+        if d.gramatica.contains(.si), let o = objeto, c.persona != "criatura" || c.dice != nil {
             let k = p.cat[o.carta].carta, lo = pronombre(k)
             let antes = siAtaca(o, p, yo)
             if f.tipo == .Adjetivo { return antes + (c.lema == "muerto" ? [ser(c)] : [Pieza("se"), Pieza("pone")]) + [adjetivo(c, de: k)] }
@@ -216,7 +216,7 @@ public enum Lengua {
                 if case .jugador = d.objeto { return quien + siempre + [Pieza("te"), v] + veces }
                 return quien + siempre + [v] + veces
             }
-            if d.si {
+            if d.gramatica.contains(.si) {
                 return siAtaca(o, p, yo) + quien + [pronombre(p.cat[o.carta].carta), v]
             }
             return quien + siempre + [v] + complemento(o, p, yo) + veces
@@ -263,6 +263,16 @@ public enum Lengua {
         return s + [conjuga(coger, 2, "coger", "pick up", une(s, suelta: true)), el(o), Pieza(nombre(o))]
     }
 
+    /// Prepends "Pero antes," when answering another sentence on the stack (except "¡No!").
+    public static func respuesta(_ ps: [Pieza], esNo: Bool = false) -> [Pieza] {
+        esNo ? ps : [Pieza("pero"), Pieza("antes"), Pieza(",")] + ps
+    }
+    /// Why a sentence fizzled when its creature left the table.
+    public static func falla(_ c: Carta?) -> String {
+        guard let c else { return "No pasa nada." }
+        return "No pasa nada: \(el(c).texto) \(nombre(c)) ya no está."
+    }
+
     /// Joins pieces into a sentence, or into a loose fragment without capital or full stop.
     public static func une(_ p: [Pieza], suelta: Bool = false) -> String {
         var s = ""
@@ -272,7 +282,10 @@ public enum Lengua {
         if let i = s.firstIndex(where: \.isLetter) { s.replaceSubrange(i...i, with: s[i].uppercased()) }
         return s.last.map { "?!.".contains($0) } == true ? s : s + "."
     }
-    public static func frase(_ d: Dicha, _ p: Partida) -> String { une(piezas(d, p)) }
+    public static func frase(_ d: Dicha, _ p: Partida, enRespuesta: Bool = false) -> String {
+        let ps = piezas(d, p)
+        return une(enRespuesta ? respuesta(ps, esNo: p.cat[d.carta].hace(.contra)) : ps)
+    }
 
     public static func ataca(_ ids: [Int], _ p: Partida) -> [Pieza] {
         let g = lista(grupos(ids.compactMap(p.indice).map { p.mesa[$0] }, p, p.activo))

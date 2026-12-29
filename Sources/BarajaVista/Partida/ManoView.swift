@@ -20,11 +20,16 @@ struct CartaMano: View {
         .clipShape(RoundedRectangle(cornerRadius: 8 * l)).overlay { RoundedRectangle(cornerRadius: 8 * l).strokeBorder(Color(red: 0.09, green: 0.065, blue: 0.055), lineWidth: 2.4) }
         .overlay { if apagada { RoundedRectangle(cornerRadius: 8 * l).fill(.black.opacity(0.42)) } }
     }
-    /// The cost runs down the left edge, where a fanned card still shows it.
+    /// The cost (and the instant/flash star) runs down the left edge, where a fanned card still shows it.
     private func marcas(_ l: CGFloat) -> some View {
         VStack(spacing: 1) {
             if c.coste.generico > 0 { CosteView(Coste("\(c.coste.generico)"), 18 * l) }
             ForEach(Mana.allCases, id: \.self) { m in ForEach(0..<c.coste[m], id: \.self) { _ in SimboloView(m, 18 * l) } }
+            if c.rapida == true {
+                Image(systemName: "sparkle").font(.system(size: 10.5 * l, weight: .bold)).foregroundStyle(Color(pigmento: "amarillo"))
+                    .frame(width: 18 * l, height: 18 * l).background(Circle().fill(Color(pigmento: "tinta").opacity(0.9)))
+                    .overlay(Circle().strokeBorder(Color(pigmento: "amarillo"), lineWidth: 1.3 * l))
+            }
         }
     }
 }

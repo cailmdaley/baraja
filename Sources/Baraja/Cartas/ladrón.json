@@ -13,8 +13,8 @@
  "en": "thief",
  "coste": "1N",
  "regla": {
-  "es": "Cuando el ladrón hace daño a tu rival, le roba una carta de la mano.",
-  "en": "When the thief deals damage to your opponent, he steals a card from their hand for you."
+  "es": "Viene al instante (en cualquier momento). Cuando el ladrón hace daño a tu rival, le roba una carta de la mano.",
+  "en": "Flash (can come at any time). When the thief deals damage to your opponent, he steals a card from their hand for you."
  },
  "sabor": {
   "es": "De día e de noche eres fino ladrón: / quand' ome está seguro, fúrtasle el coraçón.",
@@ -26,6 +26,7 @@
  "rango": 1352,
  "fuerza": 2,
  "resistencia": 1,
+ "rapida": true,
  "efectos": [
   {
    "cuando": "hiere",

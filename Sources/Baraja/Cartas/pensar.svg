@@ -1,0 +1,34 @@
+<svg viewBox="0 0 400 300">
+<g id="fondo">
+<banda y="0" h="108" fill="noche"/><banda y="108" h="100" fill="azul"/><banda y="208" h="100" fill="celeste"/>
+<g mueve="0 -4 5 290 74">
+<path d="M214 96C202 88 202 68 216 62C222 40 250 30 274 38C294 20 332 24 344 48C366 52 374 78 358 96C364 114 344 128 322 122C306 134 274 132 260 118C238 124 218 114 214 96z" fill="yeso" patron="puntos" tono="celeste" paso="16"/>
+<path d="M286 52L292 70L310 76L292 82L286 100L280 82L262 76L280 70z" fill="amarillo"/>
+<path d="M332 62L335 71L344 74L335 77L332 86L329 77L320 74L329 71z" fill="rojo"/>
+<path d="M248 64C236 66 236 92 248 94C240 86 240 72 248 64z" fill="azul"/>
+</g>
+<circle mueve="0 -3 0 210 132" cx="212" cy="132" r="10" fill="yeso"/>
+<circle mueve="0 -2 0 190 152 0.25" cx="192" cy="152" r="6" fill="yeso"/>
+</g>
+<g id="figura">
+<path d="M28 242H214V296H28z" fill="piedra" patron="ladrillo" paso="18"/>
+<path d="M20 232H222V246H20z" fill="gris"/>
+<path d="M58 296C62 230 82 178 134 170C178 164 206 196 218 242L190 296z" fill="granate" patron="pliegues"/>
+<path d="M108 172C122 192 150 192 164 172C150 162 122 162 108 172z" fill="ocre"/>
+<g mueve="2 -3 -3 142 132">
+<path d="M98 112C90 104 82 110 86 122C90 130 98 132 104 128z" fill="carne"/>
+<path d="M96 98C96 144 114 174 148 176C180 174 196 146 194 102C186 58 110 58 96 98z" fill="carne"/>
+<path d="M90 116C84 62 110 42 148 42C184 42 204 64 198 106C190 92 180 82 164 78C142 86 118 86 102 98C98 106 94 112 90 116z" fill="tierra" patron="pelo"/>
+<path d="M116 104Q132 94 146 104M156 104Q170 94 184 104" stroke-width="3.6"/>
+<ojo x="132" y="118" r="8" mira="0.7 -0.6"/>
+<ojo x="170" y="118" r="8" mira="0.7 -0.6"/>
+<path d="M150 112V136H142" stroke-width="2.8"/>
+<path d="M138 152Q152 148 164 152" stroke-width="3"/>
+</g>
+<g mueve="0 -2 4 172 220">
+<path d="M158 242C176 230 198 206 198 176L176 174C174 196 160 212 142 222z" fill="granate"/>
+<path d="M154 166C166 154 188 154 198 168C204 178 196 192 182 192C168 192 154 180 154 166z" fill="carne"/>
+<path d="M168 166H186M168 174H186" stroke-width="2.2"/>
+</g>
+</g>
+</svg>

@@ -23,12 +23,17 @@ public struct Dictado: Sendable {
         for i in a.indices.reversed() { for j in b.indices.reversed() { t[i][j] = a[i] == b[j] ? t[i + 1][j + 1] + 1 : max(t[i + 1][j], t[i][j + 1]) } }
         var i = 0, j = 0, par = [Int: Int]()
         while i < a.count, j < b.count { if a[i] == b[j] { par[i] = j; i += 1; j += 1 } else if t[i + 1][j] >= t[i][j + 1] { i += 1 } else { j += 1 } }
-        // "Un perro viene" is as good as "viene un perro".
+        // "Un perro viene" is as good as "viene un perro"; "Pero antes," is optional when typing in response.
+        let sinAntes = a.count > 2 && a[0] == "pero" && a[1] == "antes" ? Array(a.dropFirst(2)) : nil
         let vuelta = ["viene", "vienen"].contains(a.first ?? "") && b == Array(a.dropFirst()) + [a[0]]
-        bien = a == b || vuelta; desorden = !bien && a.sorted() == b.sorted()
+        let vueltaSinAntes = sinAntes.map { ["viene", "vienen"].contains($0.first ?? "") && b == Array($0.dropFirst()) + [$0[0]] } ?? false
+        bien = a == b || vuelta || b == sinAntes || vueltaSinAntes; desorden = !bien && a.sorted() == b.sorted()
         let usadas = Set(par.values)
         palabras = dadas.indices.map { (dadas[$0], bien || usadas.contains($0)) }
-        if bien { acentos = zip(vuelta ? buenas.dropFirst() + [buenas[0]] : buenas[...], dadas).filter { $0.0.0.lowercased() != $0.1.lowercased() }.map { $0.0.0.lowercased() } }
+        if bien {
+            let esp: [(String, Int)] = b == sinAntes ? Array(buenas.dropFirst(2)) : vueltaSinAntes ? Array(buenas.dropFirst(3)) + [buenas[2]] : vuelta ? Array(buenas.dropFirst()) + [buenas[0]] : buenas
+            acentos = zip(esp, dadas).filter { $0.0.0.lowercased() != $0.1.lowercased() }.map { $0.0.0.lowercased() }
+        }
         guard !bien else { return }
         // Words that don't belong are shared out, in order, among the pieces missing at that point.
         var desde = 0

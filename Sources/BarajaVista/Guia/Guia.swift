@@ -34,7 +34,14 @@ struct Leccion: Identifiable, Equatable {
         switch e.modo {
         case .escucha: return primera([(e.habla?.de == 1, Self.escucha)])
         case .bloquear: return primera([(e.bloqueador != nil, Self.aQuienBloquea), (e.bloqueador == nil, Self.bloquear)])
-        case .truco: return primera([(true, Self.truco)])
+        case .prioridad:
+            if !e.p.pila.isEmpty { return primera([(true, Self.pila)]) }
+            switch e.pasoPrioridad {
+            case .ataque: return primera([(true, Self.antesDeBloquear)])
+            case .bloqueo: return primera([(true, Self.antesDeGolpes)])
+            case .final where e.p.activo == 1: return primera([(true, Self.finRival)])
+            default: return nil
+            }
         case .principal: return primera([
             (hay(.Lugar), Self.lugar), (hay(.Criatura), Self.criatura), (!e.puedenAtacar.isEmpty, Self.atacar),
             (hay(.Verbo), Self.verbo(e)), (hay(.Adjetivo), Self.adjetivo), (hay(.Objeto), Self.objeto), (hay(.Idea), Self.idea), (hay(.Pregunta), Self.pregunta),
@@ -48,6 +55,10 @@ struct Leccion: Identifiable, Equatable {
     func dedo(_ l: Leccion?, _ e: Encuentro) -> Dedo {
         guard let l else { return Dedo() }
         func mano(_ t: Ficha.Tipo) -> Dedo { Dedo(carta: e.mano.firstIndex { e.cat[$0].tipo == t && e.jugables.contains($0) }) }
+        func rapida() -> Dedo {
+            if let i = e.mano.firstIndex(where: { e.jugables.contains($0) && e.cat[$0].rapida }) { return Dedo(carta: i) }
+            return Dedo(boton: true)
+        }
         switch l.id {
         case "lugar": return mano(.Lugar)
         case "criatura": return mano(.Criatura)
@@ -56,6 +67,7 @@ struct Leccion: Identifiable, Equatable {
         case "objeto": return mano(.Objeto)
         case "idea": return mano(.Idea)
         case "pregunta": return mano(.Pregunta)
+        case "pila", "antesDeBloquear", "antesDeGolpes", "finRival": return rapida()
         case "atacar": return Dedo(mesa: Set(e.puedenAtacar.map { .criatura($0) }))
         case "aQuienBloquea": return Dedo(mesa: e.vivas.subtracting(e.bloqueador.map { [.criatura($0)] } ?? []))
         case "bloquear": return Dedo(mesa: e.vivas)
@@ -78,8 +90,14 @@ struct Leccion: Identifiable, Equatable {
     static let escucha = Leccion("escucha", "Your rival speaks too. Tap the sentence for its English, and *Sigue* to see it happen.")
     static let bloquear = Leccion("bloquear", magic: "Blocks: tap your creature, then the attacker. Several can block the same one.",
         nuevo: "You’re being attacked. Tap one of your creatures to put it in the way: they hit each other, and one that takes as much damage as its second number dies. Or tap *No bloqueo* and lose lives instead.")
-    static let truco = Leccion("truco", magic: "After blocks comes the only instant window: interjections, and adjectives with *estar*.",
+    static let pila = Leccion("pila", magic: "The stack: answer with a quick card (*Pero antes…*), or tap *Vale* to resolve. Last said happens first. The game stops only when you can act.",
+        nuevo: "Before your rival’s sentence comes true, you can interrupt with a quick card (*Pero antes…*)—yours happens first. Or tap *Vale* to let it happen.")
+    static let antesDeBloquear = Leccion("antesDeBloquear", magic: "After attackers, before blocks: flash in a blocker or play an instant, or tap *A bloquear*.",
+        nuevo: "An attack is coming. Before you choose blockers, you can play a quick card—even a creature that comes at any time to block. Or tap *A bloquear*.")
+    static let antesDeGolpes = Leccion("antesDeGolpes", magic: "After blocks, before damage: play a combat trick or instant, or tap *Nada* for damage.",
         nuevo: "Before the blows land, you can still say something quick to change how the fight ends. If you’d rather keep it, tap *Nada*.")
+    static let finRival = Leccion("finRival", magic: "Your rival’s end step: flash in a creature or play an instant with open mana, or tap *Mi turno*.",
+        nuevo: "Your rival’s turn is ending. With *maná* left over, you can still say something quick before your turn begins, or tap *Mi turno*.")
     static let aQuienBloquea = Leccion("aQuienBloquea", magic: "Now the attacker it blocks.", nuevo: "Now tap the attacker it should stop, on your rival’s side.")
     static let masAtacantes = Leccion("masAtacantes", magic: "Tap more creatures to send them too, or say it.", nuevo: "Tap more of your creatures to send them along, or finish the sentence to attack.")
     /// Whom a card falls on, and where to find them.
@@ -105,7 +123,7 @@ struct Leccion: Identifiable, Equatable {
         return Leccion("unVerbo", magic: "\(n) is a verb: a sorcery, \(que). It isn’t an attack, so nobody taps.",
             nuevo: "\(n) is a verb: \(que). It isn’t an attack: nobody can block it and nobody gets tired. It happens once, and then the card is gone. Tap the card to try it.")
     }
-    static let adjetivo = Leccion("adjetivo", magic: "Adjectives with *ser* are auras; with *estar* they’re instants.", nuevo: "An adjective changes a creature. With *es* it’s for good; with *está* it’s only for this turn, so it’s best in a fight.")
+    static let adjetivo = Leccion("adjetivo", magic: "Adjectives with *ser* are auras; with *estar* they’re instants you can play on the stack too.", nuevo: "An adjective changes a creature. With *es* it’s for good; with *está* it’s only for this turn, and you can say it at any time.")
     static let objeto = Leccion("objeto", magic: "Things are artifacts. A dropped sword stays: another creature can pick it up for 1.", nuevo: "Things help whoever has them, or you. Hold the card to read what this one does.")
     static let idea = Leccion("idea", magic: "Ideas are enchantments and sorceries.", nuevo: "Ideas change the whole table, or how a creature feels. Hold the card to read what this one does.")
     static let pregunta = Leccion("pregunta", "A question gets an answer in clues. Understand it, and you get what you asked for.")

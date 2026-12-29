@@ -122,12 +122,21 @@ public struct Rival: Sendable {
         func añade(_ f: Frase) { if p.puedePagar(j, p.coste(f, j)) { r.append(f) } }
         for (i, c) in mano.enumerated() where vistas.insert(c).inserted {
             let f = p.cat[c]
-            if f.tipo == .Lugar || f.hace(.contra) { continue }
+            if f.tipo == .Lugar { continue }
             if rapidas && !f.rapida { continue }
             guard p.puedePagar(j, f.coste) else { continue }
-            // Nobody is asked what he has when he has nothing, or who attacks when nobody can.
+            if f.hace(.contra) {
+                // "No" answers any rival sentence on the stack (or any sentence in full control).
+                for d in p.pila.reversed() where (todas && p.control[j]) || d.de != j {
+                    var b = Frase(carta: i); b.objeto = .dicha(d.id); añade(b)
+                }
+                continue
+            }
+            if f.hace(.esquiva), p.criaturas(j).isEmpty { continue }
+            // Nobody is asked what he has when he has nothing, where a card is in an empty deck, or who attacks when nobody can.
+            if f.hace(.busca), f.tipo == .Pregunta, !p.jugadores[j].mazo.contains(where: { [.Lugar, .Criatura, .Objeto].contains(p.cat[$0].tipo) }) { continue }
             if f.hace(.tira), p.jugadores[1 - j].mano.isEmpty { continue }
-            if f.tipo == .Pregunta, f.hace(.duerme), Acertijo.quién(p, a: 1 - j, nivel: 1, semilla: 1) == nil { continue }
+            if f.tipo == .Pregunta, f.hace(.duerme), !p.criaturas(1 - j).contains(where: { !$0.noAtaca && p.cuerpo($0).p > 0 && !p.cuerpo($0).r.contains(.quieto) }) { continue }
             var objetos = blancos(f, p, j)
             if objetos.isEmpty { if f.tipo == .Criatura { objetos = [.nada] } else { continue } }
             let mias = p.criaturas(j).filter { $0.sueño == 0 }.sorted { p.cuerpo($0).p > p.cuerpo($1).p }
@@ -143,12 +152,12 @@ public struct Rival: Sendable {
                         if g.contains(.dos), f.tipo == .Criatura || f.habitual { añade(con(b, .dos)) }
                         if g.contains(.siempre), f.habitual { añade(con(b, .siempre)) }
                         if g.contains(.si), f.condicional, case .criatura(let id) = o, p.mesa[p.indice(id)!].de != j { añade(con(b, .si)) }
-                    }
-                    if f.tipo == .Criatura {
-                        for a in ser {
-                            var x = b; x.adjetivos = [a]; añade(x)
-                            if g.contains(.dos) { añade(con(x, .dos)) }
-                            for a2 in ser where a2 > a && mano[a2] != mano[a] { x.adjetivos = [a, a2]; añade(x) }
+                        if f.tipo == .Criatura {
+                            for a in ser {
+                                var x = b; x.adjetivos = [a]; añade(x)
+                                if g.contains(.dos) { añade(con(x, .dos)) }
+                                for a2 in ser where a2 > a && mano[a2] != mano[a] { x.adjetivos = [a, a2]; añade(x) }
+                            }
                         }
                     }
                     continue
@@ -184,43 +193,71 @@ public struct Rival: Sendable {
         let j = p.decide
         switch p.espera {
         case .fin: return .pasar
-        case .responder(let d):
-            var con = p, sin = p; con.cuenta = false; sin.cuenta = false
-            con.espera = .principal; con.resuelve(d)
-            guard let i = p.jugadores[j].mano.firstIndex(where: { p.cat[$0].hace(.contra) }) else { return .pasar }
-            return valora(sin, j) - valora(con, j) > 2.6 ? .decir(Frase(carta: i)) : .pasar
+        case .pregunta(let d): return eligePregunta(p, d)
         case .bloquear: return .bloquear(bloqueos(p).filter { !olvida(p, $0.quien) })
-        case .truco: return truco(p, j)
+        case .prioridad(let paso): return prioridad(p, j, en: paso)
         case .principal: return principal(p, j)
         }
     }
 
-    /// Something quick that is only good in the middle of an attack.
+    func eligePregunta(_ p: Partida, _ d: Dicha) -> Accion {
+        let f = p.cat[d.carta]
+        if f.hace(.busca) { return .respondePregunta(carta: d.pide ?? p.mejorNombre(d.de).map { p.jugadores[d.de].mazo[$0] }, criatura: nil) }
+        if f.hace(.tira) { return .respondePregunta(carta: nil, criatura: nil) }
+        let mejor = p.criaturas(1 - d.de).filter { !$0.noAtaca && p.cuerpo($0).p > 0 && !p.cuerpo($0).r.contains(.quieto) }.max { p.cuerpo($0).p + p.cuerpo($0).t < p.cuerpo($1).p + p.cuerpo($1).t }?.id
+        return .respondePregunta(carta: nil, criatura: mejor)
+    }
+
+    /// Something quick that is only good in combat or in response, never on an empty main phase.
     private func esTruco(_ f: Ficha) -> Bool {
-        f.rapida && f.efectos.contains { [.hoy, .protege, .esquiva, .presta].contains($0.1.haz) && ($0.1.t ?? 0) >= 0 }
+        f.rapida && (f.hace(.salva) || f.hace(.despierta) || f.efectos.contains { [.hoy, .protege, .esquiva, .presta].contains($0.1.haz) && ($0.1.t ?? 0) >= 0 })
+    }
+    /// Something quick best held for the rival's turn (flash creatures and instant draw).
+    private func esperaRival(_ f: Ficha) -> Bool {
+        f.rapida && (f.tipo == .Criatura || (f.tipo == .Verbo && f.hace(.roba) && f.objetivo == .nada))
+    }
+    /// A main-phase play that directly changes how this turn's attack will go.
+    private func paraAtaque(_ f: Ficha) -> Bool {
+        if f.tipo == .Criatura { return f.rasgos.contains(.rapido) || f.efectos.contains { $0.0 == .viene && [.calla, .mata, .hiere, .duerme, .rana, .traga].contains($0.1.haz) } || f.efectos.contains { $0.0 == .mientras && $0.1.a == "mias" } }
+        if f.equipo || f.encima { return true }
+        return f.efectos.contains { [.mata, .hiere, .golpea, .come, .vuelve, .todosVuelven, .duerme, .calla, .crece, .hoy, .nunca].contains($0.1.haz) }
     }
 
     private func principal(_ p: Partida, _ j: Int) -> Accion {
         let mano = p.jugadores[j].mano
         if !p.jugadores[j].haIdo, let i = mejorLugar(p, j) { return .ir(i) }
-        // With a trick in hand and mana for it, attack before spending the mana on anything else.
-        if !p.haAtacado, mano.contains(where: { esTruco(p.cat[$0]) && p.puedePagar(j, p.cat[$0].coste) }), case let a = ataque(p, j), !a.isEmpty { return .atacar(a) }
-        let base = valora(p, j), guarda = mano.first { p.cat[$0].hace(.contra) }.map { p.cat[$0].coste }
-        var mejor: (Frase, Double)?
-        for f in frases(p, j, rapidas: false) {
-            let c = p.cat[mano[f.carta]]
-            if olvida(p, -1 - mano[f.carta]) { continue }
-            // Tricks wait for the attack.
-            if c.rapida, !f.gramatica.contains(.si), esTruco(c) { continue }
-            let q = p.tras(f, j)
-            var v = valora(q, j) - base + 0.12 * Double(p.coste(f, j).total)
-            if let g = guarda, p.puedePagar(j, g), !q.puedePagar(j, g) { v -= 1.1 }
-            if v > (mejor?.1 ?? 0.1) { mejor = (f, v) }
+        let guardaContra = mano.first { p.cat[$0].hace(.contra) }.map { p.cat[$0].coste }
+        let guardaRapida = mano.first { let f = p.cat[$0]; return f.rapida && !f.hace(.contra) && !esTruco(f) }.map { p.cat[$0].coste }
+        let base = valora(p, j)
+        // Before combat, check combat-relevant spells first, then attack with open mana (Main 2 plays the rest).
+        let quiereAtacar = !p.haAtacado && p.criaturas(j).contains { p.puedeAtacar($0) && p.cuerpo($0).p > 0 }
+        let candidatos = frases(p, j, rapidas: false)
+        func escoge(_ soloCombate: Bool) -> (Frase, Double)? {
+            var mejor: (Frase, Double)?
+            for f in candidatos {
+                let c = p.cat[mano[f.carta]]
+                if olvida(p, -1 - mano[f.carta]) { continue }
+                if c.rapida, !f.gramatica.contains(.si), esTruco(c) { continue }
+                if esperaRival(c), f.adjetivos.isEmpty, f.gramatica.isEmpty { continue }
+                if soloCombate, !paraAtaque(c), f.adjetivos.isEmpty { continue }
+                let q = p.tras(f, j)
+                var v = valora(q, j) - base + 0.12 * Double(p.coste(f, j).total)
+                if let g = guardaContra, p.puedePagar(j, g), !q.puedePagar(j, g) { v -= 1.3 }
+                else if let g = guardaRapida, p.puedePagar(j, g), !q.puedePagar(j, g) { v -= 0.7 }
+                if v > (mejor?.1 ?? 0.1) { mejor = (f, v) }
+            }
+            return mejor
         }
-        if let m = mejor { return .decir(m.0) }
+        if quiereAtacar {
+            if let m = escoge(true) { return .decir(m.0) }
+            if p.puedePagar(j, Coste("1")), let o = p.mesa.first(where: { $0.de == j && p.cat[$0.carta].equipo && $0.lleva == nil }),
+               let c = p.criaturas(j).max(by: { criatura(p, $0) < criatura(p, $1) }) { return .coger(objeto: o.id, criatura: c.id) }
+            let a = ataque(p, j)
+            if !a.isEmpty { return .atacar(a) }
+        }
+        if let m = escoge(false) { return .decir(m.0) }
         if p.puedePagar(j, Coste("1")), let o = p.mesa.first(where: { $0.de == j && p.cat[$0.carta].equipo && $0.lleva == nil }),
            let c = p.criaturas(j).max(by: { criatura(p, $0) < criatura(p, $1) }) { return .coger(objeto: o.id, criatura: c.id) }
-        if !p.haAtacado, case let a = ataque(p, j), !a.isEmpty { return .atacar(a) }
         return .pasar
     }
     private func mejorLugar(_ p: Partida, _ j: Int) -> Int? {
@@ -234,21 +271,44 @@ public struct Rival: Sendable {
         }
     }
 
-    private func acabaAtaque(_ p: Partida) -> Partida {
-        var q = p; q.cuenta = false
-        while true {
+    private func acabaAtaque(_ p: Partida, conTruco j: Int? = nil) -> Partida {
+        var q = p.sinManos(1 - p.activo); q.cuenta = false; q.control = [false, false]
+        var trucoUsado = false
+        for _ in 0..<20 {
             switch q.espera {
             case .bloquear: q.haz(.bloquear(bloqueos(q)))
-            case .truco: q.haz(.pasar)
+            case .pregunta(let d): q.haz(eligePregunta(q, d))
+            case .prioridad(.bloqueo) where j != nil && q.decide == j && !trucoUsado && q.pila.isEmpty && !q.bloqueos.isEmpty:
+                trucoUsado = true
+                q.haz(trucoEnAtaque(q, j!))
+            case .prioridad: q.haz(.pasar)
             default: return q
             }
         }
+        return q
+    }
+    /// Fast check for a combat trick during attack lookahead: only considers buffs/protection/removal on creatures in this combat.
+    private func trucoEnAtaque(_ p: Partida, _ j: Int) -> Accion {
+        let base = resuelvePila(p, para: j)
+        let enCombate = Set(p.ataque + p.bloqueos.map(\.quien))
+        var mejor: (Frase, Double)?
+        for f in frases(p, j, rapidas: true) {
+            let c = p.cat[p.jugadores[j].mano[f.carta]]
+            if c.tipo == .Criatura || c.hace(.contra) { continue }
+            if case .criatura(let id) = f.objeto, !enCombate.contains(id) { continue }
+            var q = p; q.cuenta = false
+            q.haz(.decir(f))
+            let delta = resuelvePila(q, para: j) - base
+            if delta > 0.6, delta > (mejor?.1 ?? -.infinity) { mejor = (f, delta) }
+        }
+        return mejor.map { .decir($0.0) } ?? .pasar
     }
     func ataque(_ p: Partida, _ j: Int) -> [Int] {
         let pueden = p.criaturas(j).filter { p.puedeAtacar($0) && p.cuerpo($0).p > 0 && !(p.decide == j && olvida(p, $0.id)) }.sorted { p.cuerpo($0).p > p.cuerpo($1).p }
         guard !pueden.isEmpty else { return [] }
+        let tieneTruco = p.jugadores[j].mano.contains { let f = p.cat[$0]; return f.rapida && f.tipo != .Criatura && !f.hace(.contra) && p.puedePagar(j, f.coste) }
         func prueba(_ ids: [Int]) -> Double {
-            var q = p; q.cuenta = false
+            var q = p.sinManos(1 - j); q.cuenta = false; q.control = [false, false]
             // It knows a sentence is waiting and what the grammar gives away about it, but not whom it names.
             var miedo = 0.0
             for t in p.trampas where t.de != j {
@@ -258,7 +318,7 @@ public struct Rival: Sendable {
             }
             q.trampas.removeAll { $0.de != j }
             q.haz(.atacar(ids))
-            let r = acabaAtaque(q); return valora(r, j) - peligro(r, j) - miedo
+            let r = acabaAtaque(q, conTruco: tieneTruco ? j : nil); return valora(r, j) - peligro(r, j) - miedo
         }
         var van: [Int] = [], mejor = valora(p, j) - peligro(p, j) + 0.05
         for c in pueden where p.cuerpo(c).p > 0 { let v = prueba(van + [c.id]); if v > mejor { mejor = v; van.append(c.id) } }
@@ -300,12 +360,46 @@ public struct Rival: Sendable {
         return r
     }
 
-    private func truco(_ p: Partida, _ j: Int) -> Accion {
-        func final(_ q: Partida) -> Double { var x = q; x.cuenta = false; while case .truco = x.espera { x.haz(.pasar) }; return valora(x, j) }
-        let base = final(p.sinManos(1 - j)); var mejor: (Frase, Double)?
+    /// Resolves the stack (and any in-progress combat) assuming neither side plays anything else, without flipping the turn at `.final`.
+    private func resuelvePila(_ q: Partida, para j: Int) -> Double {
+        var x = q.sinManos(1 - j); x.cuenta = false; x.control = [false, false]
+        for _ in 0..<30 {
+            switch x.espera {
+            case .fin, .principal: return valora(x, j)
+            case .pregunta(let d): x.haz(eligePregunta(x, d))
+            case .bloquear: x.haz(.bloquear(bloqueos(x)))
+            case .prioridad(.final) where x.pila.isEmpty: return valora(x, j)
+            case .prioridad: x.haz(.pasar)
+            }
+        }
+        return valora(x, j)
+    }
+
+    private func prioridad(_ p: Partida, _ j: Int, en paso: Partida.Paso) -> Accion {
+        if p.pila.isEmpty, paso == .final, j == p.activo { return .pasar }
+        let base = resuelvePila(p, para: j), enFinalVacio = p.pila.isEmpty && paso == .final
+        var mejor: (Frase, Double)?
         for f in frases(p, j, rapidas: true) {
-            let v = final(p.tras(f, j).sinManos(1 - j)) - base
-            if v > (mejor?.1 ?? 0.7) { mejor = (f, v) }
+            let c = p.cat[p.jugadores[j].mano[f.carta]]
+            if olvida(p, -1 - p.jugadores[j].mano[f.carta]) { continue }
+            if p.pila.isEmpty {
+                if paso == .ataque && !c.utilEnAtaque { continue }
+                if paso == .final && !c.utilAlFinal { continue }
+            }
+            // Instant draw waits for the rival's end step so mana stays open for answers.
+            if c.tipo == .Verbo && c.hace(.roba) && c.objetivo == .nada && !enFinalVacio { continue }
+            var q = p.sinManos(1 - j); q.cuenta = false; q.control = [false, false]
+            q.haz(.decir(f))
+            var delta = resuelvePila(q, para: j) - base
+            // Flash creatures wait for the rival's end step unless playing them early actually changes combat or the stack.
+            if c.tipo == .Criatura && !enFinalVacio {
+                var solo = p; solo.cuenta = false
+                let id = solo.entra(p.jugadores[j].mano[f.carta], de: j, dueño: j, ficha: false)
+                let estatico = solo.indice(id).map { criatura(solo, solo.mesa[$0]) } ?? 0
+                delta -= estatico - enMano(p, p.jugadores[j].mano[f.carta], p.jugadores[j].lugares.count)
+            }
+            let umbral: Double = c.hace(.contra) ? 1.2 : enFinalVacio ? 0.35 : 0.55
+            if delta > umbral, delta > (mejor?.1 ?? -.infinity) { mejor = (f, delta) }
         }
         return mejor.map { .decir($0.0) } ?? .pasar
     }
@@ -314,10 +408,11 @@ public struct Rival: Sendable {
 extension Partida {
     /// The match after a sentence that nobody answers.
     func tras(_ f: Frase, _ j: Int) -> Partida {
-        var q = self; q.cuenta = false
-        let otra = q.jugadores[1 - j].mano; q.jugadores[1 - j].mano = otra.map { _ in cat.indice["perro"]! }
+        var q = self.sinManos(1 - j); q.cuenta = false; q.control = [false, false]
+        let otra = jugadores[1 - j].mano
         let antes = q.espera, quien = q.decide
         q.haz(.decir(f))
+        if case .pregunta(let d) = q.espera { q.haz(Rival().eligePregunta(q, d)) }
         if case .fin = q.espera { return q }
         q.jugadores[1 - j].mano = Array(otra.prefix(q.jugadores[1 - j].mano.count))
         q.espera = antes; q.decide = quien

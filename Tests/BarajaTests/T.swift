@@ -139,3 +139,170 @@ func dice(_ p: Partida, _ f: Frase) -> String { Lengua.frase(p.dicha(f, 0), p) }
         if let x = e.p, let y = e.t { #expect(c.regla.es.contains(x < 0 ? "\(x)/\(y)" : "+\(x)/+\(y)"), "\(c.lema)") }
     } }
 }
+
+@Test func stackResolvesLIFOAndSaysPeroAntes() {
+    var p = mesa(["loba"], [], mano: ["fuerte"])
+    p.cuenta = true
+    p.jugadores[1].mano = [cat.indice["fuego"]!]
+    p.activo = 1; p.decide = 1
+    let loba = p.criaturas(0)[0].id
+    var fuego = Frase(carta: 0); fuego.objeto = .criatura(loba)
+    p.haz(.decir(fuego))
+    #expect(p.pila.count == 1 && p.decide == 0 && p.espera == .prioridad(.principal))
+    var fuerte = Frase(carta: 0); fuerte.objeto = .criatura(loba)
+    p.haz(.decir(fuerte))
+    // Both players now have empty hands -> stack resolves top-down automatically: fuerte (+4/+4) then fuego (2 dmg).
+    #expect(p.pila.isEmpty && p.criaturas(0).count == 1 && p.mesa[p.indice(loba)!].daño == 2)
+    let dijo = p.sucesos.compactMap { if case .dice(_, let s) = $0 { return s }; return nil }
+    #expect(dijo.contains("Pero antes, la loba está fuerte."))
+}
+
+@Test func counterWarOnTheStack() {
+    var p = mesa([], ["caballero"], mano: ["muerto", "no"])
+    p.jugadores[1].mano = [cat.indice["no"]!]
+    let cab = p.criaturas(1)[0].id
+    var muerto = Frase(carta: 0); muerto.objeto = .criatura(cab)
+    p.haz(.decir(muerto))
+    #expect(p.pila.count == 1 && p.decide == 1)
+    let idMuerto = p.pila[0].id
+    var no1 = Frase(carta: 0); no1.objeto = .dicha(idMuerto)
+    p.haz(.decir(no1))
+    #expect(p.pila.count == 2 && p.decide == 0)
+    let idNo1 = p.pila[1].id
+    var no2 = Frase(carta: 0); no2.objeto = .dicha(idNo1)
+    p.haz(.decir(no2))
+    // Player's "¡No!" counters rival's "¡No!", so "muerto" resolves and kills the knight.
+    #expect(p.pila.isEmpty && p.criaturas(1).isEmpty)
+}
+
+@Test func targetGoneFizzlesInSpanish() {
+    var p = mesa(["loba"], ["caballero"], mano: ["morder"])
+    p.cuenta = true
+    p.jugadores[1].mano = [cat.indice["adiós"]!]
+    let loba = p.criaturas(0)[0].id, cab = p.criaturas(1)[0].id
+    var morder = Frase(carta: 0); morder.sujetos = [loba]; morder.objeto = .criatura(cab)
+    p.haz(.decir(morder))
+    #expect(p.decide == 1 && p.pila.count == 1)
+    var adios = Frase(carta: 0); adios.objeto = .criatura(cab)
+    p.haz(.decir(adios))
+    #expect(p.pila.isEmpty && p.criaturas(1).isEmpty && p.jugadores[1].mano.contains(cat.indice["caballero"]!))
+    let fallos = p.sucesos.compactMap { if case .noPasa(_, let m) = $0 { return m }; return nil }
+    #expect(fallos == ["No pasa nada: el caballero ya no está."])
+}
+
+@Test func comerFizzlesWhenTargetPumped() {
+    var p = mesa(["loba", "perro"], ["caballero"], mano: ["comer"])
+    p.cuenta = true
+    p.jugadores[1].mano = [cat.indice["fuerte"]!]
+    let loba = p.criaturas(0).first { cat[$0.carta].carta.lema == "loba" }!.id
+    let cab = p.criaturas(1)[0].id
+    var comer = Frase(carta: 0); comer.sujetos = [loba]; comer.objeto = .criatura(cab)
+    p.haz(.decir(comer))
+    #expect(p.decide == 1)
+    var fuerte = Frase(carta: 0); fuerte.objeto = .criatura(cab)
+    p.haz(.decir(fuerte))
+    #expect(p.criaturas(1).count == 1)
+    let fallos = p.sucesos.compactMap { if case .noPasa(_, let m) = $0 { return m }; return nil }
+    #expect(fallos == ["No pasa nada: ahora es demasiado fuerte."])
+}
+
+@Test func vivoSavesFromMuertoAndOleReflectsFuego() {
+    var p = mesa(["caballero"], [], mano: ["vivo", "olé"])
+    p.jugadores[1].mano = [cat.indice["muerto"]!, cat.indice["fuego"]!]
+    p.activo = 1; p.decide = 1
+    let cab = p.criaturas(0)[0].id
+    var muerto = Frase(carta: 0); muerto.objeto = .criatura(cab)
+    p.haz(.decir(muerto))
+    #expect(p.decide == 0)
+    var vivo = Frase(carta: 0); vivo.objeto = .criatura(cab)
+    p.haz(.decir(vivo))
+    // Let vivo and muerto resolve.
+    while !p.pila.isEmpty { p.haz(.pasar) }
+    #expect(p.criaturas(0).count == 1 && p.decide == 1)
+    // Now rival casts fuego on caballero; player answers with olé and rival takes the 2 damage!
+    var fuego = Frase(carta: 0); fuego.objeto = .criatura(cab)
+    p.haz(.decir(fuego))
+    #expect(p.decide == 0)
+    p.haz(.decir(Frase(carta: 0)))
+    #expect(p.jugadores[1].vida == 18 && p.mesa[p.indice(cab)!].daño == 0)
+}
+
+@Test func flashBlockerAndDespiertoAmbushBeforeBlocks() {
+    // 1. Flash in spider before blocks to kill an attacking dragon.
+    var p = mesa([], ["dragón"], mano: ["araña"])
+    p.activo = 1; p.decide = 1
+    let dragon = p.criaturas(1)[0].id
+    p.haz(.atacar([dragon]))
+    #expect(p.espera == .prioridad(.ataque) && p.decide == 0)
+    p.haz(.decir(Frase(carta: 0)))
+    #expect(p.espera == .bloquear && p.decide == 0 && p.criaturas(0).count == 1)
+    let arana = p.criaturas(0)[0].id
+    p.haz(.bloquear([Bloqueo(quien: arana, a: dragon)]))
+    #expect(p.criaturas(1).isEmpty)
+
+    // 2. Wake up a tapped bear with despierto before blocks to eat an attacking soldier.
+    var q = mesa(["oso"], ["soldado"], mano: ["despierto"])
+    let oso = q.criaturas(0)[0].id, soldado = q.criaturas(1)[0].id
+    q.mesa[q.indice(oso)!].girada = true
+    q.activo = 1; q.decide = 1
+    q.haz(.atacar([soldado]))
+    #expect(q.espera == .prioridad(.ataque) && q.decide == 0)
+    var desp = Frase(carta: 0); desp.objeto = .criatura(oso)
+    q.haz(.decir(desp))
+    #expect(q.espera == .bloquear && !q.mesa[q.indice(oso)!].girada)
+    q.haz(.bloquear([Bloqueo(quien: oso, a: soldado)]))
+    #expect(q.criaturas(1).isEmpty && q.criaturas(0).count == 1)
+}
+
+@Test func endStepFlashCanAttackNextTurn() {
+    var p = mesa([], [], mano: ["ladrón"])
+    p.activo = 1; p.decide = 1
+    p.haz(.pasar)
+    #expect(p.espera == .prioridad(.final) && p.decide == 0)
+    p.haz(.decir(Frase(carta: 0)))
+    #expect(p.activo == 0 && p.espera == .principal && p.criaturas(0).count == 1)
+    #expect(p.puedeAtacar(p.criaturas(0)[0]))
+}
+
+@Test func siTrapGoesOnStackAndCanBeAnswered() {
+    var p = mesa(["caballero"], [], mano: ["vivo"])
+    p.jugadores[1].mano = [cat.indice["muerto"]!]
+    p.activo = 1; p.decide = 1
+    let cab = p.criaturas(0)[0].id
+    var trampa = Frase(carta: 0); trampa.gramatica = .si; trampa.objeto = .criatura(cab)
+    p.haz(.decir(trampa))
+    // Let the trap resolve onto the table.
+    p.haz(.pasar)
+    #expect(p.trampas.count == 1)
+    // End rival's turn (player has vivo only -> skipped at empty final).
+    p.haz(.pasar)
+    #expect(p.activo == 0)
+    p.haz(.atacar([cab]))
+    // Trap sprang onto the stack! Player gets priority to cast vivo before the trap resolves.
+    #expect(p.pila.count == 1 && p.decide == 0)
+    var vivo = Frase(carta: 0); vivo.objeto = .criatura(cab)
+    p.haz(.decir(vivo))
+    #expect(p.criaturas(0).count == 1 && p.jugadores[1].vida == 17)
+}
+
+@Test func fullControlHoldsOwnPriority() {
+    var p = mesa([], ["caballero"], mano: ["fuego", "fuego"])
+    let cab = p.criaturas(1)[0].id
+    p.haz(.control(0, true))
+    var f1 = Frase(carta: 0); f1.objeto = .criatura(cab)
+    p.haz(.decir(f1))
+    #expect(p.pila.count == 1 && p.decide == 0 && p.espera == .prioridad(.principal))
+    var f2 = Frase(carta: 0); f2.objeto = .criatura(cab)
+    p.haz(.decir(f2))
+    #expect(p.pila.count == 2 && p.decide == 0)
+    p.haz(.control(0, false))
+    #expect(p.pila.isEmpty && p.criaturas(1).isEmpty)
+}
+
+@Test func pensarSaysPiensoAndDrawsWithInk() {
+    var p = mesa([], [], mano: ["pensar"])
+    #expect(dice(p, Frase(carta: 0)) == "Pienso.")
+    let m0 = p.jugadores[0].mazo.count
+    p.haz(.decir(Frase(carta: 0)))
+    #expect(p.jugadores[0].mano.count == 1 && p.jugadores[0].mazo.count == m0 - 1 && p.jugadores[0].tinta == 1)
+}

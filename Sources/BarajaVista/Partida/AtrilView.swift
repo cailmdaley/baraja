@@ -62,6 +62,7 @@ struct AtrilView: View {
         switch f {
         case .quien: pregunta("¿Quién?", "Tap who does it")
         case .aQuien: pregunta("¿A quién?", "Tap whom it happens to")
+        case .queDicha: pregunta("¿A qué frase?", "Tap the sentence on the stack to counter")
         case .que:
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 7 * k) { ForEach(e.buscables, id: \.self) { c in

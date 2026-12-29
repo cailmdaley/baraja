@@ -13,8 +13,8 @@
  "en": "cat",
  "coste": "1N",
  "regla": {
-  "es": "El gato tiene siete vidas: hay que matarlo siete veces.",
-  "en": "The cat has seven lives: you have to kill it seven times."
+  "es": "Viene al instante (en cualquier momento). El gato tiene siete vidas: hay que matarlo siete veces.",
+  "en": "Flash (can come at any time). The cat has seven lives: you have to kill it seven times."
  },
  "sabor": {
   "es": "Yo pienso que aquí hay gato encerrado.",
@@ -25,5 +25,6 @@
  },
  "rango": 1155,
  "fuerza": 1,
- "resistencia": 1
+ "resistencia": 1,
+ "rapida": true
 }

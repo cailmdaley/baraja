@@ -1,0 +1,40 @@
+{
+ "lema": "pensar",
+ "titulo": "Pensar",
+ "numero": 102,
+ "clase": "verbo",
+ "tipo": "Verbo",
+ "formas": [
+  "pienso",
+  "piensas",
+  "piensa",
+  "pensamos",
+  "pensáis",
+  "piensan"
+ ],
+ "en": "to think",
+ "coste": "1A",
+ "regla": {
+  "es": "Piensas: robas una carta y ganas una gota de tinta.",
+  "en": "You think: you draw a card and gain a drop of ink."
+ },
+ "sabor": {
+  "es": "Para bien hablar, antes bien pensar.",
+  "en": "To speak well, first think well.",
+  "fuente": "Refrán",
+  "contexto": "A traditional proverb that might have been written for playing instants on the stack. Pensar matches French penser, from Latin pensare (“to weigh”), but in Spanish its stressed e splits into ie: pienso, piensas, piensa, piensan.",
+  "obra": "refranes-espanol"
+ },
+ "rango": 77,
+ "rapida": true,
+ "efectos": [
+  {
+   "haz": "roba",
+   "n": 1
+  },
+  {
+   "haz": "tesoro",
+   "n": 1
+  }
+ ]
+}

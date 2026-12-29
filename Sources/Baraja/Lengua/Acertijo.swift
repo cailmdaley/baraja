@@ -53,7 +53,7 @@ public struct Acertijo: Sendable {
         let pueden = cs.indices.filter { !cs[$0].noAtaca && p.cuerpo(cs[$0]).p > 0 && !p.cuerpo(cs[$0]).r.contains(.quieto) }.sorted { p.cuerpo(cs[$0]).p > p.cuerpo(cs[$1]).p }
         guard let buena = pueden.prefix(3).randomElement(using: &azar) else { return nil }
         let c = cs.map { x in var k = Casilla(x.carta, p.cat), b = p.cuerpo(x); b.r.remove(.dormido); k.fuerza = b.p; k.rasgos = b.r; k.duerme = x.sueño > 0; k.colores = x.colores; k.lleva = p.mesa.filter { $0.lleva == x.id }.map(\.carta); return k }
-        return Acertijo(p.cat, c, columnas: c.count <= 4 ? c.count : (c.count + 1) / 2, buena: buena, nivel: nivel, &azar)
+        return Acertijo(p.cat, c, columnas: min(4, max(1, c.count)), buena: buena, nivel: nivel, &azar)
     }
 
     init(_ cat: Catalogo, _ c: [Casilla], columnas n: Int, buena b: Int, nivel: Int, _ azar: inout Azar) {
@@ -90,8 +90,17 @@ public struct Acertijo: Sendable {
         }
         if filas > 1 {
             if filas > 2, n > 2 { di(2, "Está en una esquina.", "It’s in a corner.") { [0, filas - 1].contains(fila($0)) && [0, n - 1].contains(col($0)) } }
-            let alto = fila(b) == 0 ? ("arriba", "at the top") : fila(b) == filas - 1 ? ("abajo", "at the bottom") : ("en el medio", "in the middle")
-            di(1, "Está \(alto.0).", "It’s \(alto.1).") { fila($0) == fila(b) }
+            if filas <= 3 {
+                let alto = fila(b) == 0 ? ("arriba", "at the top") : fila(b) == filas - 1 ? ("abajo", "at the bottom") : ("en el medio", "in the middle")
+                di(1, "Está \(alto.0).", "It’s \(alto.1).") { fila($0) == fila(b) }
+            } else {
+                let ordFila = ["primera", "segunda", "tercera", "cuarta", "quinta", "sexta", "séptima", "octava"]
+                let ordFilaEn = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"]
+                let f = fila(b)
+                let es = f < ordFila.count ? "Está en la \(ordFila[f]) fila." : "Está en la fila \(f + 1)."
+                let en = f < ordFilaEn.count ? "It’s in the \(ordFilaEn[f]) row." : "It’s in row \(f + 1)."
+                di(1, es, en) { fila($0) == f }
+            }
         }
         let orden = [("primera", "first"), ("segunda", "second"), ("tercera", "third"), ("cuarta", "fourth"), ("quinta", "fifth"), ("sexta", "sixth")]
         if largo(fila(b)) > 1, col(b) < orden.count { di(1, "Es la \(orden[col(b)].0) por la izquierda.", "It’s the \(orden[col(b)].1) from the left.") { col($0) == col(b) } }
@@ -142,6 +151,6 @@ public struct Acertijo: Sendable {
         }
         let busca: [() -> [Pista]?] = nivel == 1 ? [{ una(resto) }, { dos(resto, resto) }, { una(sitio) }, { dos(resto, sitio) }, { dos(sitio, sitio) }]
             : [{ dos(resto, resto) }, { dos(resto, sitio) }, { una(resto) }, { dos(sitio, sitio) }, { una(sitio) }]
-        pistas = busca.lazy.compactMap { $0() }.first!
+        pistas = busca.lazy.compactMap { $0() }.first ?? [Pista(es: "Es la número \(b + 1).", en: "It’s number \(b + 1).", vale: [b])]
     }
 }

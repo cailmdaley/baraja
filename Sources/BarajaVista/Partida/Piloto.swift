@@ -30,24 +30,27 @@ import SwiftUI
         case .escucha: await e.pausa(0.8); e.sigue()
         case .pregunta: if let q = e.pregunta { if q.elegida == nil { await e.pausa(1.5); e.destapa(Double.random(in: 0..<1) < yerra ? q.acertijo.casillas.indices.filter { q.acertijo.casillas[$0].posible }.randomElement()! : q.acertijo.buena) } else { await e.pausa(1); e.sigue() } }
         case .nada, .fin: break
-        case .principal, .truco, .bloquear, .responder:
+        case .principal, .prioridad, .bloquear:
             let a = cabeza.decide(e.p)
             switch a {
             case .ir(let i): e.elige(i)
-            case .decir(let f):
-                guard e.modo != .responder else { e.elige(f.carta); return }
-                await di(f)
+            case .decir(let f): await di(f)
             case .coger(let o, let c): e.toca(o); await e.pausa(0.4); e.toca(c)
             case .atacar(let ids): for i in ids where !e.atacan.contains(i) { if !e.toca(i) { e.queja("\(i) cannot be sent to attack") }; await e.pausa(0.2) }
             case .bloquear(let b): for x in b { e.toca(x.quien); if e.bloqueador != nil { e.toca(x.a) }; await e.pausa(0.2) }; if b.isEmpty { e.pasa(); return }
-            case .pasar, .tinta: e.pasa(); if e.ejercicio == nil { return }
+            case .pasar, .tinta, .respondePregunta, .control: e.pasa(); if e.ejercicio == nil { return }
             }
             await resuelve(a)
         }
     }
     private func di(_ f: Frase) async {
         guard e.elige(f.carta) else { e.queja("cannot choose \(e.carta(e.mano[f.carta]).lema)"); return }
+        if e.ocupado { return }
         let d = e.p.dicha(f, 0)
+        if case .dicha(let id) = f.objeto {
+            if e.falta == .queDicha { await e.pausa(0.4); e.tocaDicha(id) }
+            return
+        }
         if e.cat[d.carta].tipo == .Pregunta { await e.pausa(0.6); if e.falta == .que, let c = e.buscables.randomElement() { e.busca(c) }; return }
         for s in f.sujetos where e.borrador?.sujetos.contains(s) == false { await e.pausa(0.4); e.toca(s) }
         if f.objeto != .nada, e.borrador?.objeto != f.objeto { await e.pausa(0.4); if case .criatura(let id) = f.objeto { e.toca(id) } else { e.tocaRival() } }
@@ -152,10 +155,38 @@ public struct PartidaDePrueba: View {
 extension Encuentro {
     /// The computer plays both sides at once until turn `n`, or later, when the player is to decide what `modo` asks for.
     func adelanta(_ n: Int, _ modo: String) {
-        for _ in 0..<4000 {
+        for _ in 0..<6000 {
             if case .fin = p.espera { return }
-            if p.turno >= n, p.decide == 0, modo == "hoy" ? p.mesa.contains { !porHoy($0).isEmpty } : "\(p.espera)".hasPrefix(modo) { return }
-            p.haz(rival.decide(p))
+            if p.turno >= n, p.decide == 0 {
+                let sirve: Bool = switch modo {
+                case "hoy": p.mesa.contains { !porHoy($0).isEmpty }
+                case "pila", "responder": !p.pila.isEmpty
+                case "pila2": p.pila.count >= 2
+                case "ataque": p.espera == .prioridad(.ataque) && p.pila.isEmpty
+                case "bloqueo", "truco": p.espera == .prioridad(.bloqueo) && p.pila.isEmpty
+                case "final": p.espera == .prioridad(.final) && p.pila.isEmpty
+                default: "\(p.espera)".hasPrefix(modo)
+                }
+                if sirve {
+                    enPila = [:]
+                    for d in p.pila { enPila[d.id] = hablaEnPila(d) }
+                    return
+                }
+            }
+            let antes = p
+            let a = rival.decide(p)
+            let k = p.sucesos.count
+            p.haz(a)
+            for s in p.sucesos[k...] {
+                if case .dice(let d, _) = s {
+                    let esNo = cat[d.carta].hace(.contra)
+                    let base = Lengua.piezas(d, antes), ps = d.enRespuesta ? Lengua.respuesta(base, esNo: esNo) : base
+                    let enBase = Lengua.english(d, antes, tapada: d.si && d.de == 1)
+                    enPila[d.id] = Habla(id: d.id, de: d.de, piezas: ps, es: Lengua.une(ps), en: d.enRespuesta ? Lengua.englishRespuesta(enBase, esNo: esNo) : enBase, tapada: d.si && d.de == 1)
+                }
+            }
+            let activas = Set(p.pila.map(\.id))
+            enPila = enPila.filter { activas.contains($0.key) }
         }
     }
 }

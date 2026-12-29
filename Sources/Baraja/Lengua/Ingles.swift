@@ -47,7 +47,7 @@ extension Lengua {
     static let dichos = [
         "adiós": "goodbye, {n}!", "campana": "the bell rings", "comer": "{s} {siempre}eats {o}", "corona": "I have the crown", "dar": "{s} gives {o} {su} strength",
         "dinero": "I have money", "espejo": "the mirror copies {o}", "huevo": "there’s an egg", "leer": "I {siempre}read a book", "llamar": "I {siempre}call the neighbors",
-        "llave": "the key opens a door", "lluvia": "it {siempre}rains", "milagro": "a miracle!", "no": "no", "qué": "what do you have?", "quién": "who attacks?", "pan": "I eat bread", "robar": "I {siempre}steal a card from you",
+        "llave": "the key opens a door", "lluvia": "it {siempre}rains", "milagro": "a miracle!", "no": "no!", "qué": "what do you have?", "quién": "who attacks?", "pan": "I eat bread", "robar": "I {siempre}steal a card from you",
         "siesta": "it’s nap time", "tormenta": "there’s a storm",
     ]
 
@@ -66,7 +66,7 @@ extension Lengua {
         let s = y(grupos), siempre = d.siempre ? "always " : "", veces = d.dos ? " twice" : ""
         let verbo = v + (sujetos.count > 1 ? "" : "s")
 
-        if d.si, let o {
+        if d.gramatica.contains(.si), let o {
             let k = caso(p.cat[o.carta].carta), antes = "if \(the(o, p, yo)) attacks, "
             if f.tipo == .Adjetivo { return oración(antes + "\(k.sujeto) \(c.lema == "muerto" ? "is" : "gets") \(v)") }
             if f.tipo == .Interjección { return oración(antes + v + "!") }
@@ -96,6 +96,11 @@ extension Lengua {
         case .Interjección: return oración(v + "!")
         default: return oración(v)
         }
+    }
+    public static func englishRespuesta(_ s: String, esNo: Bool = false) -> String {
+        guard !esNo, !s.isEmpty else { return s }
+        let baja = s.hasPrefix("I ") || s.hasPrefix("I’") ? s : s.prefix(1).lowercased() + s.dropFirst()
+        return "Before that, " + baja
     }
     public static func going(_ c: Carta) -> String { "I’m going to the \(ingles(c))." }
     public static func picks(_ criatura: Int, _ objeto: Int, _ p: Partida) -> String {
@@ -134,7 +139,12 @@ extension Lengua {
         case .ser:
             if q.por == "tener" { return "“I am hunger”? In Spanish hunger is something you have, not something you are. French does the same: *avoir faim*." }
             if q.por == "dónde" { return "*Ser* says what a thing is. To say where it is right now, Spanish uses its other “to be”." }
-            if d == "es" { return q.carta == "muerto" ? "*Es* says what something is by nature. Dead is how it has ended up: a state, even if it lasts." : "*Es* would make it \(q.en) by nature, for good. This is only how it is right now." }
+            if d == "es" {
+                if q.carta == "muerto" { return "*Es* says what something is by nature. Dead is how it has ended up: a state, even if it lasts." }
+                if q.carta == "vivo" { return "*Es vivo* means lively or sharp. Being alive is a state — *estar vivo*, just like *estar muerto*." }
+                if q.carta == "despierto" { return "*Es despierto* means clever. Being awake right now is a state." }
+                return "*Es* would make it \(q.en) by nature, for good. This is only how it is right now."
+            }
             return "*Está* is how something is right now, and it passes. This \(q.en) is for good: it’s what the creature is from now on."
         case .persona:
             let D = d.prefix(1).uppercased() + d.dropFirst(), él = q.en == "have" ? "has" : q.en + "s", sujeto = q.por.prefix(1).uppercased() + q.por.dropFirst()

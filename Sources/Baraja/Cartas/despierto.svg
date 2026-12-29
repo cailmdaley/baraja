@@ -1,0 +1,37 @@
+<svg viewBox="0 0 400 300">
+<g id="fondo">
+<banda y="0" h="88" fill="celeste"/><banda y="88" h="98" fill="amarillo"/><banda y="186" h="118" fill="verde"/>
+<g mueve="0 -4 8 200 186">
+<circle cx="200" cy="186" r="76" fill="amarillo" stroke="rojo" stroke-width="3"/>
+<path d="M200 84L208 112H192zM122 114L146 130L136 142zM278 114L254 130L264 142zM86 176L116 172V188zM314 176L284 172V188z" fill="rojo"/>
+</g>
+<path d="M0 198C60 166 140 166 200 194C260 166 340 166 400 198V300H0z" fill="oliva"/>
+<path d="M48 34C24 38 24 72 48 76C36 66 36 44 48 34z" fill="yeso"/>
+</g>
+<g id="figura">
+<g mueve="0 -5 0 200 180">
+<g mueve="0 0 -10 132 184">
+<path d="M138 178C104 166 74 142 54 108L78 96C96 126 118 144 148 156z" fill="pardo" patron="pelo" tono="tierra"/>
+<ellipse cx="64" cy="96" rx="20" ry="18" fill="pardo"/>
+<path d="M52 84l-6-10M64 80v-12M76 84l6-10" stroke="blanco" stroke-width="4"/>
+</g>
+<g mueve="0 0 10 268 184">
+<path d="M262 178C296 166 326 142 346 108L322 96C304 126 282 144 252 156z" fill="pardo" patron="pelo" tono="tierra"/>
+<ellipse cx="336" cy="96" rx="20" ry="18" fill="pardo"/>
+<path d="M324 84l-6-10M336 80v-12M348 84l6-10" stroke="blanco" stroke-width="4"/>
+</g>
+<path d="M114 294C116 218 138 154 200 152C262 154 284 218 286 294z" fill="pardo" patron="pelo" tono="tierra"/>
+<ellipse cx="200" cy="236" rx="46" ry="44" fill="ocre"/>
+<circle cx="148" cy="78" r="22" fill="pardo"/><circle cx="148" cy="78" r="10" fill="ocre"/>
+<circle cx="252" cy="78" r="22" fill="pardo"/><circle cx="252" cy="78" r="10" fill="ocre"/>
+<path d="M134 114C132 162 162 184 200 184C238 184 268 162 266 114C262 66 234 52 200 52C166 52 138 66 134 114z" fill="pardo" patron="pelo" tono="tierra"/>
+<ellipse cx="200" cy="146" rx="34" ry="26" fill="ocre"/>
+<ellipse cx="200" cy="134" rx="14" ry="9" fill="negro"/>
+<path d="M200 143V156M186 156Q200 168 214 156" stroke-width="3.2"/>
+<path d="M158 88Q174 76 190 86M210 86Q226 76 242 88" stroke-width="3.8"/>
+<ojo x="174" y="106" r="12" mira="0 0" iris="amarillo"/>
+<ojo x="226" y="106" r="12" mira="0 0" iris="amarillo"/>
+</g>
+<path d="M24 276l-8-14l9 10l2-18l5 16l8-14l-4 16zM362 276l-8-14l9 10l2-18l5 16l8-14l-4 16z" fill="verde" stroke-width="2.4"/>
+</g>
+</svg>

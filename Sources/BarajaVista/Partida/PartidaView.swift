@@ -68,7 +68,7 @@ struct MesaView: View {
                 VStack(spacing: 0) { AcertijoView(e: e, q: q).frame(maxHeight: 430 * k); Group { if q.elegida != nil { acierto(q, k) } }.frame(height: 78 * k) }
                     .frame(height: min(s.height * 0.58, 500 * k)).background { Muralla(color: "noche").overlay(Color.black.opacity(0.3)).ignoresSafeArea() }
             } else {
-                FraseView(e: e, k: k, mira: $mira).frame(height: 150 * k).onTapGesture { tocaFrase() }.zIndex(1)
+                FraseView(e: e, k: k, mira: $mira).frame(height: (e.p.pila.count > 1 ? 176 : 150) * k).onTapGesture { tocaFrase() }.zIndex(1)
                 lado(0, k).frame(maxHeight: .infinity)
                 ZStack { abajo(k) }.frame(height: 178 * k).background { oscura }
             }
@@ -98,7 +98,9 @@ struct MesaView: View {
     private func pared(_ j: Int) -> String { ["ocre", "azul", "noche", "rojo", "verde"][(j == 0 ? e.apunte.mios : e.apunte.suyos)[0].rawValue] }
 
     private func tocaFrase() {
-        if mira != nil { withAnimation { mira = nil } } else if e.habla?.espera == true || e.habla?.de == 1 { withAnimation(.snappy) { e.glosaDeHabla.toggle() } } else { withAnimation(.snappy) { e.glosa.toggle() } }
+        if mira != nil { withAnimation { mira = nil } }
+        else if e.habla?.espera == true || e.habla?.de == 1 || (!e.p.pila.isEmpty && e.borrador == nil && e.ejercicio == nil) { withAnimation(.snappy) { e.glosaDeHabla.toggle() } }
+        else { withAnimation(.snappy) { e.glosa.toggle() } }
     }
 
     /// One player's half: bar, creatures, and the sentences that wait.
@@ -106,8 +108,17 @@ struct MesaView: View {
         let cosas = e.p.mesa.filter { $0.de == j && $0.lleva == nil }.sorted { (e.p.esCriatura($0) ? 0 : 1, $0.id) < (e.p.esCriatura($1) ? 0 : 1, $1.id) }
         let barra = HStack(spacing: 8 * k) {
             JugadorView(e: e, j: j, k: k).contentShape(Rectangle()).onTapGesture { if j == 1 { e.tocaRival() } }
-            // The rival's places fit beside his life; the player's bar has the button.
-            if j == 1 { lugares(1, k).frame(maxWidth: .infinity); menu(k) } else { Spacer(minLength: 0); boton(k) }
+            // The rival's places fit beside his life; the player's bar has the controls.
+            if j == 1 { lugares(1, k).frame(maxWidth: .infinity); menu(k) } else {
+                Spacer(minLength: 0)
+                if e.controlTotal {
+                    Button { withAnimation(.snappy) { e.ponControlTotal(false) } } label: {
+                        Text("Control").font(Letra.titulo(12 * k)).padding(.horizontal, 8 * k).frame(height: 30 * k)
+                    }.buttonStyle(Tablilla(color: "amarillo", activa: true)).fixedSize()
+                }
+                dejaPasarBoton(k)
+                boton(k)
+            }
         }.padding(.horizontal, 12 * k).padding(.vertical, 5 * k)
         return VStack(spacing: 0) {
             #if os(macOS)
@@ -171,18 +182,37 @@ struct MesaView: View {
             Button("Crónica", systemImage: "text.book.closed") { cronica = true }
             Toggle("English", isOn: Binding { e.glosa } set: { e.glosa = $0 })
             Toggle("De memoria", isOn: Binding { e.deMemoria } set: { e.deMemoria = $0 })
+            Toggle("Control total", isOn: Binding { e.controlTotal } set: { e.ponControlTotal($0) })
             Divider()
             Button("Dejar la partida", systemImage: "door.left.hand.open", action: deja)
         } label: { Image(systemName: "ellipsis").font(.system(size: 17 * k, weight: .bold)).foregroundStyle(Color(pigmento: "blanco")).frame(width: 40 * k, height: 40 * k).contentShape(Rectangle()) }
         .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).fixedSize()
+    }
+    /// Arena's "Pass turn" toggle: lets all remaining priority stops pass for this turn.
+    @ViewBuilder private func dejaPasarBoton(_ k: CGFloat) -> some View {
+        if e.ejercicio == nil, e.borrador == nil, e.p.activo == 1, e.modo == .prioridad || e.dejaPasar {
+            Button { withAnimation(.snappy) { if e.dejaPasar { e.dejaPasar = false } else { e.dejaPasarTurno() } } } label: {
+                Image(systemName: "forward.end.fill").font(.system(size: 15 * k, weight: .bold)).frame(width: 42 * k, height: 42 * k)
+            }
+            .buttonStyle(Tablilla(color: e.dejaPasar ? "amarillo" : "piedra", activa: e.dejaPasar))
+            .accessibilityLabel("Dejar pasar este turno").fixedSize()
+        }
     }
     /// The one button that is always in the same place: what happens if nothing more is said.
     @ViewBuilder private func boton(_ k: CGFloat) -> some View {
         let (es, en, color): (String, String, String) = switch e.modo {
         case .escucha: ("Sigue", "Go on", "rojo")
         case .bloquear: ("No bloqueo", "I don’t block", "piedra")
-        case .truco: ("Nada", "Nothing", "piedra")
-        case .responder: ("Vale", "Fine", "piedra")
+        case .prioridad:
+            if !e.p.pila.isEmpty { ("Vale", "Resolve", "piedra") }
+            else {
+                switch e.pasoPrioridad {
+                case .ataque: ("A bloquear", "To blocks", "piedra")
+                case .bloqueo: ("Nada", "To damage", "piedra")
+                case .final: e.p.activo == 1 ? ("Mi turno", "My turn", "rojo") : ("Fin", "End turn", "piedra")
+                default: ("Vale", "Pass", "piedra")
+                }
+            }
         case .principal: ("Fin del turno", "End turn", e.jugables.isEmpty && e.puedenAtacar.isEmpty ? "rojo" : "piedra")
         default: ("", "", "")
         }

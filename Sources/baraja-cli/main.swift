@@ -38,7 +38,7 @@ func cuentaPartida(_ cat: Catalogo, _ semilla: UInt64) {
             case .repite(_, let f): print("  Otra vez: \(f)")
             case .ataca(_, let f), .bloquea(_, let f): print("  \(f)")
             case .salta(_, let f): print("  ¡Ahora! \(f)")
-            case .noPasa: print("  (No pasa nada.)")
+            case .noPasa(_, let motivo): print("  (\(motivo))")
             case .muere(let c, _): print("      † \(cat.fichas[c].carta.lema)")
             case .daño(.jugador(let j), let n): print("      jugador \(j + 1): −\(n)")
             case .vida(let j, let n) where n > 0: print("      jugador \(j + 1): +\(n)")

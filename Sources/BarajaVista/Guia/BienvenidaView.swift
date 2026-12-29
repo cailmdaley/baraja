@@ -13,7 +13,7 @@ struct BienvenidaView: View {
     private var hojas: [Hoja] {
         taller.guia.magic == true ? [
             Hoja(cartas: ["loba", "campo", "morder"], es: "Como Magic", en: "Forty cards, seventeen lands, five colors, twenty lives. Creatures attack and block as you know them. Lands are *places*, artifacts are *things*, enchantments are *ideas*, sorceries are *verbs*, auras and tricks are *adjectives*."),
-            Hoja(cartas: ["caballero", "loba"], es: "Pero hablas tú", en: "Every play is a sentence you say in Spanish, and what you say is what happens: *La loba muerde al caballero.* There’s no stack: quick words come after blocks, and only *No* answers a sentence."),
+            Hoja(cartas: ["caballero", "loba"], es: "Pero hablas tú", en: "Every play is a sentence you say in Spanish, and what you say is what happens: *La loba muerde al caballero.* There is a real stack: instants and flash creatures interrupt with *Pero antes…*, and the game stops only when you can act."),
         ] : [
             Hoja(cartas: ["loba"], es: "Una carta, una palabra", en: "Every card is a Spanish word. You play it by saying a sentence, and what you say is what happens: *Viene una loba*, and a she-wolf comes to fight for you."),
             Hoja(cartas: ["perro", "caballero"], es: "Tú contra tu rival", en: "You each have lives: normally twenty. Your creatures attack your rival, and your rival’s attack you. Whoever takes the other to zero wins."),

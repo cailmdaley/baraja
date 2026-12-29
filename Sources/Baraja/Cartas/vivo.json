@@ -1,0 +1,40 @@
+{
+ "lema": "vivo",
+ "titulo": "Vivo",
+ "numero": 101,
+ "clase": "adjetivo",
+ "tipo": "Adjetivo",
+ "subtipo": "estar",
+ "formas": [
+  "vivo",
+  "viva",
+  "vivos",
+  "vivas"
+ ],
+ "en": "alive",
+ "coste": "B",
+ "regla": {
+  "es": "Una criatura está viva: tiene +1/+1 y no puede morir este turno.",
+  "en": "A creature is alive: it has +1/+1 and can’t die this turn."
+ },
+ "sabor": {
+  "es": "Pues si es verdad, no estoy viva, / Y si viva, no lo creo.",
+  "en": "For if it’s true, I am not alive; and if alive, I don’t believe it.",
+  "fuente": "Sor Juana Inés de la Cruz, Obras selectas (México, 1689)",
+  "contexto": "From a farewell romance written in Mexico City by the Hieronymite nun and polymath Sor Juana, turning grief over a departure into a logical paradox. Like muerto, vivo takes estar for the state of being alive—ser vivo means “lively” or “sharp.”",
+  "obra": "sor-juana-obras"
+ },
+ "rango": 352,
+ "objetivo": "criatura",
+ "rapida": true,
+ "efectos": [
+  {
+   "haz": "hoy",
+   "p": 1,
+   "t": 1
+  },
+  {
+   "haz": "salva"
+  }
+ ]
+}

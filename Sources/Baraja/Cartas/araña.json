@@ -13,8 +13,8 @@
  "en": "spider",
  "coste": "2V",
  "regla": {
-  "es": "La araña atrapa a las que vuelan. Mata a toda criatura a la que hace daño.",
-  "en": "The spider can block fliers. It kills any creature it deals damage to."
+  "es": "Viene al instante (en cualquier momento). La araña atrapa a las que vuelan. Mata a toda criatura a la que hace daño.",
+  "en": "Flash (can come at any time). The spider can block fliers. It kills any creature it deals damage to."
  },
  "sabor": {
   "es": "Y he pensado en sus ojos invisibles, / los pilotos fatales de la araña.",
@@ -26,6 +26,7 @@
  "rango": 4124,
  "fuerza": 1,
  "resistencia": 4,
+ "rapida": true,
  "rasgos": [
   "alcanza",
   "envenena"

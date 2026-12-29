@@ -79,7 +79,7 @@ instala() {
 case "${1:-}" in
 instala)
 	mkdir -p "$CASA"; cd "$(dirname "$0")/.."
-	lista=$(mira); [ -n "$lista" ] || falta "no iPhone within reach. Connect it with a cable, unlock it, tap Trust, and run this again."
+	lista=$(mira "${2:-}"); [ -n "$lista" ] || falta "no iPhone within reach. Connect it with a cable, unlock it, tap Trust, and run this again."
 	bien=0
 	while read -r id par modo quien <&3; do instala "$id" "$par" "$modo" "$quien" || bien=1; done 3<<< "$lista"
 	mkdir -p "$CASA/fuente"; rsync -a --delete Package.swift Sources Tests iPhone "$CASA/fuente/"; cp herramientas/iphone.sh "$CASA/"
