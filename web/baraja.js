@@ -204,7 +204,6 @@ const estantes = [
   ...Object.entries(mundos).map(([k, m]) => ({ k, m: m.m, n: [m.es, m.es], d: [m.pal[0] + '.', `${m.en[0].toUpperCase() + m.en.slice(1)}. ${m.pal[1]}.`] })),
   { k: 'cosas', n: ['las cosas', 'las cosas'], d: ['Objetos que se compran con maná de cualquier color y se quedan en la mesa, o en la mano de alguien.', 'Things. Any color of mana buys them, and they stay on the table or in somebody’s hand.'] },
   { k: 'lugares', n: ['los lugares', 'los lugares'], d: ['De aquí sale el maná. Se va a uno por turno, y el baño sirve para todo.', 'Places. This is where mana comes from. You go to one each turn, and the bathroom gives any color.'] },
-  { k: 'gramática', n: ['la gramática', 'la gramática'], d: ['Tres palabras que no se roban: están siempre al lado del mazo.', 'Grammar. Three words you never draw: they are always beside the deck.'] },
   { k: 'fichas', n: ['los acompañantes', 'los acompañantes'], d: ['No están en ningún mazo. Los traen la campana, la madre, la cigüeña y la bruja.', 'The ones who come with others. They are in no deck: the bell, the mother, the stork and the witch bring them.'] },
 ]
 let estante = null
@@ -221,7 +220,8 @@ for (const s of ['#cuantas', '#how-many']) $(s).textContent = cartas.length
 
 // ---------------------------------------------------------------- an open card
 
-const dialogo = $('#abierta'), orden = estantes.flatMap(e => cartas.filter(c => c.estante === e.k))
+// The three grammar cards have no shelf: they are in the rulebook, and come last here.
+const dialogo = $('#abierta'), orden = [...estantes.map(e => e.k), 'gramática'].flatMap(k => cartas.filter(c => c.estante === k))
 let actual = null, desdeAqui = false, arrastra = null
 
 function abre(c, historia = 'pushState') {

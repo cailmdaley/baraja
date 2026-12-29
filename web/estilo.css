@@ -73,7 +73,7 @@ html[lang=es] .en, html[lang=en] .es { display: none !important }
 /* ---- a card: 360 × 520 units, whatever its width. It is laid out --n times larger and shrunk, because Chromium paints
    anything seen in perspective at one pixel per CSS pixel, which is coarse on a good screen. */
 .naipe { display: block; text-decoration: none; color: inherit; -webkit-tap-highlight-color: transparent }
-.carta { --x: 0; --y: 0; container-type: inline-size; aspect-ratio: 360/520; color: var(--tinta); position: relative; transform: perspective(900px) rotateY(calc(var(--x) * 11deg)) rotateX(calc(var(--y) * -11deg)); transition: transform .5s cubic-bezier(.3, 1.6, .5, 1) }
+.carta { --x: 0; --y: 0; container-type: inline-size; aspect-ratio: 360/520; color: var(--tinta); position: relative; transform: perspective(900px) rotateY(calc(var(--x) * 7deg)) rotateX(calc(var(--y) * -7deg)); transition: transform .5s cubic-bezier(.3, 1.6, .5, 1) }
 .carta.encima, .arrastrada { transition-duration: .12s; transition-timing-function: ease-out }
 .tabla-carta { --u: calc(100cqw / 360 * var(--n, 1)); position: absolute; top: 0; left: 0; width: calc(100% * var(--n, 1)); height: calc(100% * var(--n, 1)); transform: scale(calc(1 / var(--n, 1))); transform-origin: 0 0; display: flex; flex-direction: column; gap: calc(7 * var(--u)); padding: calc(15 * var(--u)) calc(16 * var(--u)) calc(9 * var(--u)); border-radius: calc(17 * var(--u)); overflow: hidden; background: var(--piedra) center/100% 100%; border: calc(5 * var(--u)) solid #17110e; box-shadow: 0 calc(7 * var(--u)) calc(16 * var(--u)) #0008 }
 .tabla-carta > * { margin: 0 calc(-5 * var(--u)) }
