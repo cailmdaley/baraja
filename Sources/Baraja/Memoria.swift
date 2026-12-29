@@ -1,0 +1,98 @@
+import Foundation
+
+/// One form chosen, right or wrong: a small test of memory.
+public struct Respuesta: Codable, Hashable, Sendable {
+    public var carta: String
+    /// What kind of choice it was: an article, a person of the verb, ser or estar…
+    public var clase: String
+    public var pedida: String, dada: String
+    public var bien: Bool
+    /// Typed whole, without seeing the forms.
+    public var deMemoria: Bool
+    /// 1 for the first try; only that one says anything about memory.
+    public var intento: Int
+    public var frase: String
+    public var cuando: Date
+    public init(carta: String, clase: String, pedida: String, dada: String, bien: Bool, deMemoria: Bool, intento: Int, frase: String, cuando: Date = .now) {
+        self.carta = carta; self.clase = clase; self.pedida = pedida; self.dada = dada; self.bien = bien; self.deMemoria = deMemoria; self.intento = intento; self.frase = frase; self.cuando = cuando
+    }
+}
+
+/// How well each word is remembered. Recall fades as exp(−t/S) since the last test; S, the stability, is in days.
+public struct Memoria: Sendable {
+    public struct Recuerdo: Sendable, Hashable {
+        public var estabilidad: Double, desde: Date
+        /// Recall right after the last test: full after a right answer, less after a wrong one.
+        public var nivel: Double
+        public func recuerda(_ t: Date) -> Double { nivel * exp(-max(0, t.timeIntervalSince(desde)) / 86400 / estabilidad) }
+    }
+    public private(set) var palabras: [String: Recuerdo] = [:]
+    public init(_ r: [Respuesta] = []) { for x in r { anota(x) } }
+
+    public mutating func anota(_ x: Respuesta) {
+        guard x.intento == 1 else { return }
+        for k in [x.carta, x.carta + "/" + x.clase] {
+            guard var m = palabras[k] else { palabras[k] = Recuerdo(estabilidad: x.bien ? 1 : 0.25, desde: x.cuando, nivel: x.bien ? 1 : 0.5); continue }
+            // A right answer teaches more the closer the word was to being lost, and more when nothing prompted it.
+            if x.bien { m.estabilidad *= 1 + 3 * (1 - m.recuerda(x.cuando)) * (x.deMemoria ? 1.5 : 1) } else { m.estabilidad = max(0.1, m.estabilidad * 0.4) }
+            m.nivel = x.bien ? 1 : 0.5; m.desde = x.cuando
+            palabras[k] = m
+        }
+    }
+    /// The chance of remembering a word now; nil if it has never been tried.
+    public func recuerda(_ carta: String, _ t: Date = .now) -> Double? { palabras[carta]?.recuerda(t) }
+    /// How worn its picture is: 0 just restored, 1 nearly lost. A word never used is at 0.3, a well-kept church.
+    public func desgaste(_ carta: String, _ t: Date = .now) -> Double { recuerda(carta, t).map { 1 - $0 } ?? 0.3 }
+    /// A form so well known that asking for it again would teach nothing.
+    public func segura(_ q: Prueba, _ t: Date = .now) -> Bool { palabras[q.carta + "/" + q.clase.rawValue].map { $0.estabilidad > 4 && $0.recuerda(t) > 0.85 } ?? false }
+}
+
+/// A finished match, for the record.
+public struct Resultado: Codable, Hashable, Sendable {
+    public var cuando = Date.now
+    public var mios: [Mana], suyos: [Mana], nivel: Rival.Nivel
+    public var gana: Bool, turnos: Int, vida: Int, vidaRival: Int, como: String
+    /// Cards that started in the deck, came to the hand, and were said.
+    public var mazo: [String], mazoRival: [String], robadas: [String], dichas: [String]
+    public init(mios: [Mana], suyos: [Mana], nivel: Rival.Nivel, gana: Bool, turnos: Int, vida: Int, vidaRival: Int, como: String, mazo: [String], mazoRival: [String], robadas: [String], dichas: [String]) {
+        self.mios = mios; self.suyos = suyos; self.nivel = nivel; self.gana = gana; self.turnos = turnos; self.vida = vida; self.vidaRival = vidaRival; self.como = como
+        self.mazo = mazo; self.mazoRival = mazoRival; self.robadas = robadas; self.dichas = dichas
+    }
+}
+
+/// A match under way, as the deals and the decisions that lead to where it is. Playing them again gives the same match.
+public struct Apunte: Codable, Sendable {
+    public var mios: [Mana], suyos: [Mana], nivel: Rival.Nivel, mazos: [[String]], empieza: Int, semilla: UInt64
+    public var acciones: [Accion] = []
+    /// The cards and rules it was played with; with others the decisions could mean something else.
+    public var version: String
+}
+
+/// Everything the player has done, in Application Support: one JSON object per line in `formas.jsonl` and `partidas.jsonl`,
+/// and the match under way in `partida.json`. BARAJA_DIARIO names another folder.
+public final class Diario: Sendable {
+    public let carpeta: URL
+    public init(_ carpeta: URL? = nil) {
+        self.carpeta = carpeta ?? ProcessInfo.processInfo.environment["BARAJA_DIARIO"].map { URL(fileURLWithPath: $0) } ?? URL.applicationSupportDirectory.appendingPathComponent("Baraja")
+        try? FileManager.default.createDirectory(at: self.carpeta, withIntermediateDirectories: true)
+    }
+    private static func codifica<T: Encodable>(_ x: T) -> Data { let e = JSONEncoder(); e.dateEncodingStrategy = .iso8601; e.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]; return try! e.encode(x) }
+    private static func lee<T: Decodable>(_ d: Data) -> T? { let e = JSONDecoder(); e.dateDecodingStrategy = .iso8601; return try? e.decode(T.self, from: d) }
+
+    public func escribe<T: Encodable>(_ x: T, en archivo: String) {
+        let u = carpeta.appendingPathComponent(archivo), d = Self.codifica(x) + Data("\n".utf8)
+        if let h = try? FileHandle(forWritingTo: u) { h.seekToEndOfFile(); h.write(d); try? h.close() } else { try? d.write(to: u) }
+    }
+    private func lineas<T: Decodable>(_ archivo: String) -> [T] {
+        ((try? Data(contentsOf: carpeta.appendingPathComponent(archivo))) ?? Data()).split(separator: 10).compactMap { Self.lee(Data($0)) }
+    }
+    public var respuestas: [Respuesta] { lineas("formas.jsonl") }
+    public var partidas: [Resultado] { lineas("partidas.jsonl") }
+    public var apunte: Apunte? {
+        get { (try? Data(contentsOf: carpeta.appendingPathComponent("partida.json"))).flatMap { Self.lee($0) } }
+        set {
+            let u = carpeta.appendingPathComponent("partida.json")
+            if let a = newValue { try? Self.codifica(a).write(to: u, options: .atomic) } else { try? FileManager.default.removeItem(at: u) }
+        }
+    }
+}

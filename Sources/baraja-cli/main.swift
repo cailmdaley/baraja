@@ -28,12 +28,15 @@ func hoja(_ im: [CGImage], columnas: Int, ancho: Int) -> CGImage {
 func cuentaPartida(_ cat: Catalogo, _ semilla: UInt64) {
     var p = Simulacion(cat).partida(semilla), k = 0
     let r = Rival()
+    var antes = p
     while true {
         for s in p.sucesos[k...] {
             switch s {
             case .turno(let j): print("\n— Turno \(p.turno), jugador \(j + 1). Vida \(p.jugadores[0].vida) a \(p.jugadores[1].vida).")
             case .ir(_, let c): print("  \(Lengua.voy(cat.fichas[c].carta))")
-            case .dice(_, let f), .ataca(_, let f), .bloquea(_, let f): print("  \(f)")
+            case .dice(let d, let f): print("  \(f)   · \(Lengua.english(d, antes))")
+            case .repite(_, let f): print("  Otra vez: \(f)")
+            case .ataca(_, let f), .bloquea(_, let f): print("  \(f)")
             case .salta(_, let f): print("  ¡Ahora! \(f)")
             case .noPasa: print("  (No pasa nada.)")
             case .muere(let c, _): print("      † \(cat.fichas[c].carta.lema)")
@@ -43,7 +46,7 @@ func cuentaPartida(_ cat: Catalogo, _ semilla: UInt64) {
             default: break
             }
         }
-        k = p.sucesos.count; p.haz(r.decide(p))
+        k = p.sucesos.count; antes = p; p.haz(r.decide(p))
     }
 }
 func informe(_ r: Simulacion, _ cat: Catalogo, _ s: Double) {
