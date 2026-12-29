@@ -17,9 +17,23 @@ extension Lengua {
         guard c.subtipo == "persona" || c.subtipo == "espíritu", c.lema != "criatura" else { return ("it", "it", "its") }
         return femenino(c) ? ("she", "her", "her") : ("he", "him", "his")
     }
-    private static func the(_ c: Cosa, _ p: Partida, _ habla: Int) -> String {
-        let d = distingue(c, p)
-        return (d.dueño ? (c.de == habla ? "my " : "your ") : "the ") + (d.adjetivo.map { ingles(p.cat[$0].carta) + " " } ?? "") + ingles(p.cat[c.carta].carta)
+    private static func the(_ c: Cosa, _ p: Partida, _ habla: Int, con: [String] = []) -> String {
+        let d = distingue(c, p), adj = (d.adjetivo.map { [ingles(p.cat[$0].carta)] } ?? []) + con
+        if d.uno { return "one of \(c.de == habla ? "my" : "your") \(plural(ingles(p.cat[c.carta].carta)))" + (con.isEmpty ? "" : ", the \(con.joined(separator: " and ")) one,") }
+        return (d.dueño ? (c.de == habla ? "my " : "your ") : "the ") + (adj.isEmpty ? "" : adj.joined(separator: " and ") + " ") + ingles(p.cat[c.carta].carta)
+    }
+    /// Several together, those of a kind counted, as in `grupos`.
+    private static func them(_ cs: [Cosa], _ p: Partida, _ habla: Int) -> [String] {
+        let numbers = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"]
+        var contados = Set<Int>()
+        return cs.compactMap { c in
+            let n = cs.filter { $0.carta == c.carta }.count
+            guard n > 1, n < numbers.count else { return the(c, p, habla) }
+            guard contados.insert(c.carta).inserted else { return nil }
+            let iguales = p.mesa.filter { $0.carta == c.carta }, my = c.de == habla ? "my" : "your", s = plural(ingles(p.cat[c.carta].carta))
+            if iguales.filter({ $0.de == c.de }).count > n { return "\(numbers[n]) of \(my) \(s)" }
+            return "\(iguales.count > n ? my : "the") \(numbers[n]) \(s)"
+        }
     }
     private static func y(_ g: [String]) -> String { g.count < 2 ? g.first ?? "" : g.dropLast().joined(separator: ", ") + " and " + g.last! }
     private static func oración(_ s: String) -> String {
@@ -32,7 +46,7 @@ extension Lengua {
     static let dichos = [
         "adiós": "goodbye, {n}!", "campana": "the bell rings", "comer": "{s} {siempre}eats {o}", "corona": "I have the crown", "dar": "{s} gives {o} {su} strength",
         "dinero": "I have money", "espejo": "the mirror copies {o}", "huevo": "there’s an egg", "leer": "I {siempre}read a book", "llamar": "I {siempre}call the neighbors",
-        "llave": "the key opens a door", "lluvia": "it {siempre}rains", "milagro": "a miracle!", "no": "no", "pan": "I eat bread", "robar": "I {siempre}steal a card from you",
+        "llave": "the key opens a door", "lluvia": "it {siempre}rains", "milagro": "a miracle!", "no": "no", "qué": "what do you have?", "quién": "who attacks?", "pan": "I eat bread", "robar": "I {siempre}steal a card from you",
         "siesta": "it’s nap time", "tormenta": "there’s a storm",
     ]
 
@@ -46,20 +60,22 @@ extension Lengua {
         func cosa(_ id: Int) -> Cosa? { p.indice(id).map { p.mesa[$0] } }
         var o: Cosa? { if case .criatura(let id) = d.objeto { return cosa(id) }; return nil }
         let sujetos = d.sujetos.compactMap(cosa), adj = d.adjetivos.map { ingles(p.cat[$0].carta) }
-        var grupos = sujetos.map { the($0, p, yo) }
-        if !adj.isEmpty, let g = grupos.first, let i = g.firstIndex(of: " ") { grupos[0] = g[...i] + adj.joined(separator: " and ") + " " + g[g.index(after: i)...] }
+        var grupos = tapada ? sujetos.prefix(1).map { _ in "…" } : them(sujetos, p, yo)
+        if !adj.isEmpty, !tapada, let s = sujetos.first { grupos[0] = Self.the(s, p, yo, con: adj) }
         let s = y(grupos), siempre = d.siempre ? "always " : "", veces = d.dos ? " twice" : ""
         let verbo = v + (sujetos.count > 1 ? "" : "s")
 
         if d.si, let o {
             let k = caso(p.cat[o.carta].carta), antes = "if \(the(o, p, yo)) attacks, "
-            if f.tipo == .Adjetivo { return oración(antes + "\(k.sujeto) is \(v)") }
+            if f.tipo == .Adjetivo { return oración(antes + "\(k.sujeto) \(c.lema == "muerto" ? "is" : "gets") \(v)") }
             if f.tipo == .Interjección { return oración(antes + v + "!") }
             if c.persona == "paciente" { return oración(antes + (c.lema == "dormir" ? "\(k.sujeto) falls asleep" : "\(k.sujeto) \(v)s")) }
             return oración(antes + (f.conSujeto ? "\(s) \(verbo) \(k.objeto)" : "I \(v) \(k.objeto)"))
         }
         if let t = dichos[c.lema] {
-            return oración(t.replacingOccurrences(of: "{s}", with: s).replacingOccurrences(of: "{siempre}", with: siempre)
+            // Giver and taker of a kind: "one of my dogs gives the other his strength".
+            let otra = f.hace(.presta) && sujetos.contains { $0.carta == o?.carta && $0.de == o?.de }
+            return oración(t.replacingOccurrences(of: "{o}", with: otra ? "the other" : "{o}").replacingOccurrences(of: "{s}", with: s).replacingOccurrences(of: "{siempre}", with: siempre)
                 .replacingOccurrences(of: "{o}", with: o.map { the($0, p, yo) } ?? "").replacingOccurrences(of: "{n}", with: o.map { ingles(p.cat[$0.carta].carta) } ?? "")
                 .replacingOccurrences(of: "{su}", with: sujetos.first.map { caso(p.cat[$0.carta].carta).suyo } ?? "") + veces)
         }
@@ -69,10 +85,11 @@ extension Lengua {
             return oración(d.dos ? "two \(n) come" : "\(a(n)) comes")
         case .Objeto: return oración((f.equipo ? o : nil).map { "\(the($0, p, yo)) has \(a(v))" } ?? "I have \(a(v))")
         case .Idea: return oración(o.map { "\(the($0, p, yo)) is hungry" } ?? "there’s \(a(v))")
-        case .Adjetivo: return oración(o.map { "\(the($0, p, yo)) is \(v)" } ?? v)
+        case .Adjetivo: return oración(o.map { x in "\(the(x, p, yo)) is \(c.subtipo == "ser" && x.encima.contains { p.cat[$0.carta].carta.subtipo == "ser" } ? "now " : "")\(v)" } ?? v)
         case .Adverbio: return oración(o.map { "\(the($0, p, yo)) never attacks or blocks" } ?? v)
         case .Pregunta: return "Where is " + ((d.pide ?? p.mejorNombre(yo).map { p.jugadores[yo].mazo[$0] }).map { "the " + ingles(p.cat[$0].carta) } ?? "everything") + "?"
         case .Verbo:
+            if c.lema == "dormir", !d.siempre, let o { return oración("\(the(o, p, yo)) falls asleep\(veces)") }
             if c.persona == "paciente", let o { return oración("\(the(o, p, yo)) \(siempre)\(v)s\(veces)") }
             return oración((f.conSujeto ? "\(s) \(siempre)\(verbo)" : "I \(siempre)\(v)") + (o.map { " " + the($0, p, yo) } ?? "") + veces)
         case .Interjección: return oración(v + "!")
@@ -83,11 +100,11 @@ extension Lengua {
     public static func picks(_ criatura: Int, _ objeto: Int, _ p: Partida) -> String {
         oración("\(the(p.mesa[p.indice(criatura)!], p, p.activo)) picks up the \(ingles(p.cat[p.mesa[p.indice(objeto)!].carta].carta))")
     }
-    public static func attacks(_ ids: [Int], _ p: Partida) -> String { oración(y(ids.compactMap(p.indice).map { the(p.mesa[$0], p, p.activo) }) + (ids.count > 1 ? " attack" : " attacks")) }
+    public static func attacks(_ ids: [Int], _ p: Partida) -> String { oración(y(them(ids.compactMap(p.indice).map { p.mesa[$0] }, p, p.activo)) + (ids.count > 1 ? " attack" : " attacks")) }
     public static func blocks(_ b: [Bloqueo], _ p: Partida) -> String {
         Dictionary(grouping: b, by: \.a).sorted { $0.key < $1.key }.compactMap { a, bs in
             guard let i = p.indice(a) else { return nil }
-            return oración(y(bs.compactMap { p.indice($0.quien) }.map { the(p.mesa[$0], p, 1 - p.activo) }) + (bs.count > 1 ? " block " : " blocks ") + the(p.mesa[i], p, 1 - p.activo))
+            return oración(y(them(bs.compactMap { p.indice($0.quien) }.map { p.mesa[$0] }, p, 1 - p.activo)) + (bs.count > 1 ? " block " : " blocks ") + the(p.mesa[i], p, 1 - p.activo))
         }.joined(separator: " ")
     }
 
@@ -103,6 +120,7 @@ extension Lengua {
         case .artículo: return "\(género), and *\(d)* is for \(q.fem ? "masculine" : "feminine") nouns."
         case .contracción: return "\(género), and " + (q.fem ? "*al* is *a* + *el*, like French *au*." : "*a la* is for feminine nouns. Think of French: *à la*, but *à* + *le* becomes…")
         case .pronombre: return "*\(d.prefix(1).uppercased() + d.dropFirst())* stands for something \(q.fem ? "masculine" : "feminine"). Here it stands for *\(q.por)*, which is \(q.fem ? "feminine" : "masculine")."
+        case .posesivo where q.plural: return q.yo ? "*Tus* is “your”: those would be your rival’s. These \(q.por) are yours." : "*Mis* is “my”: those would be yours. These \(q.por) are your rival’s."
         case .posesivo: return q.yo ? "*Tu* is “your”: that would be your rival’s. This \(q.por) is yours." : "*Mi* is “my”: that would be yours. This \(q.por) is your rival’s."
         case .número: return "*\(d.prefix(1).uppercased() + d.dropFirst())* is only one, and you said *dos*."
         case .concuerda:
@@ -118,6 +136,8 @@ extension Lengua {
         case .persona:
             let D = d.prefix(1).uppercased() + d.dropFirst(), él = q.en == "have" ? "has" : q.en + "s", sujeto = q.por.prefix(1).uppercased() + q.por.dropFirst()
             if k == 0 { return "*\(D)* is “I \(q.en)”. " + (q.en == "come" ? "Are you the one arriving?" : objeto.map { "Are you going to \(q.en) \($0) yourself?" } ?? "Are you going to do it yourself?") }
+            if q.por == "tú" { return "*\(D)* is “he has” or “she has”. You’re asking your rival face to face: *tú*." }
+            if q.por == "quién" { return "*\(D)* is “they attack”. *Quién* asks as if it were one, even when you don’t know how many are coming." }
             if q.yo { return k == 1 ? "*\(D)* is “he \(él)” or “she \(él)”. Who? You’re the one speaking, and you’re the one doing it." : "*\(D)* is “they \(q.en)”. Who are they? You’re doing this one alone." }
             if q.plural { return q.en == "come" ? "*\(D)* is for one, and *dos* are on their way." : "*\(D)* is for one alone. *\(sujeto)*: that’s more than one." }
             return "*\(D)* is “they \(q.en)”, for several. *\(sujeto)*: there’s only one."

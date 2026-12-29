@@ -16,8 +16,11 @@
   "en": "On your next turn something hatches. Nobody knows what."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Vasija blanca / sin puerta ni tranca.",
+  "en": "A white vessel with neither door nor latch.",
+  "fuente": "Adivinanza chilena",
+  "contexto": "Riddle 353 from Eliodoro Flores’s classic 1911 collection of everyday Chilean folk riddles. The answer, of course, is an egg (el huevo)—sealed tight until you crack it. Huevo matches French œuf; Spanish turned the stressed Latin short o into ue and added a silent h- in front so readers wouldn’t mistake u for v.",
+  "obra": "adivinanzas-chile"
  },
  "rango": 1190,
  "dice": "Hay un huevo.",

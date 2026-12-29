@@ -17,8 +17,11 @@
   "en": "The dancer is fast. When she attacks, she dances, and all the attacking creatures have +2/+0 this turn."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Ruido de cantares, de castañuelas, de risas, de voces, de silbidos y de guitarras...",
+  "en": "A racket of songs, castanets, laughter, voices, whistles, and guitars…",
+  "fuente": "Gustavo Adolfo Bécquer, Obras escogidas (España, 1871)",
+  "contexto": "Bécquer sets the scene at La Venta de los Gatos, a famous roadside tavern outside Seville where locals gathered for flamenco singing and dancing. Bailaora is the Andalusian pronunciation of bailadora, dropping the intervocalic d, and is used specifically for a flamenco dancer. Castañuelas comes from castaña (chestnut), for the shape of the shells.",
+  "obra": "becquer-obras"
  },
  "rango": 50001,
  "fuerza": 3,

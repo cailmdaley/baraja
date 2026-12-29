@@ -59,6 +59,30 @@ func dice(_ p: Partida, _ f: Frase) -> String { Lengua.frase(p.dicha(f, 0), p) }
     #expect(dice(p, frase(p, "quemar", .siempre, objeto: "araña")) == "Siempre quemo a la araña.")
     #expect(dice(p, frase(p, "perro", .dos, con: ["negro"])) == "Vienen dos perros negros.")
 }
+@Test func severalOfAKindAreCounted() {
+    var p = mesa(["perro", "perro", "loba"], ["perro", "bruja", "bruja"], mano: ["golpear", "muerto"])
+    let mias = p.criaturas(0).map(\.id), brujas = p.criaturas(1).filter { cat.fichas[$0.carta].carta.lema == "bruja" }.map(\.id)
+    #expect(Lengua.ataque(mias, p) == "Mis dos perros y la loba atacan.")
+    #expect(Lengua.ataque([mias[0], mias[2]], p) == "Uno de mis perros y la loba atacan.")
+    var f = Frase(carta: 1); f.objeto = .criatura(brujas[0])
+    #expect(dice(p, f) == "Una de tus brujas está muerta.")
+    f = Frase(carta: 0); f.sujetos = [mias[2]]; f.objeto = .criatura(brujas[0])
+    #expect(dice(p, f) == "La loba golpea a una de tus brujas.")
+    p.mesa.removeAll { $0.de == 1 }
+    #expect(Lengua.ataque(mias, p) == "Los dos perros y la loba atacan.")
+}
+@Test func smallWordsInTheirPlaces() {
+    let p = mesa(["loba", "perro", "perro"], ["caballero", "árbol"], mano: ["comer", "quemar", "enfermo", "dormir", "dar", "llamar", "fuego"])
+    #expect(dice(p, frase(p, "comer", .siempre, sujetos: ["loba"], objeto: "caballero")) == "La loba siempre se come al caballero.")
+    #expect(dice(p, frase(p, "quemar", objeto: "árbol")) == "Quemo el árbol.")
+    #expect(dice(p, frase(p, "enfermo", .si, objeto: "caballero")) == "Si el caballero ataca, se pone enfermo.")
+    #expect(dice(p, frase(p, "dormir", objeto: "caballero")) == "El caballero se duerme.")
+    #expect(dice(p, frase(p, "llamar", .dos)) == "Llamo a los vecinos dos veces.")
+    let perros = p.criaturas(0).filter { cat.fichas[$0.carta].carta.lema == "perro" }.map(\.id)
+    var f = Frase(carta: 4); f.sujetos = [perros[0]]; f.objeto = .criatura(perros[1])
+    #expect(dice(p, f) == "Uno de mis perros le da su fuerza al otro.")
+    #expect(!p.puedeAtacar(p.criaturas(1).last!))
+}
 @Test func aPromiseIsKeptWhenItsCreatureAttacks() {
     var p = mesa(["loba"], ["perro"], mano: ["golpear"])
     p.haz(.decir(frase(p, "golpear", .si, sujetos: ["loba"], objeto: "perro")))

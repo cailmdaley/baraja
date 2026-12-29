@@ -216,6 +216,7 @@ def bajar_obra(obra):
     if "gutenberg.org" in url:
         return limpiar_gutenberg(texto)
     texto = texto.lstrip("\ufeff").replace("\r\n", "\n").replace("\r", "\n").replace("\f", "\n\n")
+    texto = re.sub(r"([a-záéíóúüñÁÉÍÓÚÜÑ])-[ \t]*\n+[ \t]*([a-záéíóúüñ])", r"\1\2", texto)
     return re.sub(r"\n{3,}", "\n\n", texto).strip() + "\n"
 
 
@@ -370,6 +371,7 @@ def cmd_busca(args):
 
 
 def normalizar(s):
+    s = re.sub(r"\[\d+\]", "", s)
     s = unicodedata.normalize("NFC", s).lower().translate(ACENTOS)
     s = s.replace("«", '"').replace("»", '"').replace("“", '"').replace("”", '"')
     s = s.replace("‘", "'").replace("’", "'").replace("—", "-").replace("–", "-")

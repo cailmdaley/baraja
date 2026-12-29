@@ -15,14 +15,15 @@
  "en": "to bite",
  "coste": "V",
  "regla": {
-  "es": "Una criatura tuya muerde a otra con toda su fuerza. Por 1 más, muerden dos.",
-  "en": "One of your creatures bites another with all its strength. For 1 more, two of them bite."
+  "es": "Una criatura tuya muerde a una criatura rival con toda su fuerza. Por 1 más, muerden dos.",
+  "en": "One of your creatures bites an enemy creature with all its strength. For 1 more, two of them bite."
  },
  "sabor": {
-  "es": "No muerdas la mano que te da de comer.",
-  "en": "Don’t bite the hand that feeds you.",
-  "fuente": "Frase hecha",
-  "contexto": "The o becomes ue when the stress falls on it: muerdo, but mordemos. French does it too: je meurs, nous mourons. Muerdas is the form for telling someone not to."
+  "es": "El tiempo es una lima que muerde sin hacer ruido.",
+  "en": "Time is a file that bites without making a sound.",
+  "fuente": "Refrán",
+  "contexto": "The o of morder becomes ue when the stress falls on it: muerde, but mordemos. French does the same: je meurs, nous mourons. A lima is a file, the tool; it is also a lime.",
+  "obra": "refranes-espanol"
  },
  "rango": 4617,
  "persona": "criatura",

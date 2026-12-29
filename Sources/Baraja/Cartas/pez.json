@@ -17,8 +17,11 @@
   "en": "The fish slips away: nobody can block it."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "De modo que entre tanto / los peces agua en que vivir no tienen.",
+  "en": "So that meanwhile the fish have no water left to live in.",
+  "fuente": "Tomás de Iriarte, Fábulas literarias (España, 1782)",
+  "contexto": "From “El jardinero y su amo,” where a gardener draws so much water from the ornamental pond to sprinkle his flowers that he leaves the carp high and dry—Iriarte’s warning against fixing one thing by ruining another. Note the classic distinction: a live fish in the water is un pez (plural peces, with z turning to c before e); once caught and cooked, it becomes pescado.",
+  "obra": "iriarte-fabulas"
  },
  "rango": 1576,
  "fuerza": 2,

@@ -17,8 +17,11 @@
   "en": "Every turn the snail grows a little: +1/+1."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Ante el bosque sombrío / el caracol se aterra. / Quiere gritar. No puede.",
+  "en": "Before the gloomy forest, the snail is terrified. It wants to scream. It cannot.",
+  "fuente": "Federico García Lorca, Libro de poemas (España, 1921)",
+  "contexto": "From “Los encuentros de un caracol aventurero,” Lorca’s tender, absurd fable about a “peaceful bourgeois of the footpath” who sets off to see the end of the road, meets skeptical frogs and a mob of ants, and panics at the dark woods. Written when Lorca was twenty. Notice how Spanish drops subject pronouns: quiere and puede both carry “it” inside the verb ending.",
+  "obra": "lorca-poemas"
  },
  "rango": 10156,
  "fuerza": 1,

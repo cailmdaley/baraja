@@ -16,10 +16,11 @@
   "en": "Nobody attacks until your next turn. Then you draw three cards."
  },
  "sabor": {
-  "es": "Bien haya el que inventó el sueño, capa que cubre todos los humanos pensamientos.",
-  "en": "Blessed be the man who invented sleep, a cloak that covers all human thoughts.",
-  "fuente": "Sancho Panza, en Don Quijote II, 68",
-  "contexto": "The word comes from Latin sexta, the sixth hour of the day: noon. Sueño is both sleep and dream."
+  "es": "La heroica ciudad dormía la siesta.",
+  "en": "The heroic city was taking its afternoon nap.",
+  "fuente": "Leopoldo Alas (Clarín), La Regenta (España, 1884)",
+  "contexto": "The most famous opening sentence in 19th-century Spanish fiction, immediately deflating the pompous provincial capital of Vetusta (modeled on Oviedo) by catching it fast asleep in the warm south wind. Siesta comes from Latin sexta, the sixth hour after dawn: noon. In Spanish you “sleep” a nap: dormir la siesta.",
+  "obra": "clarin-regenta"
  },
  "rango": 5064,
  "dice": "Es la hora de la siesta.",

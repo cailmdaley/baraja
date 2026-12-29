@@ -13,12 +13,15 @@
  "en": "octopus",
  "coste": "6AA",
  "regla": {
-  "es": "Cuando viene, abraza a todas las criaturas rivales y se duermen.",
-  "en": "When it comes, it hugs all the enemy creatures and they fall asleep."
+  "es": "Cuando viene, abraza a todas las criaturas rivales, que duermen durante su próximo turno.",
+  "en": "When it comes, it hugs all the enemy creatures, and they sleep through their next turn."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Más complicado que calzoncillos de pulpo.",
+  "en": "More complicated than octopus underpants.",
+  "fuente": "Dicho argentino",
+  "contexto": "A wonderfully absurd River Plate saying for anything hopelessly tangled or overengineered. Pulpo comes from Greek polypous (“many-footed”), the same root as French poulpe and English “polyp.” Más… que… is the standard comparative (“more… than…”).",
+  "obra": "refranes-argentinos"
  },
  "rango": 12297,
  "fuerza": 7,

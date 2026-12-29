@@ -46,10 +46,10 @@ public struct Efecto: Codable, Hashable, Sendable {
 public struct Rasgos: OptionSet, Sendable, Hashable {
     public let rawValue: UInt16
     public init(rawValue: UInt16) { self.rawValue = rawValue }
-    public static let nombres = ["vuela", "primero", "rapido", "vigila", "alcanza", "arrolla", "bebe", "envenena", "escurre", "miedo", "dormido"]
+    public static let nombres = ["vuela", "primero", "rapido", "vigila", "alcanza", "arrolla", "bebe", "envenena", "escurre", "miedo", "dormido", "quieto"]
     public static let vuela = Rasgos(rawValue: 1), primero = Rasgos(rawValue: 2), rapido = Rasgos(rawValue: 4), vigila = Rasgos(rawValue: 8)
     public static let alcanza = Rasgos(rawValue: 16), arrolla = Rasgos(rawValue: 32), bebe = Rasgos(rawValue: 64), envenena = Rasgos(rawValue: 128)
-    public static let escurre = Rasgos(rawValue: 256), miedo = Rasgos(rawValue: 512), dormido = Rasgos(rawValue: 1024)
+    public static let escurre = Rasgos(rawValue: 256), miedo = Rasgos(rawValue: 512), dormido = Rasgos(rawValue: 1024), quieto = Rasgos(rawValue: 2048)
     init(_ s: [String]?) throws {
         self = []
         for x in s ?? [] {
@@ -106,7 +106,7 @@ public struct Ficha: Sendable {
     }
     /// Can take "siempre", and can be promised with "si".
     public var habitual: Bool { tipo == .Verbo && !rapida || carta.habito == true }
-    public var condicional: Bool { [.rival, .criatura, .cualquiera].contains(objetivo) && [.Verbo, .Adjetivo, .Interjección].contains(tipo) && !encima && !hace(.protege) }
+    public var condicional: Bool { [.rival, .criatura, .cualquiera].contains(objetivo) && [.Verbo, .Adjetivo, .Interjección].contains(tipo) && !encima && !hace(.protege) && !efectos.contains { $0.1.haz == .hoy && ($0.1.p ?? 0) > 0 } }
     public func hace(_ h: Efecto.Haz) -> Bool { efectos.contains { $0.1.haz == h } }
 }
 

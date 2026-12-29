@@ -17,8 +17,11 @@
   "en": "The stork flies. Every turn it brings a 1/1 creature."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Se ha asomado una cigüeña a lo alto del campanario.",
+  "en": "A stork has peered out from the top of the bell tower.",
+  "fuente": "Antonio Machado, Poesías completas (España, 1917)",
+  "contexto": "The opening line of “Orillas del Duero,” celebrating the first warm days of spring returning to Castile as storks reclaim their huge twig nests on village belfries. Cigüeña matches French cigogne, and those two dots over the u (the diéresis) tell you to pronounce the u in güe, unlike silent u in guerra.",
+  "obra": "machado-poesias"
  },
  "rango": 29060,
  "fuerza": 2,

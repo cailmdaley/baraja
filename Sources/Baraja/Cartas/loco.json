@@ -18,8 +18,11 @@
   "en": "A creature is crazy: it has +4/+1 and tramples this turn."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "De músico, poeta y loco todos tenemos un poco.",
+  "en": "We all have a bit of the musician, the poet and the madman in us.",
+  "fuente": "Refrán",
+  "contexto": "A favorite excuse. Loco has no agreed origin; it may have come through Arabic. As an adjective it goes with estar: estás loco is said of a moment, a plan, a friend.",
+  "obra": "refranes-espanol"
  },
  "rango": 256,
  "objetivo": "criatura",

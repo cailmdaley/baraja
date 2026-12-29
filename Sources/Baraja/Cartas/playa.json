@@ -16,8 +16,11 @@
   "en": "Gives one blue mana."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Tu destino es de la playa / y mi vocación del mar.",
+  "en": "Your destiny belongs to the shore, and my calling to the sea.",
+  "fuente": "Miguel Hernández, El rayo que no cesa (España, 1936)",
+  "contexto": "From a fierce, musical poem by the self-taught shepherd-poet from Orihuela, who died of tuberculosis in a Francoist prison at thirty-one. Playa is the direct cousin of French plage, both from late Latin plagia (“coast”). Notice how ser de (“to belong to”) contrasts two irreconcilable natures.",
+  "obra": "hernandez-rayo"
  },
  "rango": 1516,
  "da": "A"

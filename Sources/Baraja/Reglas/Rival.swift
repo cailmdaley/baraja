@@ -165,7 +165,7 @@ public struct Rival: Sendable {
                     if f.plural != nil {
                         for s2 in mias.filter({ $0.id != s.id && o != .criatura($0.id) }).prefix(todas ? 99 : 1) {
                             b.sujetos = [s.id, s2.id]; añade(b)
-                            if todas { for a in ser { var x = b; x.adjetivos = [a]; añade(x) } }
+                            if todas, s2.carta != s.carta { for a in ser { var x = b; x.adjetivos = [a]; añade(x) } }
                         }
                         b.sujetos = [s.id]
                     }

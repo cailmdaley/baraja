@@ -17,8 +17,11 @@
   "en": "When another creature of yours comes, the girl laughs and you gain one life."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "La niña de Guatemala, / la que se murió de amor.",
+  "en": "The girl from Guatemala, the one who died of love.",
+  "fuente": "José Martí, Versos sencillos (Cuba, 1891)",
+  "contexto": "The haunting refrain of Poem IX, inspired by María García Granados, a young Guatemalan woman who fell in love with Martí during his exile there while he was already engaged to another woman. La que (“the one who”) is one of the most useful building blocks in Spanish, working just like French celle qui.",
+  "obra": "marti-versos-sencillos"
  },
  "rango": 505,
  "fuerza": 1,

@@ -17,8 +17,11 @@
   "en": "The dragon flies. When it attacks, it breathes fire: your opponent loses one life."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Siete veces fue templado en la sangre de un dragón.",
+  "en": "Seven times it was tempered in the blood of a dragon.",
+  "fuente": "Anónimo, El romancero viejo (España, 1550)",
+  "contexto": "From a medieval ballad describing a lethal hunting spear whose iron was forged in France, its shaft in Aragón, and its point hardened seven times in dragon’s blood. The Romancero viejo preserves oral ballads sung across Spain from the Middle Ages onward. Fue templado is the passive voice (“was tempered”), built with ser plus the past participle.",
+  "obra": "romancero-viejo"
  },
  "rango": 2768,
  "fuerza": 5,

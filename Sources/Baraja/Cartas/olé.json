@@ -12,8 +12,11 @@
   "en": "This turn your creatures dodge every blow, and your opponent takes them instead."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "—¡Olé, salero! ¡Viva tu mare! —se atrevió a gritar un andaluz con acento gallego.",
+  "en": "“Olé, what charm! Long live your mother!” dared to shout an Andalusian with a Galician accent.",
+  "fuente": "Leopoldo Alas (Clarín), La Regenta (España, 1884)",
+  "contexto": "As the stunning Ana Ozores walks through the stuffy northern town of Vetusta, a bystander bursts out in mock-Andalusian admiration—dropping the d in madre (mare) and tossing in salero (“wit/charm,” literally “salt shaker”)—and promptly gets cuffed on the head by his scandalized friend. Linguists often trace olé to Arabic wallah (“by God”).",
+  "obra": "clarin-regenta"
  },
  "rango": 19693,
  "rapida": true,

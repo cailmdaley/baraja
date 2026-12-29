@@ -19,8 +19,11 @@
   "en": "One of your creatures grows: it has +2/+2 for good."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Yo soy un hombre sincero / de donde crece la palma.",
+  "en": "I am a sincere man from where the palm tree grows.",
+  "fuente": "José Martí, Versos sencillos (Cuba, 1891)",
+  "contexto": "The opening lines of Martí’s Versos sencillos, written in exile in New York and later made famous around the world as the lyrics to the Cuban song “Guantanamera.” Crecer is the direct cousin of French croître, both from Latin crescere. Notice how Spanish uses singular la palma for the species as a whole.",
+  "obra": "marti-versos-sencillos"
  },
  "rango": 757,
  "persona": "paciente",

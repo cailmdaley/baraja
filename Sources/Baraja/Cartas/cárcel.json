@@ -16,8 +16,11 @@
   "en": "Gives one black mana."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Murió el angelico de unos azotes que le dieron en la cárcel.",
+  "en": "The little angel died from a whipping they gave him in jail.",
+  "fuente": "Francisco de Quevedo, Historia de la vida del Buscón (España, 1626)",
+  "contexto": "The narrator Pablos tells us his father, a barber, tilted clients’ chins up to shave them while Pablos’s seven-year-old brother picked their pockets—until jail caught up with the boy. His mother mourned him because “he stole everyone’s hearts.” Quevedo’s pitch-black deadpan turns the diminutive angelico (“little angel”) into pure gallows humor.",
+  "obra": "quevedo-buscon"
  },
  "rango": 877,
  "da": "N"

@@ -172,7 +172,8 @@ public struct Partida: Sendable {
 
     public func puedeAtacar(_ c: Cosa) -> Bool {
         guard c.de == activo, esCriatura(c), !c.girada, !c.noAtaca, siesta == nil, !haAtacado else { return false }
-        return !c.nueva || cuerpo(c).r.contains(.rapido)
+        let r = cuerpo(c).r
+        return !r.contains(.quieto) && (!c.nueva || r.contains(.rapido))
     }
     public func puedeBloquear(_ b: Cosa, _ a: Cosa) -> Bool {
         guard b.de != a.de, esCriatura(b), !b.girada, !b.noBloquea, !b.calla else { return false }

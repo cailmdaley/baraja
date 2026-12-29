@@ -111,9 +111,9 @@ do {
         for c in col.cartas {
             var q: [String] = []
             do { _ = try col.arte(c).pinta(escala: 0.25) } catch { q.append("picture: \(error)") }
-            if c.sabor.fuente == nil { q.append("flavor text has no source") }
-            if ["nombre", "verbo", "adjetivo"].contains(c.clase), c.formas.count < 2 { q.append("no forms") }
-            if c.sabor.es.isEmpty { q.append("no flavor text") }
+            if c.sabor.fuente == nil, c.ficha != true { q.append("flavor text has no source") }
+            if ["nombre", "verbo", "adjetivo"].contains(c.clase), c.formas.isEmpty { q.append("no forms") }
+            if c.sabor.es.isEmpty, c.ficha != true { q.append("no flavor text") }
             if (c.tipo == "Criatura") != (c.fuerza != nil && c.resistencia != nil) { q.append("creatures, and only creatures, have strength") }
             malas += q.isEmpty ? 0 : 1; print(q.isEmpty ? "✓" : "✗", c.lema, q.joined(separator: "; "))
         }

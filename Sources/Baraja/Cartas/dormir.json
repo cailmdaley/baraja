@@ -15,12 +15,15 @@
  "en": "to sleep",
  "coste": "A",
  "regla": {
-  "es": "Una criatura duerme y no se despierta en su próximo turno.",
-  "en": "A creature sleeps and doesn’t wake up on its next turn."
+  "es": "Una criatura se duerme y no se despierta en su próximo turno.",
+  "en": "A creature falls asleep and doesn’t wake up on its next turn."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Cuando se duerme en compañía, el sueño debe de ser común.",
+  "en": "When you sleep in company, the dream must be a shared one.",
+  "fuente": "Miguel de Unamuno, Niebla (España, 1914)",
+  "contexto": "Alone in his bedroom, the hapless philosopher Augusto Pérez muses aloud about sleeping and dreaming—a haunting joke in a novel where Augusto will eventually visit Unamuno himself and discover he is only a fictional dream. Dormir is a stem-changing verb: o becomes ue when stressed (duerme), just as in French mourir (je meurs). Sueño means both “sleep” and “dream.”",
+  "obra": "unamuno-niebla"
  },
  "rango": 299,
  "persona": "paciente",

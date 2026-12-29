@@ -16,8 +16,11 @@
   "en": "Gives one green mana."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "¿Amáis la libertad? El campo habita.",
+  "en": "Do you love liberty? It dwells in the countryside.",
+  "fuente": "Andrés Bello, Silva a la agricultura de la zona tórrida (Venezuela, 1826)",
+  "contexto": "Writing from London after the wars of independence, Bello urges the young republics to leave the intrigue of the cities and cultivate their own rich earth. Campo is French champ, from Latin campus. Amáis is the vosotros form: in Spain it is how you talk to a group of friends; in Latin America it survives in old verse and in church.",
+  "obra": "bello-silva-agricultura"
  },
  "rango": 677,
  "da": "V"

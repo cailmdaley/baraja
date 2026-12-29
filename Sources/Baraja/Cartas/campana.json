@@ -16,8 +16,11 @@
   "en": "Every turn the bell rings and a 1/1 neighbor comes."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Entre pared y pared / hay una santa mujer, / que con el diente / llama a la gente.",
+  "en": "Between wall and wall stands a holy woman who calls the people with her tooth.",
+  "fuente": "Fernán Caballero, Cuentos, adivinanzas y refranes populares (España, 1877)",
+  "contexto": "A traditional Andalusian riddle collected by Cecilia Böhl de Faber, who published under the male pseudonym Fernán Caballero. The answer is the church bell (la campana), whose iron clapper is the “tooth” ringing out from the stone belfry. Campana gives English “campanile” and comes from Campania in Italy, famous for bronze casting.",
+  "obra": "fernan-caballero-populares"
  },
  "rango": 3431,
  "dice": "Suena la campana.",

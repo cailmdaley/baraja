@@ -18,6 +18,12 @@ private func en(_ p: Partida, _ f: Frase) -> String { Lengua.english(p.dicha(f, 
     #expect(en(p, frase(p, "comer", sujetos: ["loba"], objeto: "araña")) == "The she-wolf eats the spider.")
     #expect(en(p, frase(p, "crecer", objeto: "niña")) == "The girl grows.")
     #expect(en(p, frase(p, "espada", objeto: "niña")) == "The girl has a sword.")
+    let q = mesa(["perro", "perro", "loba"], ["perro", "árbol"], mano: ["dar", "enfermo", "dormir", "quemar"]), perros = q.criaturas(0).map(\.id)
+    var f = Frase(carta: 0); f.sujetos = [perros[0]]; f.objeto = .criatura(perros[1])
+    #expect(en(q, f) == "One of my dogs gives the other its strength.")
+    #expect(Lengua.attacks(Array(perros), q) == "My two dogs and the she-wolf attack." && Lengua.ataque(perros, q) == "Mis dos perros y la loba atacan.")
+    #expect(en(q, frase(q, "enfermo", .si, objeto: "árbol")) == "If the tree attacks, it gets sick.")
+    #expect(en(q, frase(q, "dormir", objeto: "árbol")) == "The tree falls asleep." && dice(q, frase(q, "quemar", objeto: "árbol")) == "Quemo el árbol.")
     for c in col.cartas where c.dice != nil { #expect(Lengua.dichos[c.lema] != nil, "\(c.lema)") }
 }
 /// Every sentence of whole matches can be put into English, and offers its right form among the ones to choose from.

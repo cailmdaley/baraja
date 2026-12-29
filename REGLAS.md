@@ -1,0 +1,74 @@
+# The rules
+
+Magic: The Gathering, with one change: **a card is a word, a play is a sentence, and what you say happens.**
+
+You have 20 lives and a deck of 40 cards, 17 of them places. You draw seven. On your turn you rest your creatures, draw, go to one place, say as many sentences as you can pay for, and attack once. Whoever takes the other from 20 to 0 wins.
+
+## Kinds of word, kinds of card
+
+| Word | Card | You say | It works like |
+|---|---|---|---|
+| place | Lugar | *Voy al mar.* | a land |
+| animal, person | Criatura | *Viene una loba.* | a creature |
+| thing | Objeto | *La niña tiene una espada.* | an artifact, equipment |
+| idea | Idea | *Hay fiesta. La loba tiene hambre.* | an enchantment, a sorcery |
+| verb | Verbo | *La loba muerde al caballero.* | a sorcery with an actor |
+| adjective with *ser* | Adjetivo | *El perro es negro.* | an aura: for good |
+| adjective with *estar* | Adjetivo | *El caballero está muerto.* | an instant: this turn's state, though death lasts |
+| adverb | Adverbio | *El toro nunca ataca ni bloquea.* | an aura |
+| interjection | Interjección | *¡Adiós, caballero!* | an instant |
+| question | Pregunta | *¿Dónde está la playa?* | a search |
+
+A verb needs an actor: a creature of yours that is awake (*muerde*), or you (*leo un libro*).
+
+## Grammar is not in the deck
+
+Nouns, verbs and adjectives have no end, so they are cards. The small words are few, and you always have them. They lie beside the deck, and any sentence can use them for mana:
+
+- ***dos***: pay double and 3 more, and it happens twice. *Vienen dos perros. La loba muerde dos veces.*
+- ***siempre***: 3 more, and the verb repeats every turn. If its victim dies, it finds another.
+- ***si***: choose a rival creature; the rest of the sentence waits until it attacks, and then you draw a card. *Si el caballero ataca, la loba lo muerde.*
+
+Your rival hears a sentence with *si*, but its nouns are worn away: *Si ▒▒▒ ataca, ▒▒▒ lo muerde.* The *lo* still says the creature is masculine.
+
+A sentence with three words of yours in it (cards and small words both count) draws a card.
+
+## Mana
+
+Five colors, five parts of the world. A word has the color of the part it comes from.
+
+| Color | World | Its words | What it does |
+|---|---|---|---|
+| white | el pueblo | people, family, work, houses, law, bread | many small creatures, healing, protection |
+| blue | el mar | water, sky, travel, questions, books, sleep | drawing cards, flying, sending things home |
+| black | la noche | death, hunger, money owed, theft, fear | killing, stealing, coming back |
+| red | el fuego | anger, love, music, parties, war | damage, speed, risk |
+| green | el campo | animals, plants, food, growth | big creatures, growing, eating |
+
+Things have no color. A place gives one mana of its color every turn, so any place word can be a basic land. The *baño* gives any color, which makes *¿Dónde está el baño?* the best question in the game.
+
+Every color also has its own adjective: *blanco* keeps watch, *azul* flies, *negro* frightens, *rojo* strikes first, *verde* tramples.
+
+## Attacking
+
+As in Magic. Attackers tire. Each can be blocked by one creature or several, damage is dealt at once, and it heals at the end of the turn. After blocks, both players may say something quick: an interjection, or an adjective with *estar*.
+
+What creatures can do, on the card, is a verb in the present: *vuela* (flying), *golpea primero* (first strike), *es rápido* (haste), *vigila* (vigilance), *arrolla* (trample), *se escurre* (can't be blocked), *bebe sangre* (lifelink), *mata a toda criatura que hiere* (deathtouch).
+
+## Speaking well
+
+- With help on, you pick each form that has to agree: *un* or *una*, *muerde* or *muerden*.
+- **De memoria**: with the forms hidden, you say the whole sentence yourself. The first one each turn earns a drop of ink, which pays for one mana of any color.
+- Get it wrong and you never lose the card. You are told what you said, or which word disagrees, and you try again.
+
+## Rarity and power
+
+Rarity follows how often a word is said, all its forms together, in film and television subtitles: common words are common (the first 1,000), then uncommon (to 3,000), rare (to 9,000) and mythic (beyond).
+
+Power follows rarity because costs are set by playing. `baraja-cli simula` builds random two-color decks, has the computer play both sides, and measures how many points each card adds to the chance of winning when it is drawn. Over the last 20,000 matches:
+
+| | common | uncommon | rare | mythic |
+|---|---|---|---|---|
+| points added when drawn, on average | 2.7 | 4.8 | 8.6 | 12.3 |
+
+Every pair of colors wins between 46 and 52 percent, whoever starts wins 54.6 percent, and a match lasts about 10 turns each. A rival without *dos*, *siempre* and *si* loses 57 percent of the time, which is what grammar is worth. The computer is a simple player: it undervalues tricks, *no*, and anything that pays off late, so trust the numbers for creatures and spells that act at once, and your own matches for the rest.

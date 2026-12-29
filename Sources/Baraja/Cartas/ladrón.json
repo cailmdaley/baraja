@@ -17,8 +17,11 @@
   "en": "When he wounds your opponent, he steals a card."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "De día e de noche eres fino ladrón: / quand' ome está seguro, fúrtasle el coraçón.",
+  "en": "By day and by night you are a clever thief: when a man feels safe, you steal his heart.",
+  "fuente": "Juan Ruiz, Arcipreste de Hita, Libro de buen amor (España, 1330)",
+  "contexto": "The medieval poet scolds Sir Love (Don Amor) in a comic debate, accusing him of picking hearts like pockets. The 14th-century spelling is a window into how Spanish evolved: e became y, quand’ ome became cuando un hombre, and furtar (“to steal,” like French furtif) kept its Latin f- before turning into hurtar.",
+  "obra": "libro-buen-amor"
  },
  "rango": 1352,
  "fuerza": 2,

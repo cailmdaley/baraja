@@ -16,8 +16,11 @@
   "en": "Gives one black mana."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Todos murieron o de hambre o ahogados en sus cuevas por la incesante lluvia.",
+  "en": "All of them died either of hunger or drowned in their burrows by the relentless rain.",
+  "fuente": "Esteban Echeverría, El matadero (Argentina, 1871)",
+  "contexto": "The rains of Lent have flooded Buenos Aires, the slaughterhouse has stood empty for fifteen days, and these are its mice. So begins Argentina’s founding political allegory, against the dictator Rosas. Cueva is a cave, or an animal’s burrow. O… o… is “either… or….”",
+  "obra": "echeverria-matadero"
  },
  "rango": 3435,
  "da": "N"

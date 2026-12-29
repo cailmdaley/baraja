@@ -15,12 +15,15 @@
  "en": "to eat",
  "coste": "4V",
  "regla": {
-  "es": "Una criatura tuya se come a otra más débil y crece: +1/+1.",
-  "en": "One of your creatures eats a weaker one and grows: +1/+1."
+  "es": "Una criatura tuya se come a una criatura rival más débil y crece: +1/+1.",
+  "en": "One of your creatures eats a weaker enemy creature and grows: +1/+1."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Érase una viejecita / sin nadita que comer / sino carnes, frutas, dulces...",
+  "en": "Once upon a time there was a little old lady with nothing at all to eat—except meats, fruits, sweets…",
+  "fuente": "Rafael Pombo, La pobre viejecita (Colombia, 1867)",
+  "contexto": "Every Colombian child grows up reciting Pombo’s comic nursery rhyme about a “poor” old lady who owns nothing but a mansion, eight servants, and a banquet table. Érase is the fairytale “once upon a time” (literally “there was”), and adding -ita to nada gives nadita, “not a tiny bit.” Sino means “except” or “but rather” after a negative.",
+  "obra": "pombo-viejecita"
  },
  "rango": 31,
  "persona": "criatura",

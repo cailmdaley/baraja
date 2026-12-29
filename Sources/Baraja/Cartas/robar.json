@@ -19,8 +19,11 @@
   "en": "You steal a card from your opponent. It’s yours now."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Uno roba, hace macanas porque está angustiado.",
+  "en": "A guy steals, does dumb things, because he’s full of angst.",
+  "fuente": "Roberto Arlt, Los siete locos (Argentina, 1929)",
+  "contexto": "Remo Erdosain, an embezzling bill-collector adrift in 1920s Buenos Aires, explains his downward spiral to a shady pimp in Arlt’s feverish existential novel. Hacer macanas is classic Argentine slang for “messing up” or “doing something foolish.” Robar means “to steal” (like English “rob”), while “clothes” is ropa.",
+  "obra": "arlt-siete-locos"
  },
  "rango": 367,
  "persona": "yo",

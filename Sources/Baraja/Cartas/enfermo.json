@@ -18,8 +18,11 @@
   "en": "A creature is sick: it has -2/-2 this turn."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Yo nací un día / que Dios estuvo enfermo.",
+  "en": "I was born on a day when God was sick.",
+  "fuente": "César Vallejo, Los heraldos negros (Perú, 1919)",
+  "contexto": "The refrain of “Espergesia,” the last poem in Vallejo’s first book. Enfermo comes from Latin infirmus, “not firm,” like French infirme. Estuvo is from estar: God’s illness is something that happened to him, not something he is.",
+  "obra": "vallejo-heraldos"
  },
  "rango": 685,
  "objetivo": "criatura",

@@ -15,12 +15,15 @@
  "en": "to hit",
  "coste": "2R",
  "regla": {
-  "es": "Una criatura tuya golpea a otra con toda su fuerza. Por 2 más, golpean dos.",
-  "en": "One of your creatures hits another with all its strength. For 2 more, two of them hit."
+  "es": "Una criatura tuya golpea a una criatura rival con toda su fuerza. Por 2 más, golpean dos.",
+  "en": "One of your creatures hits an enemy creature with all its strength. For 2 more, two of them hit."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "¡La vida brota como un mar violento / donde la mano del amor golpea!",
+  "en": "Life surges up like a violent sea where the hand of love strikes!",
+  "fuente": "Delmira Agustini, Poesías (Uruguay, 1913)",
+  "contexto": "From the sonnet “Explosión,” where Agustini celebrates desire breaking through melancholy like an ocean swell. She was one of the most electrifying poets of early 20th-century Montevideo before her tragic murder at twenty-seven. Golpear is built directly from golpe (“blow,” cognate with French coup).",
+  "obra": "agustini-poemas"
  },
  "rango": 677,
  "persona": "criatura",

@@ -18,10 +18,11 @@
   "en": "The creature is black: it has +1/+1 and is frightening (only black creatures can block it)."
  },
  "sabor": {
-  "es": "De noche todos los gatos son pardos.",
-  "en": "At night all cats are gray.",
-  "fuente": "Sancho Panza, en Don Quijote II, 33",
-  "contexto": "French again: la nuit, tous les chats sont gris. Pardo is a dull brownish gray."
+  "es": "De noche todos los gatos son negros.",
+  "en": "At night all cats are black.",
+  "fuente": "Refrán",
+  "contexto": "The usual version says “pardos”, a dull brown; this one goes all the way. In French, la nuit, tous les chats sont gris. The adjective agrees with the cats: negros, plural and masculine.",
+  "obra": "refranes-espanol"
  },
  "rango": 471,
  "objetivo": "criatura",

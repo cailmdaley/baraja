@@ -16,8 +16,11 @@
   "en": "You eat bread: you gain three lives and draw a card."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Abro el arca, y como vi el pan, comencélo de adorar, no osando recebillo.",
+  "en": "I open the chest, and when I saw the bread, I began to worship it, not daring to take it.",
+  "fuente": "Anónimo, Lazarillo de Tormes (España, 1554)",
+  "contexto": "Starving in the service of a miserly priest, young Lázaro gets a duplicate key to the locked bread chest and stares at the loaves like a holy relic—the funniest hunger scene in Spain’s first picaresque novel. Pan is the twin of French pain. Notice the 16th-century spelling recebillo for recibirlo (“to receive it”).",
+  "obra": "lazarillo"
  },
  "rango": 1516,
  "dice": "Como pan.",

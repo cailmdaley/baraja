@@ -17,8 +17,11 @@
   "en": "The bull tramples. When it attacks, it charges: it has +2/+0 this turn."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Yo soy toro en mi rodeo / y torazo en rodeo ajeno.",
+  "en": "I’m a bull in my own corral, and an even bigger bull in somebody else’s.",
+  "fuente": "José Hernández, El Gaucho Martín Fierro (Argentina, 1872)",
+  "contexto": "Near the opening of Argentina’s national epic, Martín Fierro strums his guitar and boasts that nobody intimidates him on home turf or away. The augmentative suffix -azo turns toro into torazo (“huge/formidable bull”), a lively piece of Spanish word-building you will also hear in golazo (“great goal”). Toro matches French taureau.",
+  "obra": "martin-fierro"
  },
  "rango": 3962,
  "fuerza": 3,

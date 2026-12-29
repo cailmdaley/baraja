@@ -17,8 +17,11 @@
   "en": "The horse tramples: the damage left over gets through to your opponent."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Una cosa es la que piensa el amo y otra la que piensa el caballo.",
+  "en": "The master thinks one thing, and the horse another.",
+  "fuente": "Refrán",
+  "contexto": "Pensar changes like morder: pienso, piensa, but pensamos. Caballo is French cheval, from a Latin word for a nag; the respectable word was equus.",
+  "obra": "refranes-espanol"
  },
  "rango": 699,
  "fuerza": 3,
