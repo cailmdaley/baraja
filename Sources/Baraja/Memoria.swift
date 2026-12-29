@@ -13,6 +13,8 @@ public struct Respuesta: Codable, Hashable, Sendable {
     public var intento: Int
     public var frase: String
     public var cuando: Date
+    /// The first meeting with a word, which asks nothing; typing a word from its picture; and saying whether one was known.
+    public static let presentada = "presentada", palabra = "palabra", repaso = "repaso"
     public init(carta: String, clase: String, pedida: String, dada: String, bien: Bool, deMemoria: Bool, intento: Int, frase: String, cuando: Date = .now) {
         self.carta = carta; self.clase = clase; self.pedida = pedida; self.dada = dada; self.bien = bien; self.deMemoria = deMemoria; self.intento = intento; self.frase = frase; self.cuando = cuando
     }
@@ -27,13 +29,16 @@ public struct Memoria: Sendable {
         public func recuerda(_ t: Date) -> Double { nivel * exp(-max(0, t.timeIntervalSince(desde)) / 86400 / estabilidad) }
     }
     public private(set) var palabras: [String: Recuerdo] = [:]
+    /// Words that have been shown with their names on.
+    public private(set) var presentadas: Set<String> = []
     /// How hard the clues are, 1 to 3: three understood in a row raise it, two missed in a row lower it.
     public private(set) var nivelDePistas = 1
     private var racha = 0
     public init(_ r: [Respuesta] = []) { for x in r { anota(x) } }
 
     public mutating func anota(_ x: Respuesta) {
-        guard x.intento == 1 else { return }
+        presentadas.insert(x.carta)
+        guard x.intento == 1, x.clase != Respuesta.presentada else { return }
         if x.clase == "comprensión" {
             racha = x.bien ? max(0, racha) + 1 : min(0, racha) - 1
             if racha == 3 { nivelDePistas = min(3, nivelDePistas + 1); racha = 0 } else if racha == -2 { nivelDePistas = max(1, nivelDePistas - 1); racha = 0 }
@@ -48,6 +53,10 @@ public struct Memoria: Sendable {
     }
     /// The chance of remembering a word now; nil if it has never been tried.
     public func recuerda(_ carta: String, _ t: Date = .now) -> Double? { palabras[carta]?.recuerda(t) }
+    /// The word itself is due: it has been met, and has not been recalled yet or may be slipping away.
+    public func toca(_ carta: String, _ t: Date = .now) -> Bool { presentadas.contains(carta) && (palabras[carta + "/" + Respuesta.palabra]?.recuerda(t) ?? 0) < 0.9 }
+    /// Worth turning over in passing: neither typed nor known lately.
+    public func repasa(_ carta: String, _ t: Date = .now) -> Bool { toca(carta, t) && (palabras[carta + "/" + Respuesta.repaso]?.recuerda(t) ?? 0) < 0.9 }
     /// How worn its picture is: 0 just restored, 1 nearly lost. A word never used is at 0.3, a well-kept church.
     public func desgaste(_ carta: String, _ t: Date = .now) -> Double { recuerda(carta, t).map { 1 - $0 } ?? 0.3 }
     /// A form so well known that asking for it again would teach nothing.
@@ -80,8 +89,19 @@ public struct Apunte: Codable, Sendable {
     }
 }
 
-/// Everything the player has done, in Application Support: one JSON object per line in `formas.jsonl` and `partidas.jsonl`,
-/// and the match under way in `partida.json`. BARAJA_DIARIO names another folder.
+/// A card that belongs to the player.
+public struct Ejemplar: Codable, Hashable, Sendable {
+    public static let paraRestaurar = 3
+    public var lema: String, gastada: Bool
+    /// Times a worn copy has been said without a mistake.
+    public var usos = 0
+    public var desde = Date.now
+    public init(_ lema: String, gastada: Bool) { self.lema = lema; self.gastada = gastada }
+    public var clave: String { gastada ? lema + "*" : lema }
+}
+
+/// Everything the player has done, in Application Support: one JSON object per line in `formas.jsonl`, `partidas.jsonl` and `drafts.jsonl`,
+/// the match under way in `partida.json`, the draft in `draft.json` and the cards he owns in `coleccion.json`. BARAJA_DIARIO names another folder.
 public final class Diario: Sendable {
     public let carpeta: URL
     public init(_ carpeta: URL? = nil) {
@@ -100,11 +120,14 @@ public final class Diario: Sendable {
     }
     public var respuestas: [Respuesta] { lineas("formas.jsonl") }
     public var partidas: [Resultado] { lineas("partidas.jsonl") }
-    public var apunte: Apunte? {
-        get { (try? Data(contentsOf: carpeta.appendingPathComponent("partida.json"))).flatMap { Self.lee($0) } }
-        set {
-            let u = carpeta.appendingPathComponent("partida.json")
-            if let a = newValue { try? Self.codifica(a).write(to: u, options: .atomic) } else { try? FileManager.default.removeItem(at: u) }
-        }
+    private func una<T: Decodable>(_ archivo: String) -> T? { (try? Data(contentsOf: carpeta.appendingPathComponent(archivo))).flatMap { Self.lee($0) } }
+    private func pon<T: Encodable>(_ x: T?, _ archivo: String) {
+        let u = carpeta.appendingPathComponent(archivo)
+        if let x { try? Self.codifica(x).write(to: u, options: .atomic) } else { try? FileManager.default.removeItem(at: u) }
     }
+    public var apunte: Apunte? { get { una("partida.json") } set { pon(newValue, "partida.json") } }
+    /// The last draft, under way or finished, with the deck made from it.
+    public var draft: Draft? { get { una("draft.json") } set { pon(newValue, "draft.json") } }
+    /// Every card he owns.
+    public var coleccion: [Ejemplar] { get { una("coleccion.json") ?? [] } set { pon(newValue, "coleccion.json") } }
 }

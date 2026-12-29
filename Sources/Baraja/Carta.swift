@@ -95,6 +95,13 @@ public struct Carta: Codable, Identifiable, Hashable, Sendable {
     /// Can be done always, like a verb: "siempre llueve".
     public var habito: Bool?
 
+    /// This copy came to its owner worn: it costs one more until he has restored it.
+    public var gastada: Bool?
+    /// Tells a worn copy from a sound one: "loba*" and "loba".
+    public var clave: String { gastada == true ? lema + "*" : lema }
+    /// The same card, worn.
+    public var desgastada: Carta { var c = self; c.gastada = true; c.coste = c.coste + Coste("1"); return c }
+
     public var rareza: Rareza { Rareza(rango: rango) }
     public var colores: [Mana] { da.flatMap { $0.first }.flatMap { Mana($0) }.map { [$0] } ?? coste.colores }
     public var esLugar: Bool { tipo == "Lugar" }

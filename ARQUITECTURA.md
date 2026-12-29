@@ -7,7 +7,8 @@
  grammar      Lengua/                   plays into Spanish, exactly; no language model
  rules        Reglas/                   the match as a value: who must decide what, and what happens
  computer     Reglas/Rival, Simulacion  a player, and thousands of matches to set the costs by
- screens      BarajaVista/              cards, album, match; shared by the Mac and the iPhone
+ draft        Reglas/Draft              packs, the other seven players, decks; which words are in play
+ screens      BarajaVista/              cards, album, draft, match; shared by the Mac and the iPhone
 ```
 
 `Sources/Baraja` holds everything above the screens and has no interface code. Three choices shape the rest.
@@ -60,4 +61,8 @@ Around the matches, later: a map of the Spanish-speaking world kept for weeks, w
 
 ## Memory
 
-A picture shows how well its word is remembered. Freshly learned it is a restored fresco; as it slips away, the plaster falls (`Arte.pinta(desgaste:)`). Packs can favor the words about to be lost.
+A picture shows how well its word is remembered. Freshly learned it is a restored fresco; as it slips away, the plaster falls (`Arte.pinta(desgaste:)`). Packs favor the words about to be lost.
+
+`Memoria` keeps a forgetting curve for each word and for each kind of answer about it. The word typed from its picture (`palabra`) has its own, so getting an article right in a match doesn't count as knowing the noun, and neither does saying "I knew it" when it turns over (`repaso`). A word is due when the chance of remembering it falls below 0.9.
+
+A worn copy is a card of its own to the rules: `Catalogo(cartas, mazos:)` makes `loba*`, one mana dearer, for the decks that hold one. What the player owns is in `coleccion.json`, each copy with its wear.

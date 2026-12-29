@@ -8,6 +8,7 @@ public struct Album: View {
     let taller: Taller
     @State private var abierta: Carta?
     @State private var jugando = false
+    @State private var drafteando = false
     @State private var estante = Estante.blanco
     @AppStorage("cartasPorFila") private var porFila = 2
     @Namespace private var sitio
@@ -43,7 +44,10 @@ public struct Album: View {
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 VStack(spacing: 6) {
-                Button { jugando = true } label: { Text("Jugar").font(Letra.titulo(22)).frame(maxWidth: .infinity, minHeight: 50) }.buttonStyle(Tablilla(color: "rojo")).padding(.horizontal, 8)
+                HStack(spacing: 8) {
+                    Button { drafteando = true } label: { Text("Draft").font(Letra.titulo(22)).frame(maxWidth: .infinity, minHeight: 50) }.buttonStyle(Tablilla(color: "azul"))
+                    Button { jugando = true } label: { Text("Jugar").font(Letra.titulo(22)).frame(maxWidth: .infinity, minHeight: 50) }.buttonStyle(Tablilla(color: "rojo"))
+                }.padding(.horizontal, 8)
                 HStack(spacing: 0) {
                     ForEach(Estante.allCases, id: \.self) { e in
                         Button { withAnimation(.snappy) { lector.scrollTo(e, anchor: .top) } } label: {
@@ -57,6 +61,7 @@ public struct Album: View {
         .background(Marco.mesa)
         .simultaneousGesture(MagnifyGesture().onEnded { g in withAnimation(.snappy) { porFila = g.magnification > 1 ? 2 : 3 } })
         .fullScreenCover(item: $abierta) { c in Fichas(cartas: estantes.flatMap(\.cartas), taller: taller, lema: c.lema, sitio: sitio) }
+        .fullScreenCover(isPresented: $drafteando) { DraftView(taller) { drafteando = false } }
         .fullScreenCover(isPresented: $jugando) { PartidaView(taller) { jugando = false } }
         .overlay { if let f = taller.fallo { Text(f).padding().background(.red).foregroundStyle(.white) } }
         .preferredColorScheme(.dark)

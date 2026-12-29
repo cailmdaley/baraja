@@ -72,10 +72,11 @@ public struct Album: View {
     @State var abierta: Carta?
     @State var filtro: Estante?
     @State var jugando = false
+    @State var drafteando = false
     let escala: CGFloat = 0.72
 
     public var body: some View {
-        if jugando { PartidaView(taller) { withAnimation { jugando = false } } } else { estantería }
+        if jugando { PartidaView(taller) { withAnimation { jugando = false } } } else if drafteando { DraftView(taller) { withAnimation { drafteando = false } } } else { estantería }
     }
     private var estantería: some View {
         ZStack {
@@ -89,6 +90,7 @@ public struct Album: View {
             }
             .overlay(alignment: .top) {
                 HStack(spacing: 8) {
+                    Button { withAnimation { drafteando = true } } label: { Text("Draft").font(Letra.titulo(18)).padding(.horizontal, 16).padding(.vertical, 5) }.buttonStyle(Tablilla(color: "azul"))
                     Button { withAnimation { jugando = true } } label: { Text("Jugar").font(Letra.titulo(18)).padding(.horizontal, 16).padding(.vertical, 5) }.buttonStyle(Tablilla(color: "rojo"))
                     ForEach(Estante.allCases, id: \.self) { e in
                         Button { withAnimation(.snappy) { filtro = filtro == e ? nil : e } } label: {

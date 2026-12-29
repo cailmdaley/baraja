@@ -73,6 +73,17 @@ What creatures can do, on the card, is a verb in the present: *vuela* (flying), 
 - **De memoria**: with the forms hidden, you say the whole sentence yourself. The first one each turn earns a drop of ink, which pays for one mana of any color.
 - Get it wrong and you never lose the card. You are told what you said, or which word disagrees, and you try again.
 
+## The draft
+
+Eight players sit in a circle, and each opens a pack of fourteen cards: ten common, three uncommon, one rare or mythic. Everyone keeps one and passes the rest, until the packs are empty; then twice more. With the forty-two cards you make a deck: 22 to 25 of them, and places up to forty. You play it against one of the other seven, who chose theirs by how much each card helps to win and by the colors they already had.
+
+- **A word you have never met** has its name on. Open the card to see it, hear it and read what it does.
+- **A word you have met** has lost its name. To take the card you write the word: a noun with its article, accents and all. A first mistake gets a hint. After a second, the card is still yours, but it arrives **worn**: its picture has crumbled, part of its text is gone, and it costs one more mana. Say it three times in matches without a mistake and it is restored, from the next match on.
+- **A word you have just written** isn't asked for again until you may be forgetting it: hours at first, then days, then weeks.
+- **As the pack leaves**, up to three of its other words turn over. Think of each, look, and say whether you knew it. Nothing hangs on the answer but when you will see it again.
+
+A first draft uses about half of the set. Later ones mix the words you know, those you are about to forget most of all, with a few new ones. Sound is never needed.
+
 ## Rarity and power
 
 Rarity follows how often a word is said, all its forms together, in film and television subtitles: common words are common (the first 1,000), then uncommon (to 3,000), rare (to 9,000) and mythic (beyond).

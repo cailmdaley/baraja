@@ -84,8 +84,31 @@ import SwiftUI
     return (g, q)
 }
 
+/// Whole drafts and a match with each deck, through the screen's own controls.
+@MainActor public func ensayaDraft(_ n: Int) async -> [String] {
+    let t = Taller(pinta: false); t.callado = true
+    var q: [String] = []
+    for k in 0..<n {
+        let s = Sala(t, nuevo: true); var pasos = 0
+        while s.fase != .mazo, pasos < 2000 { s.paso(); pasos += 1 }
+        let otra = Sala(t)
+        if s.fase != .mazo || otra.fase != .mazo || t.diario.coleccion.count < 42 { q.append("draft \(k) stuck at \(s.fase)"); continue }
+        let e = Encuentro(t, draft: s.d, nivel: .normal, semilla: UInt64(k * 7 + 1), ritmo: 0), rotas = s.d.tomas.filter(\.gastada).count
+        e.queja = { q.append("draft \(k): \($0)") }
+        e.empieza(); let bien = await Piloto(e).juega(); e.deja()
+        s.relee()
+        if let l = s.d.tomas.first(where: \.gastada)?.lema {
+            let antes = s.d.tomas.filter(\.gastada).count; while let n = t.restaura(l), n > 0 {}; s.relee()
+            if s.d.tomas.filter(\.gastada).count != antes - 1 { q.append("draft \(k): \(l) was not restored") }
+        }
+        print("draft \(k): \(s.d.vocabulario.count) words, \(s.pedidas) asked for, \(rotas) worn, \(s.d.tomas.filter(\.gastada).count) after the match · \(bien ? e.resultado?.gana == true ? "won" : "lost" : "stuck")")
+    }
+    return q
+}
+
 /// A match for trying things out, set up from the environment:
 /// BARAJA_SEMILLA and BARAJA_COLORES ("VN") choose the match, BARAJA_MAZO and BARAJA_MAZO_RIVAL its decks ("dónde perro campo campo", repeated to forty), BARAJA_SOLO=1 lets the computer play both sides, BARAJA_RITMO sets its pace.
+/// BARAJA_DRAFT="9 escribe" shows a draft instead, at its ninth pick and in that phase: sobre, mira, pide, escribe, falla, gastada, repaso, vuelta, mazo.
 public struct PartidaDePrueba: View {
     let taller: Taller
     @State private var e: Encuentro?
@@ -101,7 +124,33 @@ public struct PartidaDePrueba: View {
     public var body: some View {
         // A phone's status bar and home bar take their room.
         let teléfono = ProcessInfo.processInfo.environment["BARAJA_VENTANA"] == "393x852"
-        PartidaView(taller, encuentro: e).safeAreaPadding(.top, teléfono ? 59 : 0).safeAreaPadding(.bottom, teléfono ? 34 : 0)
+        Group { if let x = ProcessInfo.processInfo.environment["BARAJA_DRAFT"] { DraftView(abre: { Sala(taller, prueba: x) }) {} } else { PartidaView(taller, encuentro: e) } }.safeAreaPadding(.top, teléfono ? 59 : 0).safeAreaPadding(.bottom, teléfono ? 34 : 0)
             .task { if ProcessInfo.processInfo.environment["BARAJA_SOLO"] == "1", let e { _ = await Piloto(e).juega() } }
+    }
+}
+
+extension Sala {
+    /// A new draft brought by the computer to a pick and a phase, for looking at.
+    convenience init(_ t: Taller, prueba: String) {
+        self.init(t, nuevo: true)
+        let x = prueba.split(separator: " ").map(String.init), que = x.count > 1 ? x[1] : "sobre", n = que == "mazo" ? 43 : Int(x[0]) ?? 1
+        while d.tomas.count < n - 1, fase != .mazo { paso() }
+        while que == "repaso" || que == "vuelta", fase != .repaso(vuelta: false) { paso(repasa: true) }
+        if que == "vuelta" { voltea() }
+        guard ["mira", "pide", "escribe", "falla", "gastada"].contains(que) else { return }
+        abre(d.sobre.first { que == "mira" ? nueva($0) : toca($0) } ?? d.sobre[0])
+        if ["escribe", "falla", "gastada"].contains(que) { quiero() }
+        if que == "falla" || que == "gastada" { responde("el") }; if que == "gastada" { responde("") }
+    }
+    /// One pick, or whatever comes next; every fifth word is missed.
+    func paso(repasa: Bool = false) {
+        switch fase {
+        case .sobre: for l in d.sobre.prefix(3) { abre(l); vuelve() }; abre(d.sugiere(cat, taller.medidas))
+        case .mira: quiero()
+        case .escribe: responde(pedidas % 5 == 0 ? "no sé" : carta!.palabra)
+        case .llega: sigue()
+        case .repaso(let v): if repasa, !v { return }; if v { sabia(true) } else { voltea() }
+        case .mazo: break
+        }
     }
 }

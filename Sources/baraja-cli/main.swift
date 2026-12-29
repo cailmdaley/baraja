@@ -68,9 +68,11 @@ baraja cartas [lema…] [-o out/cartas.png]              the finished cards
 baraja revisa                                           checks every card: picture, text, forms, sources
 baraja partida [semilla]                                one match between two computer players, told in Spanish
 baraja simula [-n 20000] [-o medidas.tsv]               many matches; how much each card helps when drawn
+baraja draft  [-n 200]                                  drafts by the computer, one after another with a memory that grows: words, colors, decks
 baraja memoria lema  [-o out/memoria.png]               one card from freshly restored to nearly forgotten
 baraja gramatica [-n 20000]                             what the small words are worth in matches won
 baraja ensayo [-n 20]                                   matches played through the screen's own controls; what got stuck
+baraja pantalla "9 escribe" [-t 393x852] [-o out/pantalla.png]   a screen of the draft at a phone's size, without opening a window
 baraja fases lema    [-o out/fases.png]                 the motion loop of one picture, frame by frame
 baraja web           [-o out/web]                       the site's pictures, data and pages (needs avifenc)
 baraja icono dibujo.svg [-o out/icono.png]              the app's icon, from a picture
@@ -137,13 +139,46 @@ do {
         if let f = op["-o"] {
             try cat.fichas.indices.filter { r.cartas[$0].robada > 0 }.map { "\(cat.fichas[$0].carta.lema)\t\(String(format: "%.1f", r.cartas[$0].mejora * 100))\t\(String(format: "%.1f", r.cartas[$0].error * 100))" }.joined(separator: "\n").write(toFile: f, atomically: true, encoding: .utf8)
         }
+    case "pantalla":
+        let m = (op["-t"] ?? "393x852").split(separator: "x").compactMap { Double($0) }
+        setenv("BARAJA_DIARIO", NSTemporaryDirectory() + "baraja-pantalla-\(getpid())", 1); setenv("BARAJA_CALLADO", "1", 1); setenv("BARAJA_DRAFT", lemas.joined(separator: " "), 1); setenv("BARAJA_VENTANA", op["-t"] ?? "393x852", 1)
+        NSApplication.shared.setActivationPolicy(.prohibited)
+        let w = NSWindow(contentRect: NSRect(x: -9000, y: -9000, width: m[0], height: m[1]), styleMask: .borderless, backing: .buffered, defer: false), h = NSHostingView(rootView: PartidaDePrueba(Taller()).frame(width: m[0], height: m[1]))
+        w.contentView = h; w.orderBack(nil)
+        try await Task.sleep(for: .seconds(Double(op["-s"] ?? "6")!))
+        let r = h.bitmapImageRepForCachingDisplay(in: h.bounds)!; h.cacheDisplay(in: h.bounds, to: r)
+        try guarda(r.cgImage!, op["-o"] ?? "out/pantalla.png")
+    case "draft":
+        let col = try Coleccion(dir), cat = try Catalogo(col.cartas), n = Int(op["-n"] ?? "200")!
+        var t = Date(), m = Memoria(), cuantas = [String: Int](), fuera = 0, criaturas = 0, tierras = 0, vistas = [String: Int]()
+        for i in 0..<n {
+            if i % 12 == 0 { m = Memoria() }
+            var d = Draft(cat, col.medidas, m, semilla: UInt64(i + 1), ahora: t), pide = 0
+            while !d.acabado {
+                for l in d.sobre { vistas[l, default: 0] += 1; if !m.presentadas.contains(l) { m.anota(Respuesta(carta: l, clase: Respuesta.presentada, pedida: l, dada: "", bien: true, deMemoria: false, intento: 1, frase: "", cuando: t)) } }
+                let l = d.sugiere(cat, col.medidas)
+                if m.toca(l, t) { pide += 1; m.anota(Respuesta(carta: l, clase: Respuesta.palabra, pedida: l, dada: l, bien: pide % 5 != 0, deMemoria: true, intento: 1, frase: "", cuando: t)) }
+                d.toma(l, gastada: false, cat, col.medidas, m, ahora: t); t += 20
+            }
+            if i < 12 { print("draft \(i + 1): \(d.vocabulario.count) words, \(d.nuevas.count) of them new, \(pide) asked for · \(d.mio(cat).colores.map(\.mundo).joined(separator: " + "))  ·  " + d.mazo.sorted().map { d.tomas[$0].lema }.joined(separator: " ")) }
+            t += 86400
+            for j in 0..<Draft.sillas - 1 {
+                let k = d.suyo(j, cat, col.medidas), cs = k.colores.map { $0.rawValue }
+                cuantas[cs.sorted().map { String(Mana.letras[$0]) }.joined(), default: 0] += 1
+                for l in k.cartas { let f = cat[cat.indice[l]!]; if f.tipo == .Lugar { tierras += 1 } else { fuera += f.carta.colores.contains { !k.colores.contains($0) } ? 1 : 0; criaturas += f.tipo == .Criatura ? 1 : 0 } }
+            }
+        }
+        let k = Double(n * 7)
+        print("each rival deck: \(String(format: "%.1f creatures, %.1f places, %.2f words outside its two colors", Double(criaturas) / k, Double(tierras) / k, Double(fuera) / k))")
+        print("colors: " + cuantas.sorted { $0.value > $1.value }.map { "\($0.key) \(Int((100 * Double($0.value) / k).rounded()))%" }.joined(separator: "  "))
+        print("never seen: " + col.cartas.filter { Draft.sirve(cat[cat.indice[$0.lema]!]) && vistas[$0.lema] == nil }.map(\.lema).joined(separator: " "))
     case "ensayo":
         // Its answers are not the player's: they go to a folder of their own.
         setenv("BARAJA_DIARIO", NSTemporaryDirectory() + "baraja-ensayo-\(getpid())", 1)
-        let r = await ensaya(Int(op["-n"] ?? "20")!), m = await ensaya(Int(op["-n"] ?? "20")! / 4, deMemoria: true)
-        for q in r.quejas + m.quejas { print(q) }
+        let r = await ensaya(Int(op["-n"] ?? "20")!), m = await ensaya(Int(op["-n"] ?? "20")! / 4, deMemoria: true), d = await ensayaDraft(max(1, Int(op["-n"] ?? "20")! / 5))
+        for q in r.quejas + m.quejas + d { print(q) }
         print("\(r.ganadas) won, \(m.ganadas) by heart, \(r.quejas.count + m.quejas.count) complaints")
-        if !r.quejas.isEmpty || !m.quejas.isEmpty { exit(1) }
+        if !r.quejas.isEmpty || !m.quejas.isEmpty || !d.isEmpty { exit(1) }
     case "gramatica":
         let col = try Coleccion(dir), cat = try Catalogo(col.cartas), n = Int(op["-n"] ?? "20000")!
         for (l, g) in [("everything", Gramatica.todas), ("no dos", [.siempre, .si]), ("no siempre", [.dos, .si]), ("no si", [.dos, .siempre]), ("none of them", [])] as [(String, Gramatica)] {

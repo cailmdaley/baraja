@@ -4,8 +4,11 @@ import SwiftUI
 /// A match: choosing colors, the table, and how it ended.
 public struct PartidaView: View {
     let taller: Taller, sal: (() -> Void)?
+    /// It came with its match, so leaving that match leaves this too.
+    private let directa: Bool
     @State private var e: Encuentro?
-    public init(_ taller: Taller, encuentro: Encuentro? = nil, sal: (() -> Void)? = nil) { self.taller = taller; self.sal = sal; _e = State(initialValue: encuentro) }
+    public init(_ taller: Taller, encuentro: Encuentro? = nil, sal: (() -> Void)? = nil) { self.taller = taller; self.sal = sal; directa = encuentro != nil; _e = State(initialValue: encuentro) }
+    private func acaba() { if directa, let sal { sal() } else { withAnimation { e = nil } } }
     /// A match was going on when the app closed.
     static func pendiente(_ t: Taller) -> Bool { t.diario.apunte?.dejada == false }
 
@@ -13,8 +16,8 @@ public struct PartidaView: View {
         ZStack {
             Color(red: 0.105, green: 0.085, blue: 0.075).ignoresSafeArea()
             if let e {
-                MesaView(e: e) { e.deja(); withAnimation { self.e = nil } }.id(ObjectIdentifier(e))
-                    .overlay { if let r = e.resultado { FinalView(e: e, r: r, otra: { withAnimation { self.e = nil } }).transition(.opacity) } }
+                MesaView(e: e) { e.deja(); acaba() }.id(ObjectIdentifier(e))
+                    .overlay { if let r = e.resultado { FinalView(e: e, r: r, otra: acaba).transition(.opacity) } }
             } else { InicioView(taller: taller, sal: sal) { n in withAnimation { e = n }; n.empieza() } }
         }
         .environment(\.colorScheme, .dark)
