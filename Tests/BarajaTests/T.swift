@@ -59,6 +59,18 @@ func dice(_ p: Partida, _ f: Frase) -> String { Lengua.frase(p.dicha(f, 0), p) }
     #expect(dice(p, frase(p, "quemar", .siempre, objeto: "araña")) == "Siempre quemo a la araña.")
     #expect(dice(p, frase(p, "perro", .dos, con: ["negro"])) == "Vienen dos perros negros.")
 }
+@Test func severalOfAKindAreCounted() {
+    var p = mesa(["perro", "perro", "loba"], ["perro", "bruja", "bruja"], mano: ["golpear", "muerto"])
+    let mias = p.criaturas(0).map(\.id), brujas = p.criaturas(1).filter { cat.fichas[$0.carta].carta.lema == "bruja" }.map(\.id)
+    #expect(Lengua.ataque(mias, p) == "Mis dos perros y la loba atacan.")
+    #expect(Lengua.ataque([mias[0], mias[2]], p) == "Uno de mis perros y la loba atacan.")
+    var f = Frase(carta: 1); f.objeto = .criatura(brujas[0])
+    #expect(dice(p, f) == "Una de tus brujas está muerta.")
+    f = Frase(carta: 0); f.sujetos = [mias[2]]; f.objeto = .criatura(brujas[0])
+    #expect(dice(p, f) == "La loba golpea a una de tus brujas.")
+    p.mesa.removeAll { $0.de == 1 }
+    #expect(Lengua.ataque(mias, p) == "Los dos perros y la loba atacan.")
+}
 @Test func aPromiseIsKeptWhenItsCreatureAttacks() {
     var p = mesa(["loba"], ["perro"], mano: ["golpear"])
     p.haz(.decir(frase(p, "golpear", .si, sujetos: ["loba"], objeto: "perro")))

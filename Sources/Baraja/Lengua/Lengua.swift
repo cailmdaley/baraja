@@ -36,15 +36,30 @@ public enum Lengua {
         let k = p.cat[c.carta].carta, fem = femenino(k), n = nombre(k)
         let iguales = p.mesa.filter { $0.id != c.id && $0.carta == c.carta }
         var adj: [Pieza] = []
-        if iguales.contains(where: { $0.de == c.de }) || (iguales.isEmpty && false) {
+        if iguales.contains(where: { $0.de == c.de }) {
             let suyos = Set(iguales.flatMap { $0.encima.map(\.carta) })
             if let q = c.encima.first(where: { !suyos.contains($0.carta) && p.cat[$0.carta].tipo == .Adjetivo }) { adj = [Pieza(concuerda(p.cat[q.carta].carta, fem), p.cat[q.carta].carta.formas)] }
+            else { return (a ? [Pieza("a")] : []) + [Pieza(fem ? "una" : "uno", ["uno", "una"]), Pieza("de"), Pieza(c.de == habla ? "mis" : "tus"), Pieza(nombre(k, plural: true), [n, nombre(k, plural: true)])] }
         }
         if iguales.contains(where: { $0.de != c.de }) {
             return (a ? [Pieza("a")] : []) + [Pieza(c.de == habla ? "mi" : "tu", ["mi", "tu"]), Pieza(n)] + adj
         }
         if a { return [Pieza(fem ? "a la" : "al", ["al", "a la"]), Pieza(n)] + adj }
         return [Pieza(fem ? "la" : "el", ["el", "la"]), Pieza(n)] + adj
+    }
+    static let numeros = ["cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce"]
+    /// Several creatures together, those of a kind counted: "los dos perros", "tres de mis vecinos", "la niña".
+    static func grupos(_ cs: [Cosa], _ p: Partida, _ habla: Int) -> [[Pieza]] {
+        var contados = Set<Int>()
+        return cs.compactMap { c in
+            let g = cs.filter { $0.carta == c.carta }
+            guard g.count > 1, g.count < numeros.count else { return señala(c, p, habla) }
+            guard contados.insert(c.carta).inserted else { return nil }
+            let k = p.cat[c.carta].carta, iguales = p.mesa.filter { $0.carta == c.carta }, mis = c.de == habla ? "mis" : "tus"
+            let nombres = Pieza(nombre(k, plural: true), [nombre(k), nombre(k, plural: true)]), n = Pieza(numeros[g.count])
+            if iguales.filter({ $0.de == c.de }).count > g.count { return [n, Pieza("de"), Pieza(mis), nombres] }
+            return [iguales.count > g.count ? Pieza(mis, ["mis", "tus"]) : Pieza(femenino(k) ? "las" : "los", ["los", "las"]), n, nombres]
+        }
     }
     static func lista(_ g: [[Pieza]]) -> [Pieza] {
         g.enumerated().flatMap { i, x -> [Pieza] in
@@ -70,14 +85,14 @@ public enum Lengua {
             if f.tipo == .Adjetivo { return antes + [Pieza("está", ["es", "está"]), Pieza(concuerda(c, fem), c.formas)] }
             if f.tipo == .Interjección { return antes + [Pieza("¡\(c.lema)!")] }
             if c.persona == "paciente" { return antes + [Pieza("se"), verbo(c, 2)] }
-            if f.hace(.come) { return antes + lista(sujetos.map { señala($0, p, yo) }) + [Pieza("se"), lo, verbo(c, 2)] }
+            if f.hace(.come) { return antes + lista(grupos(sujetos, p, yo)) + [Pieza("se"), lo, verbo(c, 2)] }
             return antes + [lo, verbo(c, 0)]
         }
         if let t = c.dice {
             var r: [Pieza] = []
             for w in t.split(separator: " ") {
                 switch w.trimmingCharacters(in: .punctuationCharacters.subtracting(CharacterSet(charactersIn: "{}"))) {
-                case "{s}": r += lista(sujetos.map { señala($0, p, yo) })
+                case "{s}": r += lista(grupos(sujetos, p, yo))
                 case "{o}":
                     if let o = objeto { r += señala(o, p, yo, a: true) } else { r += [Pieza("a"), Pieza("mi"), Pieza("rival")] }
                 case "{n}":
@@ -114,9 +129,9 @@ public enum Lengua {
                 guard let o = objeto else { return [verbo(c, 2)] }
                 return señala(o, p, yo) + siempre + [verbo(c, 2)] + veces
             }
-            var grupos = sujetos.map { señala($0, p, yo) }
-            if let s = sujetos.first { let fem = femenino(p.cat[s.carta].carta); grupos[0] += d.adjetivos.map { Pieza(concuerda(p.cat[$0].carta, fem), p.cat[$0].carta.formas) } }
-            let quien = c.persona == "criatura" ? lista(grupos) : []
+            var quienes = grupos(sujetos, p, yo)
+            if let s = sujetos.first { let fem = femenino(p.cat[s.carta].carta); quienes[0] += d.adjetivos.map { Pieza(concuerda(p.cat[$0].carta, fem), p.cat[$0].carta.formas) } }
+            let quien = c.persona == "criatura" ? lista(quienes) : []
             let v = verbo(c, c.persona == "criatura" ? (sujetos.count > 1 ? 5 : 2) : 0)
             guard let o = objeto else {
                 if case .jugador = d.objeto { return quien + [Pieza("te")] + siempre + [v] + veces }
@@ -145,15 +160,15 @@ public enum Lengua {
     public static func frase(_ d: Dicha, _ p: Partida) -> String { une(piezas(d, p)) }
 
     public static func ataque(_ ids: [Int], _ p: Partida) -> String {
-        let g = ids.compactMap(p.indice).map { señala(p.mesa[$0], p, p.activo) }
-        return une(lista(g) + [Pieza(atacar[g.count > 1 ? 5 : 2])])
+        let g = ids.compactMap(p.indice).map { p.mesa[$0] }
+        return une(lista(grupos(g, p, p.activo)) + [Pieza(atacar[g.count > 1 ? 5 : 2])])
     }
     public static func bloqueo(_ b: [Bloqueo], _ p: Partida) -> String {
         let porAtacante = Dictionary(grouping: b, by: \.a).sorted { $0.key < $1.key }
         return porAtacante.compactMap { a, bs -> String? in
             guard let i = p.indice(a) else { return nil }
-            let g = bs.compactMap { p.indice($0.quien) }.map { señala(p.mesa[$0], p, 1 - p.activo) }
-            return une(lista(g) + [Pieza(bloquear[g.count > 1 ? 5 : 2])] + señala(p.mesa[i], p, 1 - p.activo, a: true))
+            let g = bs.compactMap { p.indice($0.quien) }.map { p.mesa[$0] }
+            return une(lista(grupos(g, p, 1 - p.activo)) + [Pieza(bloquear[g.count > 1 ? 5 : 2])] + señala(p.mesa[i], p, 1 - p.activo, a: true))
         }.joined(separator: " ")
     }
 }
