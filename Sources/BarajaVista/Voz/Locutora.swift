@@ -22,6 +22,11 @@ public final class Locutora {
     private let estado: MLState
     /// Steps of memory the voice takes. The text and the sound come after it and are overwritten by the next sentence.
     private var voz = 0
+    /// Who is speaking: the name of the voice's file.
+    private var lector = ""
+    /// The seeds of what comes out badly with its own, by reader and text. `herramientas/voz/semillas.py` finds them.
+    private static let semillas = Dictionary(uniqueKeysWithValues: try! String(contentsOf: Bundle.module.url(forResource: "Voces", withExtension: nil)!.appendingPathComponent("semillas.tsv"), encoding: .utf8)
+        .split(separator: "\n").map { l in let i = l.lastIndex(of: "\t")!; return (String(l[..<i]), UInt64(l[l.index(after: i)...])!) })
     private let latente = try! MLMultiArray(shape: [1, 1, 32], dataType: .float32), condicion = try! MLMultiArray(shape: [1, 1, 1024], dataType: .float32)
     private let ruido = try! MLMultiArray(shape: [1, 32], dataType: .float32), cuatro = try! MLMultiArray(shape: [1, 4, 32], dataType: .float32)
     private let usa = try! MLMultiArray(shape: [1], dataType: .float32), lugar = try! MLMultiArray(shape: [1], dataType: .int32)
@@ -50,7 +55,9 @@ public final class Locutora {
         } }
     }
     /// Gives it a voice made by `guardaVoz`: three megabytes copied over the voice it had.
-    public func pon(_ d: Data) {
+    public func pon(_ u: URL) throws {
+        let d = try Data(contentsOf: u, options: .alwaysMapped)
+        lector = u.deletingPathExtension().lastPathComponent
         voz = d.count / (Self.capas * 2 * Self.cabezas * Self.ancho * 2)
         let n = voz
         d.withUnsafeBytes { b in
@@ -87,11 +94,11 @@ public final class Locutora {
         return try corre(paso, ["latent": latente, "cond": condicion, "use_cond": usa, "pos": lugar], estado)
     }
 
-    /// Says it, handing over the sound as it is made. `sigue` returns false to stop. The same seed says it the same way, and without one
-    /// the text is the seed, so the same sentence always sounds the same.
+    /// Says it, handing over the sound as it is made. `sigue` returns false to stop. The same seed says it the same way. Without one
+    /// it takes the table's, or else the text is the seed, so the same sentence always sounds the same.
     /// Returns whether it came to an end by itself.
     @discardableResult public func di(_ texto: String, semilla: UInt64? = nil, temperatura: Float = 0.7, sigue: ([Float]) -> Bool) throws -> Bool {
-        var azar = Azar(s: semilla ?? texto.utf8.reduce(0xcbf2_9ce4_8422_2325) { ($0 ^ UInt64($1)) &* 0x100_0000_01b3 }), entera = true
+        var azar = Azar(s: semilla ?? Self.semillas["\(lector)\t\(texto)"] ?? texto.utf8.reduce(0xcbf2_9ce4_8422_2325) { ($0 ^ UInt64($1)) &* 0x100_0000_01b3 }), entera = true
         for frase in retazos.frases(texto) {
             let r = try dice(frase, &azar, temperatura.squareRoot(), sigue)
             if r == nil { return false }

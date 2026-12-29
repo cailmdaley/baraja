@@ -64,21 +64,21 @@ final class Locutorio: @unchecked Sendable {
     private let cola = DispatchQueue(label: "baraja.voz", qos: .userInitiated)
     private struct Estado { var turno = 0, lista = false }
     private let estado = OSAllocatedUnfairLock(initialState: Estado())
-    private var locutora: Locutora?, voces: [Papel: Data] = [:]
+    private var locutora: Locutora?
 
     init(_ carpeta: URL? = Locutorio.incluida) {
         self.carpeta = carpeta
         dichos = carpeta.flatMap { try? Data(contentsOf: $0.appendingPathComponent("dichos/indice.json")) }.flatMap { try? JSONDecoder().decode([String: String].self, from: $0) } ?? [:]
         cola.async { [self] in
-            guard let carpeta, let l = try? Locutora(modelo: carpeta.appendingPathComponent("modelo")),
-                  let v = try? Dictionary(uniqueKeysWithValues: Papel.allCases.map { ($0, try Data(contentsOf: carpeta.appendingPathComponent("voces/\($0.lector).voz"), options: .alwaysMapped)) }) else { return }
+            guard let carpeta, let l = try? Locutora(modelo: carpeta.appendingPathComponent("modelo")), (try? l.pon(voz(.palabra))) != nil else { return }
             // The first sentence is the slowest, so one that nobody hears goes first.
-            l.pon(v[.palabra]!); _ = try? l.di("Hola.") { _ in true }
-            locutora = l; voces = v; estado.withLock { $0.lista = true }
+            _ = try? l.di("Hola.") { _ in true }
+            locutora = l; estado.withLock { $0.lista = true }
         }
     }
 
     static var incluida: URL? { Bundle.module.url(forResource: "Voces", withExtension: nil) }
+    private func voz(_ p: Papel) -> URL { carpeta!.appendingPathComponent("voces/\(p.lector).voz") }
     /// Whether sentences can already be made here.
     var lista: Bool { estado.withLock { $0.lista } }
 
@@ -94,8 +94,7 @@ final class Locutorio: @unchecked Sendable {
             // Waking the sound system can take a moment, so it is done here and not on the screen's time.
             Self.despierta(); try? altavoz.enciende()
             if let grabado { _ = (try? Self.lee(grabado)).map(suma) } else {
-                locutora!.pon(voces[quien]!)
-                _ = try? locutora!.di(Lengua.hablado(s), sigue: suma)
+                try? locutora!.pon(voz(quien)); _ = try? locutora!.di(Lengua.hablado(s), sigue: suma)
             }
             descansa(tras: yo)
         }

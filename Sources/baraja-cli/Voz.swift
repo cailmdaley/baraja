@@ -14,7 +14,7 @@ func ordenVoz(_ que: [String], _ op: [String: String]) throws {
     case "lineas":
         // One sentence per line of a file, each to its own WAV.
         let t0 = Date(), l = try Locutora(modelo: modelo, unidades: unidades)
-        let t1 = Date(); l.pon(try Data(contentsOf: URL(fileURLWithPath: op["--voz"]!)))
+        let t1 = Date(); try l.pon(URL(fileURLWithPath: op["--voz"]!))
         print(String(format: "load %.2f s, voice %.1f ms", t1.timeIntervalSince(t0), Date().timeIntervalSince(t1) * 1000))
         for (i, s) in try String(contentsOfFile: que[1], encoding: .utf8).split(separator: "\n").enumerated() {
             let t = Date(); var x: [Float] = [], primero = 0.0
@@ -23,7 +23,11 @@ func ordenVoz(_ que: [String], _ op: [String: String]) throws {
             print(String(format: "%2d first %3.0f ms  %.2f s of sound, %.1f times faster than speech%@  ", i, primero * 1000, largo, largo / d, bien ? "" : "  NO END") + s)
             try escribe(x, URL(fileURLWithPath: op["-o"]!).appendingPathComponent(String(format: "%02d.wav", i)))
         }
-    default: throw Fallo("voz vectores | lineas")
+    case "palabras":
+        // Everything said as a word: each card's name, with its article, and its forms.
+        let c = try Coleccion().cartas
+        print(Set(c.flatMap { [$0.palabra, $0.lema] + $0.formas.map { $0.replacingOccurrences(of: "…", with: "") } }.map(Lengua.hablado)).sorted().joined(separator: "\n"))
+    default: throw Fallo("voz vectores | lineas | palabras")
     }
 }
 

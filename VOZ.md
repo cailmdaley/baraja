@@ -12,7 +12,7 @@
 
 To give a job to another reader, change `Papel.lector` and the list in `make voz`.
 
-`Sources/BarajaVista/Voz/` does the talking: a recording if `Voces/dichos/` has one, otherwise a sentence made on the spot by Kyutai's pocket-tts on Core ML (`Locutora`), otherwise, while the model loads or is missing, the system's best voice from Spain. One model speaks for all four. A reader is three megabytes in the model's memory, copied in before each sentence, which takes about a millisecond. The text is the seed, so the same sentence always sounds the same.
+`Sources/BarajaVista/Voz/` does the talking: a recording if `Voces/dichos/` has one, otherwise a sentence made on the spot by Kyutai's pocket-tts on Core ML (`Locutora`), otherwise, while the model loads or is missing, the system's best voice from Spain. One model speaks for all four. A reader is three megabytes in the model's memory, copied in before each sentence, which takes about a millisecond. The text is the seed, so the same sentence always sounds the same. Where that comes out wrong, `Voces/semillas.tsv` (in Git) gives another seed for that reader and that text.
 
 Sound is an extra. Everything slow happens on the voice's own queue, nothing waits for it, and what fails is silent. `Taller.sonido` turns it on and off and is remembered; turning it off cuts off whatever is being said. `Taller.callado` silences one run without touching that choice, as `BARAJA_CALLADO=1` does. When either is silent at launch, the model isn't loaded.
 
@@ -23,6 +23,14 @@ Sound is an extra. Everything slow happens on the voice's own queue, nothing wai
 - `dichos/indice.json` maps a text, letter for letter, to its recording, whoever would have said it.
 
 `baraja-cli voz lineas file --modelo … --voz … -o folder` writes one WAV per line, exactly as the game would say it, and never plays sound. `herramientas/voz/` measures them: `mide.py` counts wrong words with Whisper, `acento.py` how far apart *s* and *z* are, with `lineas.txt` and `pares.txt`. They run from `~/.cache/baraja`, with a Python that has `mlx_audio`, `onnxruntime` and `soundfile`.
+
+## Words that come out wrong
+
+A word said alone is what a learner copies, so each one is checked. After adding cards, run this from the repository, with that Python:
+
+    PYTHONDONTWRITEBYTECODE=1 python herramientas/voz/semillas.py lu1
+
+It listens to every text of `baraja-cli voz palabras` as the game says it now. `juez.py` decides: Whisper writes down what it hears, and the text also stands against the common words one sound away from it, because Whisper guesses at short words and favors common ones (it hears *muerte* for a good *muerde*). A text that fails is tried with twelve other seeds, up to forty-eight if none of those will do, and the best goes into the table. It ends with the names of those that no seed got right. `semillas.py tux2 file` does the same for the lines of a file.
 
 Recordings of one's own go in `~/Library/Application Support/Baraja/voces-propias/`. Nothing reads that folder or copies from it.
 

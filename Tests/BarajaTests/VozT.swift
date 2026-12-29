@@ -6,6 +6,7 @@ import Testing
 @Test func textsAsTheyAreReadAloud() {
     #expect(Lengua.hablado("Quien tiene la escoba vuela y tiene +2/+1.") == "Quien tiene la escoba vuela y tiene más dos, más uno.")
     #expect(Lengua.hablado("Una criatura está enferma: tiene -2/-2 este turno.") == "Una criatura está enferma: tiene menos dos, menos dos este turno.")
+    #expect(Lengua.hablado("qué") == "¿Qué?")
     #expect(Lengua.hablado("Por 1 más, muerden dos.") == "Por uno más, muerden dos.")
     #expect(Lengua.hablado("Nuestras vidas son los ríos / que van a dar en la mar, / que es el morir.") == "Nuestras vidas son los ríos, que van a dar en la mar, que es el morir.")
     #expect(Lengua.hablado("—Yo sé quién soy —respondió don Quijote.") == "Yo sé quién soy, respondió don Quijote.")
