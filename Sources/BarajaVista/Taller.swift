@@ -47,22 +47,25 @@ import UniformTypeIdentifiers
 
     /// The picture, at the size for a table or a shelf, or for an open card. The first call starts painting it, and the view that asked is drawn again when it is ready.
     public func pintura(_ c: Carta, grande: Bool = false) -> Pintura? {
-        if grande { Self.usa(c.lema, &usoGrandes) } else { Self.usa(c.lema, &usoChicas) }
+        if grande { Self.usa(c.clave, &usoGrandes) } else { Self.usa(c.clave, &usoChicas) }
         pinta(c, grande: grande)
-        return grande ? grandes[c.lema] ?? chicas[c.lema] : chicas[c.lema]
+        return grande ? grandes[c.clave] ?? chicas[c.clave] : chicas[c.clave]
     }
+
+    /// A worn copy looks nearly lost, however well its word is known.
+    private func desgaste(_ c: Carta) -> Double { c.gastada == true ? 0.92 : memoria.desgaste(c.lema) }
 
     private static func usa(_ l: String, _ uso: inout [String]) {
         if uso.last != l { uso.removeAll { $0 == l }; uso.append(l) }
     }
 
     private func pinta(_ c: Carta, grande: Bool) {
-        guard let col = coleccion, pintando.insert("\(c.lema)\(grande)").inserted else { return }
-        let desgaste = memoria.desgaste(c.lema)
+        guard let col = coleccion, pintando.insert("\(c.clave)\(grande)").inserted else { return }
+        let desgaste = desgaste(c)
         Task.detached(priority: grande ? .userInitiated : .utility) {
             do {
                 let p = try Pintura(col.arte(c), escala: grande ? 2 : 1.25, desgaste: desgaste)
-                await MainActor.run { if grande { self.guarda(c.lema, p, &self.grandes, &self.usoGrandes, Self.cabenGrandes, grande) } else { self.guarda(c.lema, p, &self.chicas, &self.usoChicas, Self.cabenChicas, grande) } }
+                await MainActor.run { if grande { self.guarda(c.clave, p, &self.grandes, &self.usoGrandes, Self.cabenGrandes, grande) } else { self.guarda(c.clave, p, &self.chicas, &self.usoChicas, Self.cabenChicas, grande) } }
             } catch { await MainActor.run { self.fallo = "\(error)" } }
         }
     }
@@ -76,7 +79,7 @@ import UniformTypeIdentifiers
     /// Writes an answer down, and restores or wears the picture of its word.
     public func anota(_ r: Respuesta) {
         diario.escribe(r, en: "formas.jsonl"); memoria.anota(r)
-        guard r.intento == 1, let col = coleccion, let c = col.cartas.first(where: { $0.lema == r.carta }) else { return }
+        guard r.intento == 1, r.clase != Respuesta.presentada, let col = coleccion, let c = col.cartas.first(where: { $0.lema == r.carta }) else { return }
         grandes[c.lema] = nil; pintando.remove("\(c.lema)true"); estampas[c.lema] = nil
         guard chicas[c.lema] != nil else { return }
         // The old picture stays until the new one is dry.
@@ -87,15 +90,41 @@ import UniformTypeIdentifiers
         }
     }
 
+    // MARK: his cards
+
+    /// Shows a word for the first time: from now on it can be asked for.
+    func presenta(_ c: Carta) {
+        guard !memoria.presentadas.contains(c.lema) else { return }
+        anota(Respuesta(carta: c.lema, clase: Respuesta.presentada, pedida: c.palabra, dada: "", bien: true, deMemoria: false, intento: 1, frase: ""))
+    }
+    /// The draft is over: its cards are his.
+    func recoge(_ d: Draft) {
+        diario.coleccion += d.tomas.map { Ejemplar($0.lema, gastada: $0.gastada) }
+        diario.escribe(d, en: "drafts.jsonl")
+    }
+    /// One use of a worn card without a mistake. How many are still needed, or nil if he has no worn copy.
+    func restaura(_ lema: String) -> Int? {
+        var c = diario.coleccion
+        guard let k = c.indices.filter({ c[$0].lema == lema && c[$0].gastada }).max(by: { c[$0].usos < c[$1].usos }) else { return nil }
+        c[k].usos += 1
+        let faltan = Ejemplar.paraRestaurar - c[k].usos
+        if faltan == 0 {
+            c[k].gastada = false; c[k].usos = 0
+            if var d = diario.draft { d.restaura(lema); diario.draft = d }
+        }
+        diario.coleccion = c
+        return faltan
+    }
+
     // MARK: small finished cards
 
     /// The whole card, small, as one image: what a phone shows on the shelves. Painted once and then read from disk.
     func estampa(_ c: Carta) async -> CGImage? {
-        Self.usa(c.lema, &usoEstampas)
+        Self.usa(c.clave, &usoEstampas)
         while usoEstampas.count > Self.cabenEstampas { estampas[usoEstampas.removeFirst()] = nil }
-        if let t = estampas[c.lema] { return await t.value }
+        if let t = estampas[c.clave] { return await t.value }
         let t = Task<CGImage?, Never> {
-            let u = archivo(c), desgaste = memoria.desgaste(c.lema)
+            let u = archivo(c), desgaste = desgaste(c)
             if let i = await Task.detached(operation: { Self.lee(u) }).value { return i }
             guard let col = coleccion, let p = try? await Task.detached(operation: { try Pintura(col.arte(c), escala: 1.25, desgaste: desgaste) }).value else { return nil }
             let i = autoreleasepool { let r = ImageRenderer(content: CartaView(c, p).background(Marco.mesa)); r.scale = 1.5; r.isOpaque = true; return r.cgImage }
@@ -103,7 +132,7 @@ import UniformTypeIdentifiers
             Task.detached(priority: .utility) { Self.escribe(i, u) }
             return i
         }
-        estampas[c.lema] = t
+        estampas[c.clave] = t
         return await t.value
     }
 
@@ -116,7 +145,7 @@ import UniformTypeIdentifiers
         return u
     }()
     /// One file for each of ten degrees of wear, so a card is painted again as its word fades.
-    private func archivo(_ c: Carta) -> URL { Self.carpeta.appendingPathComponent("\(c.lema)-\(Int(memoria.desgaste(c.lema) * 9.99)).jpg") }
+    private func archivo(_ c: Carta) -> URL { Self.carpeta.appendingPathComponent("\(c.clave)-\(Int(desgaste(c) * 9.99)).jpg") }
     private static func enDisco(_ u: URL) -> Bool { FileManager.default.fileExists(atPath: u.path) }
     nonisolated private static func lee(_ u: URL) -> CGImage? {
         CGImageSourceCreateWithURL(u as CFURL, nil).flatMap { CGImageSourceCreateImageAtIndex($0, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary) }

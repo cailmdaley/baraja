@@ -95,22 +95,23 @@ struct Perlas: View {
 }
 
 /// One card at its natural size, 360 × 520. Clicking the rule or the flavor text turns it into English.
+/// `oculta` rubs out its word, to be remembered. A worn copy has lost part of its writing.
 /// The figures stir while `agitada`, and for three seconds after.
 public struct CartaView: View {
-    let c: Carta, p: Pintura?, inclina: CGSize, interactiva: Bool, agitada: Bool
+    let c: Carta, p: Pintura?, inclina: CGSize, interactiva: Bool, agitada: Bool, oculta: Bool
     @State private var regla = false
     @State private var sabor = false
     @State private var brio = Brio()
     @State private var quieta = true
 
-    public init(_ c: Carta, _ p: Pintura?, inclina: CGSize = .zero, interactiva: Bool = false, agitada: Bool = false) { self.c = c; self.p = p; self.inclina = inclina; self.interactiva = interactiva; self.agitada = agitada }
+    public init(_ c: Carta, _ p: Pintura?, inclina: CGSize = .zero, interactiva: Bool = false, agitada: Bool = false, oculta: Bool = false) { self.oculta = oculta; self.c = c; self.p = p; self.inclina = inclina; self.interactiva = interactiva; self.agitada = agitada }
 
     var tinta: Color { Color(pigmento: "tinta") }
 
     public var body: some View {
         VStack(spacing: 7) {
             HStack(alignment: .center) {
-                Text(c.titulo).font(Letra.titulo(27)).foregroundStyle(tinta).lineLimit(1).minimumScaleFactor(0.6)
+                if oculta { Image(decorative: Pared.hueco("yeso", 180, 28, 2), scale: 2).resizable().frame(width: 180, height: 28) } else { Text(c.titulo).font(Letra.titulo(27)).foregroundStyle(tinta).lineLimit(1).minimumScaleFactor(0.6) }
                 Spacer()
                 if let d = c.da, c.esLugar { SimboloView(d == "*" ? nil : Mana(d.first!), 27) } else { CosteView(c.coste, 26) }
             }
@@ -129,9 +130,11 @@ public struct CartaView: View {
             VStack(spacing: 8) {
                 Spacer(minLength: 0)
                 texto(c.regla, regla, Letra.texto(19)).onTapGesture { if interactiva { withAnimation(.snappy) { regla.toggle() } } }
+                if !oculta {
                 if !c.sabor.es.isEmpty { Rectangle().fill(tinta.opacity(0.3)).frame(width: 90, height: 1) }
                 texto(c.sabor, sabor, Letra.cursiva(17)).onTapGesture { if interactiva { withAnimation(.snappy) { sabor.toggle() } } }
                 if let f = c.sabor.fuente { Text(f).font(Letra.texto(12)).foregroundStyle(tinta.opacity(0.65)).lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, c.fuerza == nil ? 0 : 30) }
+                }
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 14).padding(.bottom, c.fuerza == nil ? 0 : 6).frame(width: 328).frame(maxHeight: .infinity)
@@ -158,8 +161,18 @@ public struct CartaView: View {
         RoundedRectangle(cornerRadius: 5).fill(ImagePaint(image: Image(decorative: Marco.muro("yeso"), scale: 2))).overlay(RoundedRectangle(cornerRadius: 5).stroke(tinta, lineWidth: 2.4))
     }
 
+    /// The Spanish, with its own word hidden if it has to be remembered, and every third word faint on a worn copy.
+    private func escrito(_ s: String) -> AttributedString {
+        let s = oculta && s == c.regla.es ? c.reglaTapada : s
+        guard c.gastada == true else { return AttributedString(s) }
+        return s.split(separator: " ").enumerated().reduce(into: AttributedString()) { r, x in
+            var w = AttributedString((x.offset > 0 ? " " : "") + x.element)
+            if x.offset % 3 == 1 { w.foregroundColor = tinta.opacity(0.13) }
+            r += w
+        }
+    }
     private func texto(_ t: Texto, _ en: Bool, _ f: Font) -> some View {
-        Text(en ? t.en : t.es).font(f).foregroundStyle(en ? Color(pigmento: "granate") : tinta).multilineTextAlignment(.center)
+        Text(en ? AttributedString(t.en) : escrito(t.es)).font(f).foregroundStyle(en ? Color(pigmento: "granate") : tinta).multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true).contentShape(Rectangle()).id(en).transition(.opacity)
     }
 

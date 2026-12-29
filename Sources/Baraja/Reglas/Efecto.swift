@@ -116,10 +116,13 @@ public final class Catalogo: Sendable {
     public let indice: [String: Int]
     /// Creatures that can hatch from an egg.
     let criaturas: [Int]
-    public init(_ cartas: [Carta]) throws {
+    /// `mazos` are the decks that will be played, by key; the worn copies in them become cards of their own.
+    public init(_ sanas: [Carta], mazos: [[String]] = []) throws {
+        let rotas = Set(mazos.joined().filter { $0.hasSuffix("*") }).sorted()
+        let cartas = sanas + rotas.compactMap { k in sanas.first { $0.lema + "*" == k }?.desgastada }
         fichas = try cartas.map(Ficha.init)
-        indice = Dictionary(uniqueKeysWithValues: cartas.enumerated().map { ($1.lema, $0) })
-        criaturas = fichas.indices.filter { [f = fichas] in f[$0].tipo == .Criatura && f[$0].carta.ficha != true }
+        indice = Dictionary(uniqueKeysWithValues: cartas.enumerated().map { ($1.clave, $0) })
+        criaturas = fichas.indices.filter { [f = fichas] in f[$0].tipo == .Criatura && f[$0].carta.ficha != true && f[$0].carta.gastada != true }
         for f in fichas { for (_, e, _) in f.efectos where e.haz == .trae || e.haz == .rana {
             guard indice[e.que ?? "rana"] != nil else { throw Fallo("\(f.carta.lema): no card for \(e.que ?? "rana")") }
         } }

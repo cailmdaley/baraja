@@ -102,11 +102,17 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
         let a = Apunte(mios: mios, suyos: suyos, nivel: nivel, mazos: zip(fijos, mazos).map { $0 ?? $1.map { cat[$0].carta.lema } }, empieza: Int(semilla / 3 % 2), semilla: semilla, version: Self.version(taller.coleccion!))
         self.init(taller, cat, a, ritmo: ritmo)
     }
+    /// A match with the deck drafted, against one of the other seven at the table.
+    public convenience init(_ taller: Taller, draft d: Draft, nivel: Rival.Nivel, semilla: UInt64 = .random(in: 1...(.max / 4)), ritmo: Double = 1) {
+        let col = taller.coleccion!, sanas = try! Catalogo(col.cartas), mio = d.mio(sanas), suyo = d.suyo(Int(semilla % 7), sanas, col.medidas), mazos = [mio.cartas, suyo.cartas]
+        let a = Apunte(mios: mio.colores, suyos: suyo.colores, nivel: nivel, mazos: mazos, empieza: Int(semilla / 7 % 2), semilla: semilla, version: Self.version(col))
+        self.init(taller, try! Catalogo(col.cartas, mazos: mazos), a, ritmo: ritmo)
+    }
     /// The match that was left half played, if there is one and the cards haven't changed since.
     public convenience init?(retoma taller: Taller) {
         guard var a = taller.diario.apunte, let col = taller.coleccion, a.version == Self.version(col) else { return nil }
         taller.diario.apunte = nil
-        self.init(taller, try! Catalogo(col.cartas), a, ritmo: 1)
+        self.init(taller, try! Catalogo(col.cartas, mazos: a.mazos), a, ritmo: 1)
         a.dejada = false; taller.diario.apunte = a
     }
     private init(_ taller: Taller, _ cat: Catalogo, _ a: Apunte, ritmo: Double) {
@@ -389,8 +395,15 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
                 if e.escrito, e.regalados.isEmpty, !p.jugadores[0].haEscrito { p.haz(.tinta); apunta(.tinta); efectos.numero("+1 tinta", .jugador(0), Color(pigmento: "celeste")); await pausa(0.5) }
                 if let q = qué(b.carta) { await pregunta(q, &f); a = .decir(f) }
             }
-            await aplica(a); suelta(); await corre()
+            await aplica(a); suelta()
+            if let b, e.fallos.isEmpty, e.intentos < 2 { for c in [b.carta] + b.adjetivos where carta(c).gastada == true { restaura(carta(c)) } }
+            await corre()
         }
+    }
+    /// A worn card said without a mistake is a step nearer to being whole again, from the next match on.
+    private func restaura(_ c: Carta) {
+        guard let n = taller.restaura(c.lema) else { return }
+        aviso = n == 0 ? "*\(c.titulo)* is restored: from the next match it costs what it should." : "*\(c.titulo)*: \(n) more without a mistake and it is restored."
     }
     func pasa() {
         guard !ocupado else { return }

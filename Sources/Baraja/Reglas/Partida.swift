@@ -1,6 +1,6 @@
 import Foundation
 
-struct Azar: RandomNumberGenerator, Sendable {
+struct Azar: RandomNumberGenerator, Sendable, Codable {
     var s: UInt64
     mutating func next() -> UInt64 {
         s &+= 0x9E3779B97F4A7C15
