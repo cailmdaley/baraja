@@ -35,8 +35,10 @@ public struct Album: View {
                 .scrollTargetLayout().padding(.horizontal, 14).padding(.bottom, 24)
             }
             .scrollIndicators(.hidden)
+            .overlay(alignment: .top) { LinearGradient(colors: [Marco.mesa, Marco.mesa.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 14).background(alignment: .bottom) { Marco.mesa.frame(height: 200).offset(y: -14) }.allowsHitTesting(false) }
             .onScrollTargetVisibilityChange(idType: String.self, threshold: 0.4) { v in
-                if let c = taller.cartas.first(where: { $0.lema == v.first }) { estante = Estante(c) }
+                // The shelf in the middle of the screen: the last ones are too short to reach the top.
+                if !v.isEmpty, let c = taller.cartas.first(where: { $0.lema == v[v.count / 2] }) { estante = Estante(c) }
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 HStack(spacing: 0) {
