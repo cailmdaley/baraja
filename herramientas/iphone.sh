@@ -31,7 +31,9 @@ construye() {
 	for p in "$PERFILES"/*.mobileprovision; do
 		[ -f "$p" ] && security cms -D -i "$p" 2>/dev/null | grep -q "$APP" && [ $(( $(caducidad "$p") - $(date +%s) )) -lt $((6 * DIA)) ] && rm "$p"
 	done
-	xcodebuild -project "$1/iPhone/Baraja.xcodeproj" -scheme BarajaMovil -destination "id=$3" -derivedDataPath "$2" \
+	# The first build names the phone, so that Apple's team learns of it. Later ones don't need it near, or ready.
+	local destino="id=$3"; [ "$(cat "$CASA/telefono" 2>/dev/null)" = "$3" ] && destino="generic/platform=iOS"
+	xcodebuild -project "$1/iPhone/Baraja.xcodeproj" -scheme BarajaMovil -destination "$destino" -derivedDataPath "$2" \
 		-allowProvisioningUpdates -allowProvisioningDeviceRegistration build > "$CASA/xcodebuild.log" 2>&1 && return
 	if grep -q 'No Accounts' "$CASA/xcodebuild.log"; then echo "Xcode has no Apple Account. Open Xcode > Settings > Apple Accounts and sign in."
 	else grep -m1 'error: ' "$CASA/xcodebuild.log" | sed 's/.*error: //' ; echo "All of it is in $CASA/xcodebuild.log"; fi
