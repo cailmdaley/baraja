@@ -3,13 +3,13 @@ import SwiftUI
 
 /// The album's shelves: the five colors, things, places, grammar.
 enum Estante: Int, CaseIterable, Hashable {
-    case blanco, azul, negro, rojo, verde, cosas, lugares, gramatica
+    case blanco, azul, negro, rojo, verde, cosas, lugares
 
     init(_ c: Carta) {
-        self = c.tipo == "Gramática" ? .gramatica : c.esLugar ? .lugares : c.colores.first.flatMap { Estante(rawValue: $0.rawValue) } ?? .cosas
+        self = c.esLugar ? .lugares : c.colores.first.flatMap { Estante(rawValue: $0.rawValue) } ?? .cosas
     }
     var mana: Mana? { Mana(rawValue: rawValue) }
-    var nombre: String { mana?.mundo ?? ["las cosas", "los lugares", "la gramática"][rawValue - 5] }
+    var nombre: String { mana?.mundo ?? ["las cosas", "los lugares"][rawValue - 5] }
 }
 
 /// The mark of a shelf: the color's own, a cup for things, a church window for places, an ñ for grammar.

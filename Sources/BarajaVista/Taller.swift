@@ -35,7 +35,7 @@ import UniformTypeIdentifiers
     /// `pinta` starts painting every card at once.
     public init(pinta: Bool = true) {
         memoria = Memoria(diario.respuestas)
-        do { let c = try Coleccion(); coleccion = c; cartas = c.cartas.filter { $0.ficha != true }; medidas = c.medidas } catch { fallo = "\(error)" }
+        do { let c = try Coleccion(); coleccion = c; cartas = c.cartas.filter { $0.ficha != true && $0.tipo != "Gramática" }; medidas = c.medidas } catch { fallo = "\(error)" }
         guard pinta else { return }
         #if os(iOS)
         // The first launch after an installation paints every small card and puts it on disk.
