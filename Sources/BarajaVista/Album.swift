@@ -17,8 +17,8 @@ import SwiftUI
     /// What the player has said and how well he remembers it: the more forgotten a word, the more worn its picture.
     public let diario = Diario()
     public private(set) var memoria: Memoria
-    /// No voice, for matches nobody is listening to.
-    public var callado = false
+    /// No voice, for matches nobody is listening to. BARAJA_CALLADO=1 starts that way.
+    public var callado = ProcessInfo.processInfo.environment["BARAJA_CALLADO"] == "1"
 
     public init(pinta todas: Bool = true) {
         memoria = Memoria(diario.respuestas)
