@@ -61,11 +61,11 @@ struct Web {
     private func pinta(_ c: Carta) throws -> Bool {
         let r = Self.ruta(c), ultimo = "enlace/\(r).jpg"
         if fresco(ultimo, que: dibujos.appendingPathComponent("\(c.lema).svg")) { return false }
-        let a = try col.arte(c), quieta = try Pintura(a, viva: false, escala: 2)
-        try avif(quieta.fondo[0], "arte/\(r)-fondo.avif", q: 52)
-        try avif(quieta.figura[0], "arte/\(r)-figura.avif", q: 52)
+        let a = try col.arte(c), (fondo, figura) = (try a.pinta(.fondo), try a.pinta(.figura))
+        try avif(fondo, "arte/\(r)-fondo.avif", q: 52)
+        try avif(figura, "arte/\(r)-figura.avif", q: 52)
         try piezas(a, r)
-        try jpeg(junta(quieta, 800, 600), ultimo)
+        try jpeg(junta([fondo, figura], 800, 600), ultimo)
         return true
     }
 
@@ -92,11 +92,11 @@ struct Web {
         } }
         try JSONEncoder().encode(lista).write(to: cosas.appendingPathComponent("piezas/\(r).json"))
     }
-    private func junta(_ p: Pintura, _ w: Int, _ h: Int) -> CGImage {
+    private func junta(_ capas: [CGImage], _ w: Int, _ h: Int) -> CGImage {
         let x = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
         x.interpolationQuality = .high
         let ancho = CGFloat(h) * 4 / 3, r = CGRect(x: (CGFloat(w) - ancho) / 2, y: 0, width: ancho, height: CGFloat(h))
-        x.draw(p.fondo[0], in: r); x.draw(p.figura[0], in: r)
+        for i in capas { x.draw(i, in: r) }
         return x.makeImage()!
     }
     private func jpeg(_ i: CGImage, _ n: String) throws {
@@ -110,7 +110,7 @@ struct Web {
         for m in ["blanco", "azul", "negro", "rojo", "verde", "granate", "ocre", "piedra"] where !fm.fileExists(atPath: cosas.appendingPathComponent("muros/\(m).avif").path) {
             try avif(Muro.pinta(m, ancho: 360, alto: 520, semilla: 5), "muros/\(m).avif", q: 45)
         }
-        for m in ["yeso", "noche", "granate", "ocre", "azul"] where !fm.fileExists(atPath: cosas.appendingPathComponent("muros/pared-\(m).avif").path) {
+        for m in ["yeso", "noche", "granate", "ocre", "azul", "verde"] where !fm.fileExists(atPath: cosas.appendingPathComponent("muros/pared-\(m).avif").path) {
             try avif(sinJunta(Muro.pinta(m, ancho: 760, alto: 760, escala: 1.5, semilla: 9, desgaste: 0), 160), "muros/pared-\(m).avif", q: 40)
         }
     }
@@ -131,14 +131,14 @@ struct Web {
         let x = CGContext(data: nil, width: l * 10, height: l * filas, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
         x.interpolationQuality = .high
         for (i, c) in col.cartas.enumerated() {
-            let p = try Pintura(col.arte(c), viva: false, escala: 0.6)
-            x.draw(junta(p, l, l), in: CGRect(x: i % 10 * l, y: (filas - 1 - i / 10) * l, width: l, height: l))
+            let a = try col.arte(c)
+            x.draw(junta([try a.pinta(escala: 0.6)], l, l), in: CGRect(x: i % 10 * l, y: (filas - 1 - i / 10) * l, width: l, height: l))
         }
         try avif(x.makeImage()!, "caras.avif", q: 55)
         // One word as it is forgotten.
         let m = col.cartas.first { $0.lema == "abuela" }!
         for (i, w) in [0, 0.45, 0.75, 1].enumerated() {
-            try jpeg(junta(Pintura(col.arte(m), viva: false, escala: 1.5, desgaste: w), 600, 450), "enlace/olvido-\(i).jpg")
+            try jpeg(junta([col.arte(m).pinta(escala: 1.5, desgaste: w)], 600, 450), "enlace/olvido-\(i).jpg")
         }
     }
 

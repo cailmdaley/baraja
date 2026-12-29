@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+<g id="fondo">
+  <banda y="-10" h="120" fill="azul"/>
+  <banda y="104" h="106" fill="ocre"/>
+  <banda y="206" h="110" fill="rojo"/>
+</g>
+<g id="figura"><g transform="translate(6 20) scale(0.93)">
+  <!-- neck -->
+  <path d="M96 320C92 262 96 214 122 178L212 200C222 238 220 280 226 320z" fill="negro"/>
+  <path d="M88 268C130 292 184 294 226 278L226 306C182 322 126 320 86 298z" fill="azul"/>
+  <path d="M96 285C134 302 184 304 220 292" fill="none" stroke="none" perlas="amarillo" perla="5"/>
+  <!-- far ear -->
+  <path d="M206 84C214 54 226 38 246 26C254 48 250 76 238 98z" fill="tierra"/>
+  <!-- lower jaw, tongue and mouth -->
+  <path d="M170 196C214 204 262 214 306 240C300 256 284 262 264 258C226 252 188 246 162 226z" fill="negro"/>
+  <path d="M190 168L330 176C316 206 306 226 298 236C262 214 222 202 178 200z" fill="granate"/>
+  <path d="M214 206C246 200 282 206 316 236C330 250 326 268 310 266C296 262 288 246 270 234C252 222 232 216 214 212z" fill="rosa" mueve="0 3 2 230 208"/>
+  <path d="M226 209L234 192L244 212zM254 218L263 200L272 225z" fill="blanco" stroke-width="2.4"/>
+  <!-- head -->
+  <path d="M112 190C100 132 128 78 186 74C222 72 246 90 262 112C290 116 320 120 338 134C352 146 348 168 334 180C290 186 240 184 204 188C190 214 150 222 112 190z" fill="negro"/>
+  <path d="M224 185L232 206L242 184zM256 184L265 208L275 184zM290 183L298 204L308 182z" fill="blanco" stroke-width="2.4"/>
+  <path d="M316 122C332 118 350 126 350 140C348 152 332 154 322 146C314 140 312 128 316 122z" fill="tinta"/>
+  <!-- near ear -->
+  <path d="M150 96C122 78 98 40 100 12C134 18 170 44 186 80C180 98 164 104 150 96z" fill="rojo"/>
+  <ojo x="216" y="122" r="19" mira="0.7 0.1" iris="amarillo"/>
+</g></g>
+</svg>

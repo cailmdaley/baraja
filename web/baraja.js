@@ -336,6 +336,20 @@ function reta(i) {
   } }, t)))
   $('#elige').replaceChildren(h('p.reto', { lang: 'es' }, r.a + ' ', hueco, r.b === '.' ? '.' : ' ' + r.b), sale)
 }
+// A question, four cards, and clues that fit only one of them, in the game's own words.
+const acertijos = [
+  { q: '¿Quién ataca?', p: 'Se dice «el», no «la». Es más fuerte que la loba.', en: 'You say “el”, not “la”. It’s stronger than the she-wolf.', c: ['gato', 'loba', 'oso', 'gaviota'], b: 'oso', si: ['El oso. Ya duerme, que es lo suyo.', 'The bear. He is asleep now, which suits him.'] },
+  { q: '¿Qué tienes?', p: 'Vuela. No es de color rojo.', en: 'It flies. Its color isn’t red.', c: ['dragón', 'murciélago', 'bruja', 'bailaora'], b: 'murciélago', si: ['El murciélago. Tu rival lo tira, y tú robas una carta.', 'The bat. Your rival discards it, and you draw a card.'] },
+]
+function acierta(i) {
+  const a = acertijos[i % acertijos.length], sale = h('p.sale', { 'aria-live': 'polite' })
+  $('#acertijo').replaceChildren(h('p.reto', { lang: 'es' }, a.q), h('p.pistas', { lang: 'es' }, a.p),
+    h('div.cuatro', {}, a.c.map(l => h('button', { type: 'button', lang: 'es', onclick(v) {
+      const e = v.currentTarget, bien = l === a.b
+      e.classList.add(bien ? 'bien' : 'mal'); if (bien) anima(e.querySelector('.cuadro'))
+      sale.replaceChildren(...(bien ? [...dos(...a.si), ' ', h('button.boton', { type: 'button', onclick: () => acierta(i + 1) }, dos('Otra', 'Another'))] : dos('No, lee otra vez las pistas.', 'No. ' + a.en)))
+    } }, cuadro(por[l]), por[l].titulo))), sale)
+}
 $('#gastada').onclick = v => { const b = v.currentTarget, x = b.getAttribute('aria-pressed') === 'true'; b.setAttribute('aria-pressed', !x); if (!x) di(b.textContent) }
 $('#olvido').append(...[['Recién aprendida', 'Just learned'], ['Hace un mes', 'A month ago'], ['Ay', 'Oh dear'], ['¿Cómo se decía?', 'What was it again?']].map((t, i) =>
   h('figure', {}, h('img', { src: `${COSAS}enlace/olvido-${i}.jpg`, alt: '', width: 600, height: 450, loading: 'lazy' }), h('figcaption', {}, dos(...t)))))
@@ -386,6 +400,6 @@ $('.idioma').onclick = () => {
 $('.marca').onclick = v => { v.preventDefault(); scrollTo({ top: 0, behavior: quieto ? 'auto' : 'smooth' }) }
 
 await document.fonts.ready
-pon(0); ensena('blanco'); reta(0); tabla()
+pon(0); ensena('blanco'); reta(0); acierta(0); tabla()
 document.querySelectorAll('#gramatica .carta').forEach(k => { ajusta(k); pasa.observe(k) })
 { const c = deLaDireccion(); if (c) abre(c, 'replaceState') }

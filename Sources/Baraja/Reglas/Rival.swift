@@ -3,7 +3,21 @@ import Foundation
 /// The computer player. It tries each sentence it could say on a copy of the match, scores what it would lead to,
 /// and says the best one. It looks one turn ahead and never looks at your hand.
 public struct Rival: Sendable {
-    public init() {}
+    /// How much it sees. An easier rival overlooks cards in its hand, creatures that could attack and ways to block.
+    public enum Nivel: Int, CaseIterable, Codable, Sendable {
+        case fácil, normal, difícil
+        var olvido: Double { [0.5, 0.25, 0][rawValue] }
+        public var nombre: String { ["fácil", "normal", "difícil"][rawValue] }
+    }
+    public let nivel: Nivel
+    public init(_ nivel: Nivel = .difícil) { self.nivel = nivel }
+
+    /// Whether something slips its mind this turn. The same thing stays forgotten all turn long.
+    private func olvida(_ p: Partida, _ que: Int) -> Bool {
+        guard nivel != .difícil else { return false }
+        var a = Azar(s: UInt64(truncatingIfNeeded: p.turno &* 7919 &+ que &* 104_729 &+ (p.jugadores[1].mazo.first ?? 0) &* 31))
+        return Double.random(in: 0..<1, using: &a) < nivel.olvido
+    }
 
     // MARK: what things are worth, in units of about one point of strength
 
@@ -99,7 +113,8 @@ public struct Rival: Sendable {
         }
     }
     /// Every sentence `j` can say now, leaving out ones that differ only in which copy of a card they use.
-    public func frases(_ p: Partida, _ j: Int, rapidas: Bool) -> [Frase] {
+    /// The computer only weighs its two strongest creatures as subjects; with `todas`, any creature can be one.
+    public func frases(_ p: Partida, _ j: Int, rapidas: Bool, todas: Bool = false) -> [Frase] {
         let mano = p.jugadores[j].mano
         var vistas = Set<Int>(), r: [Frase] = []
         let g = p.jugadores[j].gramatica, ser = mano.indices.filter { p.cat[mano[$0]].tipo == .Adjetivo && p.cat[mano[$0]].carta.subtipo == "ser" }
@@ -110,6 +125,9 @@ public struct Rival: Sendable {
             if f.tipo == .Lugar || f.hace(.contra) { continue }
             if rapidas && !f.rapida { continue }
             guard p.puedePagar(j, f.coste) else { continue }
+            // Nobody is asked what he has when he has nothing, or who attacks when nobody can.
+            if f.hace(.tira), p.jugadores[1 - j].mano.isEmpty { continue }
+            if f.tipo == .Pregunta, f.hace(.duerme), Acertijo.quién(p, a: 1 - j, nivel: 1, semilla: 1) == nil { continue }
             var objetos = blancos(f, p, j)
             if objetos.isEmpty { if f.tipo == .Criatura { objetos = [.nada] } else { continue } }
             let mias = p.criaturas(j).filter { $0.sueño == 0 }.sorted { p.cuerpo($0).p > p.cuerpo($1).p }
@@ -135,17 +153,25 @@ public struct Rival: Sendable {
                     }
                     continue
                 }
-                for (n, s) in mias.filter({ o != .criatura($0.id) }).prefix(f.hace(.presta) ? 6 : 2).enumerated() {
+                for (n, s) in mias.filter({ o != .criatura($0.id) }).prefix(f.hace(.presta) ? 6 : todas ? 99 : 2).enumerated() {
                     if f.hace(.presta), s.girada || p.ataque.contains(s.id) { continue }
+                    // Only a weaker creature can be eaten.
+                    if f.hace(.come), case .criatura(let id) = o, p.cuerpo(p.mesa[p.indice(id)!]).p >= p.cuerpo(s).p { continue }
                     b.sujetos = [s.id]; añade(b)
-                    if n > 0 { continue }
+                    if n > 0, !todas { continue }
                     if !rapidas, f.habitual {
                         if g.contains(.dos) { añade(con(b, .dos)) }
                         if g.contains(.siempre) { añade(con(b, .siempre)) }
                         if g.contains(.si), f.objetivo == .rival { añade(con(b, .si)) }
                         for a in ser { var x = b; x.adjetivos = [a]; añade(x); if g.contains(.siempre) { añade(con(x, .siempre)) } }
                     }
-                    if f.plural != nil, let s2 = mias.first(where: { $0.id != s.id && o != .criatura($0.id) }) { b.sujetos = [s.id, s2.id]; añade(b); b.sujetos = [s.id] }
+                    if f.plural != nil {
+                        for s2 in mias.filter({ $0.id != s.id && o != .criatura($0.id) }).prefix(todas ? 99 : 1) {
+                            b.sujetos = [s.id, s2.id]; añade(b)
+                            if todas, s2.carta != s.carta { for a in ser { var x = b; x.adjetivos = [a]; añade(x) } }
+                        }
+                        b.sujetos = [s.id]
+                    }
                 }
             }
         }
@@ -163,7 +189,7 @@ public struct Rival: Sendable {
             con.espera = .principal; con.resuelve(d)
             guard let i = p.jugadores[j].mano.firstIndex(where: { p.cat[$0].hace(.contra) }) else { return .pasar }
             return valora(sin, j) - valora(con, j) > 2.6 ? .decir(Frase(carta: i)) : .pasar
-        case .bloquear: return .bloquear(bloqueos(p))
+        case .bloquear: return .bloquear(bloqueos(p).filter { !olvida(p, $0.quien) })
         case .truco: return truco(p, j)
         case .principal: return principal(p, j)
         }
@@ -183,6 +209,7 @@ public struct Rival: Sendable {
         var mejor: (Frase, Double)?
         for f in frases(p, j, rapidas: false) {
             let c = p.cat[mano[f.carta]]
+            if olvida(p, -1 - mano[f.carta]) { continue }
             // Tricks wait for the attack.
             if c.rapida, !f.gramatica.contains(.si), esTruco(c) { continue }
             let q = p.tras(f, j)
@@ -218,7 +245,7 @@ public struct Rival: Sendable {
         }
     }
     func ataque(_ p: Partida, _ j: Int) -> [Int] {
-        let pueden = p.criaturas(j).filter(p.puedeAtacar).sorted { p.cuerpo($0).p > p.cuerpo($1).p }
+        let pueden = p.criaturas(j).filter { p.puedeAtacar($0) && p.cuerpo($0).p > 0 && !(p.decide == j && olvida(p, $0.id)) }.sorted { p.cuerpo($0).p > p.cuerpo($1).p }
         guard !pueden.isEmpty else { return [] }
         func prueba(_ ids: [Int]) -> Double {
             var q = p; q.cuenta = false
