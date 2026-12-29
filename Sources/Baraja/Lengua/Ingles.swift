@@ -140,6 +140,8 @@ extension Lengua {
             if q.por == "quién" { return "*\(D)* is “they attack”. *Quién* asks as if it were one, even when you don’t know how many are coming." }
             if q.yo { return k == 1 ? "*\(D)* is “he \(él)” or “she \(él)”. Who? You’re the one speaking, and you’re the one doing it." : "*\(D)* is “they \(q.en)”. Who are they? You’re doing this one alone." }
             if q.plural { return q.en == "come" ? "*\(D)* is for one, and *dos* are on their way." : "*\(D)* is for one alone. *\(sujeto)*: that’s more than one." }
+            // Its article may still be a gap, so it isn't said here.
+            if q.en == "come" { return "*\(D)* is “they come”, for several, and there is only one *\(q.por)*." }
             return "*\(D)* is “they \(q.en)”, for several. *\(sujeto)*: there’s only one."
         }
     }

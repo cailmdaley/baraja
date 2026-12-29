@@ -32,8 +32,10 @@ struct AcertijoView: View {
         .overlay { if !abierta, x.posible { Perlas(color: Color(pigmento: "amarillo"), r: 1.4, radio: 9).padding(-3) } }
         .rotation3DEffect(.degrees(!x.vista && abierta ? 360 : 0), axis: (0, 1, 0))
         .shadow(color: .black.opacity(0.4), radius: 4, y: 3)
-        .onTapGesture { if q.elegida == nil { e.destapa(i) } else { e.sigue() } }
+        .onTapGesture { toca(i) }
+        .accessibilityElement(children: .ignore).accessibilityLabel(x.vista || abierta ? c.titulo : "Boca abajo").accessibilityAddTraits(.isButton).accessibilityAction { toca(i) }
     }
+    private func toca(_ i: Int) { if q.elegida == nil { e.destapa(i) } else { e.sigue() } }
     /// Strength and toughness: as they are now, for the rival's creatures.
     private func cuerpo(_ i: Int, _ c: Carta) -> (Int, Int)? {
         if q.que == .quién { let b = e.p.cuerpo(e.p.criaturas(1)[i]); return (b.p, b.t) }

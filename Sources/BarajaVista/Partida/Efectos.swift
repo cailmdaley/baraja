@@ -102,7 +102,7 @@ struct EfectosView: View {
 
     private func numero(_ g: inout GraphicsContext, _ m: CGRect, _ s: String, _ c: Color, _ k: Double) {
         var h = g; h.opacity = k > 0.7 ? (1 - k) / 0.3 : 1
-        let t = Text(s).font(Letra.titulo(30 + 12 * max(0, 1 - k * 6))), en = CGPoint(x: m.midX, y: m.midY - 26 * k)
+        let t = Text(s).font(Letra.titulo(30 + 12 * max(0, 1 - k * 6))), mitad = h.resolve(t).measure(in: CGSize(width: 400, height: 100)).width / 2, en = CGPoint(x: max(m.midX, mitad + 8), y: m.midY - 26 * k)
         for (dx, dy) in [(-1.6, 0.0), (1.6, 0), (0, -1.6), (0, 1.6), (1.2, 1.2), (-1.2, 1.2), (1.2, -1.2), (-1.2, -1.2)] { h.draw(t.foregroundStyle(Color(pigmento: "blanco")), at: CGPoint(x: en.x + dx, y: en.y + dy)) }
         h.draw(t.foregroundStyle(c), at: en)
     }

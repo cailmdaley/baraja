@@ -10,7 +10,7 @@ struct FraseView: View {
     private var rival: Bool { (mira ?? e.habla)?.de == 1 || e.pregunta != nil }
     var body: some View {
         // What was here before leaves at once, so two sentences are never on the wall together.
-        ZStack { VStack(spacing: 6 * k) { contenido }.id(clave).transition(.asymmetric(insertion: .opacity, removal: .identity)) }
+        ZStack { VStack(spacing: 6 * k) { contenido }.id(clave).transition(.asymmetric(insertion: .opacity, removal: .opacity.animation(.linear(duration: 0.01)))) }
         .padding(.horizontal, 18 * k).padding(.vertical, 10 * k).frame(maxWidth: .infinity, maxHeight: .infinity)
         .foregroundStyle(Color(pigmento: rival ? "blanco" : "tinta"))
         .background { Muralla(color: rival ? "granate" : "yeso", semilla: 9) }
@@ -43,11 +43,12 @@ struct FraseView: View {
             if h.tono != .dice { Rotulo(es: h.tono == .salta ? "¡Ahora!" : "Otra vez…", en: h.tono == .salta ? "The waiting sentence springs" : "Every turn", glosa: e.glosa, letra: 15 * k).foregroundStyle(Color(pigmento: h.de == 1 ? "amarillo" : "rojo")) }
             Escrita(piezas: h.piezas, k: k, clara: h.de == 1, tapada: h.tapada).id(h.id)
             if h.de == 1 || mira != nil {
-                Text(e.glosaDeHabla ? h.en : "¿?").font(Letra.cursiva(17 * k)).opacity(e.glosaDeHabla ? 0.95 : 0.5).transition(.opacity).multilineTextAlignment(.center)
+                Text(e.glosaDeHabla ? h.en : "¿?").font(e.glosaDeHabla ? Letra.cursiva(18 * k) : Letra.titulo(14 * k)).padding(.horizontal, 9 * k).padding(.vertical, 2 * k)
+                    .overlay { if !e.glosaDeHabla { Capsule().strokeBorder(lineWidth: 1.4).opacity(0.6) } }.opacity(e.glosaDeHabla ? 1 : 0.8).transition(.opacity).multilineTextAlignment(.center)
             }
         } else if let x = e.ejercicio {
             if x.escrito {
-                Text(x.en).font(Letra.cursiva(20 * k)).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                Text(x.en).font(Letra.cursiva(25 * k)).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                 if let d = x.dictado, !d.bien { Dictada(d: d, k: k) }
             } else { Escrita(piezas: x.piezas, k: k, ejercicio: x) ; if e.glosa { Text(x.en).font(Letra.cursiva(15 * k)).opacity(0.6).multilineTextAlignment(.center) } }
         } else if let q = e.enBorrador { Escrita(piezas: q, k: k, abierta: true)
@@ -106,7 +107,7 @@ struct Escrita: View {
         if !abierta, let u = r.indices.last, !"?!.".contains(r[u].texto.last ?? " ") { r[u].texto += "." }
         return r
     }
-    private var cuerpo: CGFloat { let n = piezas.map(\.texto.count).reduce(0, +) + piezas.count; return k * (n < 15 ? 47 : n < 20 ? 40 : n < 34 ? 34 : n < 48 ? 29 : 25) }
+    private var cuerpo: CGFloat { let n = piezas.map(\.texto.count).reduce(0, +) + piezas.count; return k * (n < 15 ? 42 : n < 20 ? 37 : n < 34 ? 32 : n < 48 ? 27 : 23) }
 
     var body: some View {
         let ts = trozos
@@ -122,7 +123,7 @@ struct Escrita: View {
     @ViewBuilder private func palabra(_ t: Trozo, primera: Bool) -> some View {
         let f = Letra.titulo(cuerpo)
         if t.hueco || t.tapado {
-            Text(t.ancho).font(f).hidden().padding(.horizontal, 5 * k)
+            Text(t.ancho).font(f).hidden().padding(.horizontal, 5 * k).frame(minWidth: 62 * k)
                 .overlay { GeometryReader { g in Image(decorative: Pared.hueco(clara ? "yeso" : "pardo", g.size.width, g.size.height, t.id + 1), scale: 2).resizable() } }
                 .overlay { if t.activo { Latido().padding(.vertical, 2) } }
         } else if t.falta {

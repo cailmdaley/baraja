@@ -15,15 +15,14 @@ struct AtrilView: View {
                     if x.escrito { campo } else if let i = x.actual { formas(x, i) } else { diloBoton }
                 } else if let f = e.falta { pide(f) }
             }.frame(maxWidth: .infinity)
-            if !e.fichas.isEmpty { fichas }
             Spacer(minLength: 0)
-            HStack(spacing: 12 * k) {
-                Button { withAnimation(.snappy) { e.suelta() } } label: { Label { Rotulo(es: "Déjalo", en: "Never mind", glosa: false, letra: 15 * k) } icon: { Image(systemName: "xmark").font(.system(size: 11 * k, weight: .bold)) }.padding(.horizontal, 12 * k).frame(height: 36 * k) }
-                    .buttonStyle(Tablilla(color: "piedra")).keyboardShortcut(.cancelAction)
-                Spacer()
+            HStack(spacing: 9 * k) {
+                Button { withAnimation(.snappy) { e.suelta() } } label: { Image(systemName: "xmark").font(.system(size: 15 * k, weight: .bold)).frame(width: 42 * k, height: 42 * k) }
+                    .buttonStyle(Tablilla(color: "piedra")).keyboardShortcut(.cancelAction).accessibilityLabel("Déjalo")
+                if e.fichas.isEmpty { Spacer() } else { fichas }
                 if let c = e.coste { CosteView(c, 24 * k).contentTransition(.numericText()) }
                 if e.borrador != nil {
-                    Button { withAnimation(.snappy) { e.deMemoria.toggle() } } label: { Image(systemName: e.deMemoria ? "pencil.and.scribble" : "pencil").font(.system(size: 17 * k, weight: .semibold)).frame(width: 40 * k, height: 36 * k) }
+                    Button { withAnimation(.snappy) { e.deMemoria.toggle() } } label: { Image(systemName: e.deMemoria ? "pencil.and.scribble" : "pencil").font(.system(size: 18 * k, weight: .semibold)).frame(width: 44 * k, height: 42 * k) }
                         .buttonStyle(Tablilla(color: e.deMemoria ? "azul" : "piedra", activa: e.deMemoria)).accessibilityLabel("De memoria")
                 }
             }
@@ -47,8 +46,9 @@ struct AtrilView: View {
     }
     private var campo: some View {
         HStack(spacing: 8 * k) {
-            TextField("", text: $escrito, prompt: Text("Escríbelo en español").foregroundStyle(Color(pigmento: "tinta").opacity(0.4)))
+            TextField("", text: $escrito)
                 .textFieldStyle(.plain).font(Letra.titulo(20 * k)).foregroundStyle(Color(pigmento: "tinta")).autocorrectionDisabled().focused($foco).onSubmit(manda)
+                .background(alignment: .leading) { if escrito.isEmpty { Text("En español…").font(Letra.cursiva(20 * k)).foregroundStyle(Color(pigmento: "tinta").opacity(0.5)) } }
                 .padding(.horizontal, 12 * k).frame(height: 52 * k).background { Muralla(color: "blanco").clipShape(RoundedRectangle(cornerRadius: 8)) }.overlay { RoundedRectangle(cornerRadius: 8).strokeBorder(Color(pigmento: "tinta"), lineWidth: 2.4) }
             #if os(iOS)
                 .textInputAutocapitalization(.never)
@@ -77,7 +77,7 @@ struct AtrilView: View {
             HStack(spacing: 7 * k) {
                 ForEach(e.fichas, id: \.ficha) { f in
                     Button { withAnimation(.snappy) { e.toca(f.ficha) } } label: {
-                        HStack(spacing: 5 * k) { Text((f.dentro ? "" : "+ ") + f.palabra).font(Letra.titulo(17 * k)); if f.coste.total > 0 { CosteView(f.coste, 15 * k) } }.padding(.horizontal, 11 * k).frame(height: 36 * k)
+                        HStack(spacing: 5 * k) { Text((f.dentro ? "" : "+ ") + f.palabra).font(Letra.titulo(17 * k)); if f.coste.total > 0 { CosteView(f.coste, 15 * k) } }.padding(.horizontal, 10 * k).frame(height: 42 * k)
                     }.buttonStyle(Tablilla(color: { if case .adjetivo(let a) = f.ficha { return Marco.color(e.carta(a)) }; return "granate" }(), activa: f.dentro))
                 }
             }.frame(minWidth: 0)

@@ -55,7 +55,7 @@ struct MesaView: View {
             } else {
                 FraseView(e: e, k: k, mira: $mira).frame(height: (escribe ? 150 : 172) * k).onTapGesture { tocaFrase() }.zIndex(1)
                 lado(0, k).frame(maxHeight: .infinity)
-                abajo(k).frame(height: 188 * k).background { Muralla(color: pared(0), semilla: 7).overlay(Color.black.opacity(0.62)).ignoresSafeArea() }
+                ZStack { abajo(k) }.frame(height: 188 * k).background { Muralla(color: pared(0), semilla: 7).overlay(Color.black.opacity(0.62)).ignoresSafeArea() }
             }
         }
     }
@@ -66,7 +66,7 @@ struct MesaView: View {
             VStack(spacing: 0) { lado(1, k).frame(maxHeight: .infinity); lado(0, k).frame(maxHeight: .infinity) }.frame(width: s.width * 0.5)
             VStack(spacing: 0) {
                 FraseView(e: e, k: k * 0.92, mira: $mira).onTapGesture { tocaFrase() }
-                if let q = e.pregunta { AcertijoView(e: e, q: q).frame(height: s.height * 0.5); if q.elegida != nil { acierto(q, k * 0.8) } } else { abajo(k).frame(height: 176 * k) }
+                if let q = e.pregunta { AcertijoView(e: e, q: q).frame(height: s.height * 0.5); if q.elegida != nil { acierto(q, k * 0.8) } } else { ZStack { abajo(k) }.frame(height: 176 * k) }
             }.background { Muralla(color: pared(0), semilla: 7).overlay(Color.black.opacity(0.62)).ignoresSafeArea() }
         }
     }
@@ -92,7 +92,7 @@ struct MesaView: View {
                 Renglones(espacio: 7, entre: 9) {
                     ForEach(cosas) { c in
                         CosaView(e: e, c: c, lado: e.p.esCriatura(c) ? l : l * 0.7)
-                            .onTapGesture { if e.habla?.espera == true { e.sigue() } else if !withAnimation(.snappy, { e.toca(c.id) }) { lee = e.carta(c.carta) } }
+                            .onTapGesture { toca(c) }.accessibilityAction { toca(c) }
                             .onLongPressGesture(minimumDuration: 0.3) { lee = e.carta(c.carta) }
                             .transition(.asymmetric(insertion: .scale(scale: 0.3).combined(with: .opacity).combined(with: .offset(y: j == 0 ? 90 : -90)), removal: .identity))
                     }
@@ -104,6 +104,8 @@ struct MesaView: View {
         .contentShape(Rectangle()).onTapGesture { if e.habla?.espera == true { e.sigue() } }
         .zIndex(e.efectos.empuje.keys.contains { id in e.p.indice(id).map { e.p.mesa[$0].de == j } ?? false } ? 3 : 0)
     }
+    /// Chooses what can be chosen now; anything else is read.
+    private func toca(_ c: Cosa) { if e.habla?.espera == true { e.sigue() } else if !withAnimation(.snappy, { e.toca(c.id) }) { lee = e.carta(c.carta) } }
     /// As large as things of these relative widths can be in the room there is.
     private func tamaño(_ anchos: [CGFloat], _ s: CGSize, _ tope: CGFloat) -> CGFloat {
         let total = anchos.reduce(0, +)

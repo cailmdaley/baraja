@@ -138,10 +138,7 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
     }
     func carta(_ i: Int) -> Carta { cat[i].carta }
     var mano: [Int] { p.jugadores[0].mano }
-    /// Every sentence the player can say. Nobody is asked who attacks when nobody can.
-    var frases: [Frase] {
-        Rival().frases(p, 0, rapidas: modo == .truco, todas: true).filter { qué(mano[$0.carta]) != .quién || Acertijo.quién(p, a: 1, nivel: 1, semilla: 1) != nil }
-    }
+    var frases: [Frase] { Rival().frases(p, 0, rapidas: modo == .truco, todas: true) }
     /// What a question asks.
     private func qué(_ c: Int) -> Pregunta.Que? { let f = cat[c]; return f.tipo != .Pregunta ? nil : f.hace(.busca) ? .dónde : f.hace(.tira) ? .qué : .quién }
     /// Creatures the player could send to attack.

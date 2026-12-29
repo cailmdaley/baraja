@@ -179,7 +179,7 @@ public enum Lengua {
         case .Criatura:
             let adj = d.adjetivos.map { adjetivo(p.cat[$0].carta, de: c, plural: d.dos) }
             let quien = d.dos ? [Pieza("dos"), Pieza(nombre(c, plural: true), [nombre(c), nombre(c, plural: true)], Prueba(clase: .número, carta: c.lema, por: nombre(c), plural: true))] : [un(c), Pieza(nombre(c))]
-            return [Pieza(d.dos ? "vienen" : "viene", ["viene", "vienen"], Prueba(clase: .persona, carta: "venir", por: d.dos ? "dos " + nombre(c, plural: true) : (femenino(c) ? "una " : "un ") + nombre(c), plural: d.dos, en: "come"))] + quien + (adj.count == 2 ? [adj[0], y(adj[1].texto), adj[1]] : adj)
+            return [Pieza(d.dos ? "vienen" : "viene", ["viene", "vienen"], Prueba(clase: .persona, carta: "venir", por: nombre(c, plural: d.dos), plural: d.dos, en: "come"))] + quien + (adj.count == 2 ? [adj[0], y(adj[1].texto), adj[1]] : adj)
         case .Objeto:
             if f.equipo, let o = objeto { return señala(o, p, yo) + [conjuga(tener, 2, "tener", "have", une(señala(o, p, yo), suelta: true)), un(c), Pieza(nombre(c))] }
             return [conjuga(tener, 0, "tener", "have"), un(c), Pieza(nombre(c))]

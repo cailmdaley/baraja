@@ -125,7 +125,9 @@ public struct Rival: Sendable {
             if f.tipo == .Lugar || f.hace(.contra) { continue }
             if rapidas && !f.rapida { continue }
             guard p.puedePagar(j, f.coste) else { continue }
+            // Nobody is asked what he has when he has nothing, or who attacks when nobody can.
             if f.hace(.tira), p.jugadores[1 - j].mano.isEmpty { continue }
+            if f.tipo == .Pregunta, f.hace(.duerme), Acertijo.quién(p, a: 1 - j, nivel: 1, semilla: 1) == nil { continue }
             var objetos = blancos(f, p, j)
             if objetos.isEmpty { if f.tipo == .Criatura { objetos = [.nada] } else { continue } }
             let mias = p.criaturas(j).filter { $0.sueño == 0 }.sorted { p.cuerpo($0).p > p.cuerpo($1).p }

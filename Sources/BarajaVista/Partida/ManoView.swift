@@ -42,16 +42,20 @@ struct ManoView: View {
                 let x = CGFloat(i) - medio, sube = encima == i, giro = Double(x) * min(3.2, 18 / Double(max(1, n)))
                 CartaMano(c: e.carta(c), taller: e.taller, ancho: w, apagada: e.modo != .nada && e.modo != .escucha && !jugables.contains(c))
                     .shadow(color: .black.opacity(0.5), radius: 4, x: -2, y: 2)
+                    // Accessibility finds each card by the part of it that shows.
+                    .contentShape(.accessibility, Tira(ancho: i == m.count - 1 ? w : min(w, paso)))
                     .rotationEffect(.degrees(sube ? 0 : giro)).scaleEffect(sube ? 1.12 : 1, anchor: .bottom)
                     .offset(y: sube ? -14 : (jugables.contains(c) || e.modo == .nada || e.modo == .escucha ? 0 : 8) + abs(x) * abs(x) * 1.1)
-                    .onTapGesture { encima = nil; withAnimation(.snappy) { _ = e.elige(i) } }
+                    .onTapGesture { elige(i) }
                     .onLongPressGesture(minimumDuration: 0.3) { lee = e.carta(c) }
                     .onHover { d in withAnimation(.snappy(duration: 0.18)) { encima = d ? i : encima == i ? nil : encima } }
                     .position(x: g.size.width / 2 + x * paso, y: g.size.height * 0.52)
                     .zIndex(sube ? 100 : Double(i))
                     .transition(.offset(y: 160).combined(with: .opacity))
-                    .accessibilityElement(children: .ignore).accessibilityLabel(e.carta(c).titulo).accessibilityAddTraits(.isButton)
+                    .accessibilityElement(children: .ignore).accessibilityLabel(e.carta(c).titulo).accessibilityAddTraits(.isButton).accessibilityAction { elige(i) }
             }
         }
     }
+    private struct Tira: Shape { let ancho: CGFloat; func path(in r: CGRect) -> Path { Path(CGRect(x: r.minX, y: r.minY, width: ancho, height: r.height)) } }
+    private func elige(_ i: Int) { encima = nil; withAnimation(.snappy) { _ = e.elige(i) } }
 }
