@@ -38,8 +38,11 @@ extension Lengua {
 
     // MARK: sentences
 
-    public static func english(_ d: Dicha, _ p: Partida) -> String {
+    /// With `tapada`, only what a worn sentence still shows: no names, and pronouns for all their Spanish ones could mean.
+    public static func english(_ d: Dicha, _ p: Partida, tapada: Bool = false) -> String {
         let f = p.cat[d.carta], c = f.carta, yo = d.de, v = ingles(c)
+        func the(_ c: Cosa, _ p: Partida, _ yo: Int) -> String { tapada ? "…" : Self.the(c, p, yo) }
+        func caso(_ c: Carta) -> (sujeto: String, objeto: String, suyo: String) { !tapada ? Self.caso(c) : femenino(c) ? ("she (or it)", "her (or it)", "her") : ("he (or it)", "him (or it)", "his") }
         func cosa(_ id: Int) -> Cosa? { p.indice(id).map { p.mesa[$0] } }
         var o: Cosa? { if case .criatura(let id) = d.objeto { return cosa(id) }; return nil }
         let sujetos = d.sujetos.compactMap(cosa), adj = d.adjetivos.map { ingles(p.cat[$0].carta) }

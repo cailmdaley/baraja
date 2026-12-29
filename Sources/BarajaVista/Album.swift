@@ -14,18 +14,25 @@ import SwiftUI
     /// The moving cards most recently looked at; older ones are painted again when wanted.
     private var recientes: [String] = []
     private let voz = AVSpeechSynthesizer()
+    /// What the player has said and how well he remembers it: the more forgotten a word, the more worn its picture.
+    public let diario = Diario()
+    public private(set) var memoria: Memoria
+    /// No voice, for matches nobody is listening to.
+    public var callado = false
 
-    public init() {
+    public init(pinta todas: Bool = true) {
+        memoria = Memoria(diario.respuestas)
         do { let c = try Coleccion(); coleccion = c; cartas = c.cartas.filter { $0.ficha != true }; medidas = c.medidas } catch { fallo = "\(error)" }
-        for c in cartas { pinta(c, viva: false) }
+        if todas { for c in cartas { pinta(c, viva: false) } }
     }
 
     /// Paints a card in the background. The moving version is painted the first time it is wanted.
     public func pinta(_ c: Carta, viva: Bool) {
         guard let col = coleccion, (viva ? vivas : quietas)[c.lema] == nil, pintando.insert("\(c.lema)\(viva)").inserted else { return }
+        let desgaste = memoria.desgaste(c.lema)
         Task.detached(priority: viva ? .userInitiated : .utility) {
             do {
-                let p = try Pintura(col.arte(c), viva: viva, escala: viva ? 2 : 1.25)
+                let p = try Pintura(col.arte(c), viva: viva, escala: viva ? 2 : 1.25, desgaste: desgaste)
                 await MainActor.run { if viva { self.guardaViva(c.lema, p) } else { self.quietas[c.lema] = p } }
             } catch { await MainActor.run { self.fallo = "\(error)" } }
         }
@@ -36,7 +43,20 @@ import SwiftUI
         if recientes.count > 4 { let v = recientes.removeFirst(); vivas[v] = nil; pintando.remove("\(v)true") }
     }
 
+    /// Writes an answer down, and restores or wears the picture of its word.
+    public func anota(_ r: Respuesta) {
+        diario.escribe(r, en: "formas.jsonl"); memoria.anota(r)
+        guard r.intento == 1, let c = coleccion?.cartas.first(where: { $0.lema == r.carta }) else { return }
+        vivas[c.lema] = nil; recientes.removeAll { $0 == c.lema }; pintando.remove("\(c.lema)true")
+        let desgaste = memoria.desgaste(c.lema)
+        Task.detached(priority: .utility) { [coleccion] in
+            guard let p = try? Pintura(coleccion!.arte(c), viva: false, escala: 1.25, desgaste: desgaste) else { return }
+            await MainActor.run { self.quietas[c.lema] = p }
+        }
+    }
+
     public func di(_ s: String) {
+        guard !callado else { return }
         voz.stopSpeaking(at: .immediate)
         let u = AVSpeechUtterance(string: s)
         u.voice = AVSpeechSynthesisVoice.speechVoices().filter { $0.language == "es-ES" }.max { $0.quality.rawValue < $1.quality.rawValue } ?? AVSpeechSynthesisVoice(language: "es-ES")
@@ -114,6 +134,7 @@ public struct Album: View {
     public init(_ taller: Taller) { self.taller = taller }
     @State var abierta: Carta?
     @State var filtro: String?
+    @State var jugando = false
     let escala: CGFloat = 0.72
 
     /// The album's shelves: the five colors, things, places, grammar.
@@ -121,6 +142,9 @@ public struct Album: View {
     func estante(_ c: Carta) -> String { c.tipo == "Gramática" ? "gramática" : c.esLugar ? "lugares" : c.colores.first?.nombre ?? "cosas" }
 
     public var body: some View {
+        if jugando { PartidaView(taller) { withAnimation { jugando = false } } } else { estantería }
+    }
+    private var estantería: some View {
         ZStack {
             Color(red: 0.105, green: 0.085, blue: 0.075).ignoresSafeArea()
             ScrollView {
@@ -132,6 +156,7 @@ public struct Album: View {
             }
             .overlay(alignment: .top) {
                 HStack(spacing: 8) {
+                    Button { withAnimation { jugando = true } } label: { Text("Jugar").font(Letra.titulo(18)).padding(.horizontal, 16).padding(.vertical, 5) }.buttonStyle(Tablilla(color: "rojo"))
                     ForEach(Self.estantes, id: \.0) { e in
                         Button { withAnimation(.snappy) { filtro = filtro == e.0 ? nil : e.0 } } label: {
                             HStack(spacing: 6) {

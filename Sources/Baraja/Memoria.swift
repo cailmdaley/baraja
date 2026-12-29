@@ -66,6 +66,9 @@ public struct Apunte: Codable, Sendable {
     public var acciones: [Accion] = []
     /// The cards and rules it was played with; with others the decisions could mean something else.
     public var version: String
+    public init(mios: [Mana], suyos: [Mana], nivel: Rival.Nivel, mazos: [[String]], empieza: Int, semilla: UInt64, version: String) {
+        self.mios = mios; self.suyos = suyos; self.nivel = nivel; self.mazos = mazos; self.empieza = empieza; self.semilla = semilla; self.version = version
+    }
 }
 
 /// Everything the player has done, in Application Support: one JSON object per line in `formas.jsonl` and `partidas.jsonl`,

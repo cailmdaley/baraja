@@ -248,5 +248,26 @@ public enum Muro {
     public static func pinta(_ color: String, ancho: Int, alto: Int, escala: CGFloat = 2, semilla: Int = 0) throws -> CGImage {
         try Fresco.muro(color, ancho, alto, escala: escala, semilla: semilla)
     }
+    /// A place where the plaster has come off, with a ragged edge and crumbs around it: the bare wall in `color` shows through.
+    public static func desconchado(_ color: String, ancho: Int, alto: Int, escala: CGFloat = 2, semilla: Int = 0) -> CGImage {
+        let w = Int(CGFloat(ancho) * escala), h = Int(CGFloat(alto) * escala), e = Double(escala)
+        let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        let px = ctx.data!.assumingMemoryBound(to: UInt8.self), c = (try? Fresco.rgb(color)) ?? (0, 0, 0)
+        /// How far inside the hole a point is; below zero the plaster still holds.
+        func hondo(_ u: Double, _ v: Double) -> Double {
+            let borde = min(min(u, Double(ancho) - u) / 9, min(v, Double(alto) - v) / 7)
+            return min(borde, 1.6) - 0.35 - 1.9 * (Ruido.fbm(u / 9, v / 9, 70 + semilla, 4) - 0.38)
+        }
+        for y in 0..<h { for x in 0..<w {
+            let u = Double(x) / e, v = Double(y) / e, d = hondo(u, v), alfa = min(1, max(0, d * 5))
+            guard alfa > 0 else { continue }
+            // The broken edge catches the light below and throws a shadow above.
+            let canto = hondo(u, v - 1.6) < 0 ? -0.3 : hondo(u, v + 1.6) < 0 ? 0.22 : 0
+            let k = 1 + 0.3 * (Ruido.fbm(u / 14, v / 14, 80 + semilla, 3) - 0.5) + 0.16 * (Ruido.valor(u * 1.1, v * 1.1, 31) - 0.5) + canto
+            for (i, q) in [c.0, c.1, c.2].enumerated() { px[(y * w + x) * 4 + i] = UInt8(max(0, min(1, Double(q) * k)) * alfa * 255) }
+            px[(y * w + x) * 4 + 3] = UInt8(alfa * 255)
+        } }
+        return ctx.makeImage()!
+    }
     public static func color(_ s: String) -> CGColor { (try? Fresco.color(s)) ?? CGColor(gray: 0, alpha: 1) }
 }

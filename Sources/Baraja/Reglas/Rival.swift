@@ -242,7 +242,7 @@ public struct Rival: Sendable {
         }
     }
     func ataque(_ p: Partida, _ j: Int) -> [Int] {
-        let pueden = p.criaturas(j).filter { p.puedeAtacar($0) && !(p.decide == j && olvida(p, $0.id)) }.sorted { p.cuerpo($0).p > p.cuerpo($1).p }
+        let pueden = p.criaturas(j).filter { p.puedeAtacar($0) && p.cuerpo($0).p > 0 && !(p.decide == j && olvida(p, $0.id)) }.sorted { p.cuerpo($0).p > p.cuerpo($1).p }
         guard !pueden.isEmpty else { return [] }
         func prueba(_ ids: [Int]) -> Double {
             var q = p; q.cuenta = false

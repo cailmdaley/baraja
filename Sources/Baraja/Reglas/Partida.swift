@@ -193,6 +193,11 @@ public struct Partida: Sendable {
         m[5] += Int16(jugadores[j].tinta)
         return m
     }
+    /// Everything that gives mana, and whether it is still to be used. Any color is nil.
+    public func fuentes(_ j: Int) -> [(mana: Mana?, libre: Bool)] {
+        (jugadores[j].lugares.map { (cat[$0.carta].da ?? 5, !$0.girado) } + mesa.filter { $0.de == j && cat[$0.carta].da != nil }.map { (cat[$0.carta].da!, !$0.girada && !(esCriatura($0) && $0.nueva)) })
+            .sorted { $0.0 < $1.0 }.map { (Mana(rawValue: $0.0), $0.1) }
+    }
     static func llega(_ m: SIMD8<Int16>, _ c: Coste) -> Bool {
         guard m.wrappedSum() >= c.v.wrappedSum() else { return false }
         var falta: Int16 = 0

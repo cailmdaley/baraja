@@ -45,6 +45,8 @@ public enum Lengua {
     static func concuerda(_ a: Carta, _ fem: Bool, _ plural: Bool = false) -> String {
         a.formas.count >= 4 ? a.formas[(plural ? 2 : 0) + (fem ? 1 : 0)] : a.formas.count == 2 ? a.formas[plural ? 1 : 0] : a.lema
     }
+    /// What is on a creature, as it is said of it: "negra", "hambre".
+    public static func dicho(_ a: Carta, de c: Carta) -> String { a.tipo == "Adjetivo" ? concuerda(a, femenino(c)) : nombre(a) }
     static func un(_ c: Carta) -> Pieza { Pieza(femenino(c) ? "una" : "un", ["un", "una"], Prueba(clase: .artículo, carta: c.lema, por: nombre(c), fem: femenino(c))) }
     static func el(_ c: Carta) -> Pieza { Pieza(femenino(c) ? "la" : "el", ["el", "la"], Prueba(clase: .artículo, carta: c.lema, por: nombre(c), fem: femenino(c))) }
     static func al(_ c: Carta) -> Pieza { Pieza(femenino(c) ? "a la" : "al", ["al", "a la"], Prueba(clase: .contracción, carta: c.lema, por: nombre(c), fem: femenino(c))) }

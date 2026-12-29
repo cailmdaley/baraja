@@ -70,6 +70,7 @@ baraja partida [semilla]                                one match between two co
 baraja simula [-n 20000] [-o medidas.tsv]               many matches; how much each card helps when drawn
 baraja memoria lema  [-o out/memoria.png]               one card from freshly restored to nearly forgotten
 baraja gramatica [-n 20000]                             what the small words are worth in matches won
+baraja ensayo [-n 20]                                   matches played through the screen's own controls; what got stuck
 baraja fases lema    [-o out/fases.png]                 the motion loop of one picture, frame by frame
 """
 var args = Array(CommandLine.arguments.dropFirst()), op: [String: String] = [:], lemas: [String] = []
@@ -128,6 +129,13 @@ do {
         if let f = op["-o"] {
             try cat.fichas.indices.filter { r.cartas[$0].robada > 0 }.map { "\(cat.fichas[$0].carta.lema)\t\(String(format: "%.1f", r.cartas[$0].mejora * 100))\t\(String(format: "%.1f", r.cartas[$0].error * 100))" }.joined(separator: "\n").write(toFile: f, atomically: true, encoding: .utf8)
         }
+    case "ensayo":
+        // Its answers are not the player's: they go to a folder of their own.
+        setenv("BARAJA_DIARIO", NSTemporaryDirectory() + "baraja-ensayo-\(getpid())", 1)
+        let r = await ensaya(Int(op["-n"] ?? "20")!), m = await ensaya(Int(op["-n"] ?? "20")! / 4, deMemoria: true)
+        for q in r.quejas + m.quejas { print(q) }
+        print("\(r.ganadas) won, \(m.ganadas) by heart, \(r.quejas.count + m.quejas.count) complaints")
+        if !r.quejas.isEmpty || !m.quejas.isEmpty { exit(1) }
     case "gramatica":
         let col = try Coleccion(dir), cat = try Catalogo(col.cartas), n = Int(op["-n"] ?? "20000")!
         for (l, g) in [("everything", Gramatica.todas), ("no dos", [.siempre, .si]), ("no siempre", [.dos, .si]), ("no si", [.dos, .siempre]), ("none of them", [])] as [(String, Gramatica)] {

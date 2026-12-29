@@ -98,3 +98,13 @@ private func en(_ p: Partida, _ f: Frase) -> String { Lengua.english(p.dicha(f, 
     let f = gana(.fácil), n = gana(.normal); print("easy wins \(f), normal \(n)")
     #expect(f < 0.35 && n < 0.5 && f < n)
 }
+@Test func byHeart() {
+    let p = mesa(["perro", "loba"], ["murciélago"], mano: ["morder", "caballo"])
+    let ps = Lengua.piezas(p.dicha(frase(p, "morder", sujetos: ["perro", "loba"], objeto: "murciélago"), 0), p)
+    let a = Dictado("el perro y la loba muerden al murcielago", ps)
+    #expect(a.bien && a.acentos == ["murciélago"])
+    let b = Dictado("El perro y la loba muerde a la murciélago.", ps)
+    #expect(!b.bien && b.fallos.values.sorted() == ["a la", "muerde"])
+    #expect(Dictado("un caballo viene", Lengua.piezas(p.dicha(frase(p, "caballo"), 0), p)).bien)
+    #expect(Dictado("", ps).fallos.count > 3)
+}
