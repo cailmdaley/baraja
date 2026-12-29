@@ -59,7 +59,7 @@ public struct Album: View {
     private func letrero(_ e: Estante, _ n: Int) -> some View {
         HStack(spacing: 10) {
             MarcaView(e, 26)
-            Text(e.nombre).font(Letra.titulo(24))
+            Text(e.nombre).font(Letra.titulo(24)).fixedSize()
             Line().stroke(style: StrokeStyle(lineWidth: 2.6, lineCap: .round, dash: [0.01, 7])).frame(height: 3).opacity(0.45)
             Text("\(n)").font(Letra.texto(16)).opacity(0.6)
         }.foregroundStyle(Color(pigmento: "blanco")).padding(.top, 22).padding(.bottom, 2)
