@@ -12,8 +12,8 @@
  "en": "miracle",
  "coste": "3BB",
  "regla": {
-  "es": "Tus dos mejores criaturas muertas vuelven a la mesa.",
-  "en": "Your two best dead creatures come back to the table."
+  "es": "Regresa las 2 cartas de criatura de mayor coste de maná de tu cementerio al campo de batalla.",
+  "en": "Return the 2 creature cards with the highest mana value from your graveyard to the battlefield."
  },
  "sabor": {
   "es": "Dejo apuntado ya cuán interesante encontré la Física, la ciencia de los milagros.",

@@ -116,20 +116,20 @@ struct CosaView: View {
         .overlay { RoundedRectangle(cornerRadius: 7).strokeBorder(Color(pigmento: "tinta"), lineWidth: 2.4) }
         .padding(3).background { RoundedRectangle(cornerRadius: 10).fill(Color(pigmento: Marco.color(k))) }
         .overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(Color(red: 0.09, green: 0.065, blue: 0.055), lineWidth: 1.4) }
+        .overlay { if c.sueño > 0 { Aturdida(lado: lado) } }
         .overlay(alignment: .bottomTrailing) {
             if es {
                 (Text("\(p)").foregroundStyle(tono(p, k.fuerza ?? 0)) + Text("/") + Text("\(max(0, t - c.daño))").foregroundStyle(c.daño > 0 ? Color(pigmento: "rojo") : tono(t, k.resistencia ?? 0))).font(Letra.titulo(letra * 1.1)).foregroundStyle(Color(pigmento: "tinta"))
                     .padding(.horizontal, 5).background(RoundedRectangle(cornerRadius: 5).fill(Color(pigmento: "amarillo"))).overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(Color(pigmento: "tinta"), lineWidth: 1.8)).offset(x: 4, y: 3)
             }
         }
-        .overlay { if c.sueño > 0 || (c.girada && r.contains(.dormido) && c.nueva) { Sueño(lado: lado) } }
         .overlay {
             if elegida { RoundedRectangle(cornerRadius: 12).strokeBorder(Color(pigmento: "amarillo"), lineWidth: 4).padding(-4) }
             else if nombrada { RoundedRectangle(cornerRadius: 12).strokeBorder(Color(pigmento: "blanco"), lineWidth: 3).padding(-3) }
             else if viva { Perlas(color: Color(pigmento: "amarillo"), r: 2, radio: 13).padding(-4) }
         }
         .overlay { Señal { $0.mesa.contains(o) } }
-        .rotationEffect(.degrees(c.girada ? 5 : 0))
+        .rotationEffect(.degrees(c.girada ? 12 : 0))
         .shadow(color: .black.opacity(0.45), radius: 5, y: 3)
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("mesa")) } action: { e.efectos.marcos[o] = $0 }
         .offset(e.efectos.empuje[c.id] ?? (e.p.ataque.contains(c.id) || e.atacan.contains(c.id) ? CGSize(width: 0, height: c.de == 0 ? -7 : 7) : .zero))
@@ -142,8 +142,13 @@ struct CosaView: View {
     /// What it can do now, its own or lent, as small signs.
     private func dones(_ r: Rasgos) -> some View {
         let signos: [(Rasgos, String)] = [(.vuela, "bird.fill"), (.primero, "bolt.fill"), (.rapido, "hare.fill"), (.vigila, "eye.fill"), (.alcanza, "scope"), (.arrolla, "chevron.forward.2"), (.bebe, "drop.fill"), (.envenena, "cross.vial.fill"), (.escurre, "water.waves"), (.miedo, "exclamationmark")]
-        return ForEach(signos.filter { r.contains($0.0) }, id: \.1) { x in
-            Image(systemName: x.1).font(.system(size: lado * 0.1, weight: .bold)).foregroundStyle(Color(pigmento: "yeso")).frame(width: lado * 0.18, height: lado * 0.18).background(Circle().fill(Color(pigmento: "tinta").opacity(0.82)))
+        return Group {
+            if c.inmortal {
+                Image(systemName: "shield.fill").font(.system(size: lado * 0.1, weight: .bold)).foregroundStyle(Color(pigmento: "amarillo")).frame(width: lado * 0.18, height: lado * 0.18).background(Circle().fill(Color(pigmento: "tinta").opacity(0.88)))
+            }
+            ForEach(signos.filter { r.contains($0.0) }, id: \.1) { x in
+                Image(systemName: x.1).font(.system(size: lado * 0.1, weight: .bold)).foregroundStyle(Color(pigmento: "yeso")).frame(width: lado * 0.18, height: lado * 0.18).background(Circle().fill(Color(pigmento: "tinta").opacity(0.82)))
+            }
         }.padding(.trailing, 3).padding(.top, 2)
     }
     private func sello(_ s: String) -> some View { Text(s).font(Letra.titulo(lado * 0.14)).foregroundStyle(Color(pigmento: "blanco")).padding(.horizontal, 4).background(Color(pigmento: "tinta").opacity(0.8)) }
@@ -171,19 +176,16 @@ struct CosaView: View {
     }
 }
 
-/// "Zzz" rising from a sleeper.
-struct Sueño: View {
+/// Icy stun-counter marker on a creature that won't untap on its controller's next untap step.
+struct Aturdida: View {
     let lado: CGFloat
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1 / 20)) { t in
-            Canvas { g, s in
-                for i in 0..<3 {
-                    let k = (t.date.timeIntervalSinceReferenceDate * 0.35 + Double(i) / 3).truncatingRemainder(dividingBy: 1)
-                    g.opacity = sin(k * .pi)
-                    let x = Text("z").font(Letra.titulo(lado * (0.16 + 0.12 * k))), en = CGPoint(x: s.width * (0.55 + 0.25 * k + 0.03 * sin(k * 9)), y: s.height * (0.5 - 0.45 * k))
-                    g.draw(x.foregroundStyle(Color(pigmento: "tinta")), at: CGPoint(x: en.x + 1.5, y: en.y + 1.5)); g.draw(x.foregroundStyle(Color(pigmento: "blanco")), at: en)
-                }
-            }
+        ZStack(alignment: .topLeading) {
+            RoundedRectangle(cornerRadius: 10).strokeBorder(Color(pigmento: "celeste").opacity(0.9), lineWidth: 2.6)
+            Image(systemName: "snowflake").font(.system(size: lado * 0.13, weight: .bold)).foregroundStyle(Color(pigmento: "blanco"))
+                .frame(width: lado * 0.23, height: lado * 0.23)
+                .background(Circle().fill(Color(pigmento: "azul")).overlay(Circle().strokeBorder(Color(pigmento: "celeste"), lineWidth: 1.5)))
+                .offset(x: -lado * 0.05, y: -lado * 0.05)
         }.allowsHitTesting(false)
     }
 }
@@ -220,7 +222,7 @@ struct LugaresView: View {
                     .rotationEffect(.degrees(s.girado ? 90 : 0)).shadow(color: .black.opacity(0.4), radius: 2, x: -1, y: 1)
                     .contentShape(Rectangle())
                     .onTapGesture { if e.habla?.espera == true { e.sigue() } else { lee(c) } }
-                    .accessibilityElement(children: .ignore).accessibilityLabel("\(c.titulo)\(s.girado ? ", cansado" : "")").accessibilityAddTraits(.isButton)
+                    .accessibilityElement(children: .ignore).accessibilityLabel("\(c.titulo)\(s.girado ? ", girado" : "")").accessibilityAddTraits(.isButton)
                     .position(x: x[i], y: g.size.height / 2).zIndex(x[i])
                     .transition(.scale(scale: 0.4).combined(with: .opacity).combined(with: .offset(y: j == 0 ? 70 : -70)))
             }

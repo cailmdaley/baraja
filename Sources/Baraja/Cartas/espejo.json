@@ -12,8 +12,8 @@
  "en": "mirror",
  "coste": "4",
  "regla": {
-  "es": "Eliges una criatura de la mesa. En el espejo hay otra igual, y viene a tu lado.",
-  "en": "You choose a creature on the table. In the mirror there’s another just like it, and it comes to your side."
+  "es": "Crea una ficha que es una copia de la criatura objetivo.",
+  "en": "Create a token that’s a copy of target creature."
  },
  "sabor": {
   "es": "Los héroes clásicos reflejados en los espejos cóncavos dan el Esperpento.",

@@ -14,8 +14,8 @@
  "en": "white",
  "coste": "1B",
  "regla": {
-  "es": "La criatura es blanca: tiene +2/+2 y vigila (ataca sin cansarse).",
-  "en": "The creature is white: it has +2/+2 and keeps watch (attacks without tiring)."
+  "es": "Encanta a una criatura.\nLa criatura encantada obtiene +2/+2 y tiene vigilancia (atacar no la gira).",
+  "en": "Enchant creature\nEnchanted creature gets +2/+2 and has vigilance (attacking doesn’t cause it to tap)."
  },
  "sabor": {
   "es": "Todos le llevan al Niño, / yo también le llevaré / una torta de manteca / y un jarro de blanca miel.",

@@ -12,8 +12,8 @@
  "en": "bread",
  "coste": "1",
  "regla": {
-  "es": "Comes pan: ganas tres vidas y robas una carta.",
-  "en": "You eat bread: you gain three lives and draw a card."
+  "es": "Ganas 3 vidas.\nRoba una carta.",
+  "en": "You gain 3 life.\nDraw a card."
  },
  "sabor": {
   "es": "Abro el arca, y como vi el pan, comencélo de adorar, no osando recebillo.",

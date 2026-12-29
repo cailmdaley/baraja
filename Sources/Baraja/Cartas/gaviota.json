@@ -13,8 +13,8 @@
  "en": "seagull",
  "coste": "1A",
  "regla": {
-  "es": "La gaviota vuela. Cuando hace daño a tu rival, le roba el bocadillo: robas una carta.",
-  "en": "The seagull flies. When it deals damage to your opponent, it steals their sandwich: you draw a card."
+  "es": "Vuela (Solo puede ser bloqueada por criaturas con volar o alcance.)\nSiempre que esta criatura haga daño de combate a tu rival, roba una carta.",
+  "en": "Flying (This creature can’t be blocked except by creatures with flying or reach.)\nWhenever this creature deals combat damage to your opponent, draw a card."
  },
  "sabor": {
   "es": "Posa el vuelo la blanca gaviota / mientras graznan los cuervos.",

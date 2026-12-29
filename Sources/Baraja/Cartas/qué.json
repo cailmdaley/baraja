@@ -10,8 +10,8 @@
  "en": "what?",
  "coste": "1N",
  "regla": {
-  "es": "Preguntas qué tiene tu rival en la mano. Si entiendes la respuesta, tira esa carta. Robas una carta.",
-  "en": "You ask what your opponent has in hand. If you understand the answer, they discard that card. You draw a card."
+  "es": "Pregunta qué tiene tu rival en la mano (da pistas sobre una de sus cartas). Si la identificas, tu rival descarta esa carta.\nRoba una carta.",
+  "en": "Ask what your opponent holds (they give clues for a card in their hand). If you identify it, they discard that card.\nDraw a card."
  },
  "sabor": {
   "es": "¿Qué hay de nuevo, viejo?",

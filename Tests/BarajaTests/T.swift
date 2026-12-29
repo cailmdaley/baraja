@@ -135,8 +135,13 @@ func dice(_ p: Partida, _ f: Frase) -> String { Lengua.frase(p.dicha(f, 0), p) }
 @Test func numbersInTheTextAreTheNumbersInTheRules() {
     let palabras = [1: "una", 2: "dos", 3: "tres", 4: "cuatro"]
     for c in col.cartas { for e in c.efectos ?? [] {
-        if let n = e.n, e.haz != .busca || n > 1 { #expect(c.regla.es.contains(palabras[n]!) || c.regla.es.contains("un ") || c.regla.es.contains("su hijo"), "\(c.lema)") }
-        if let x = e.p, let y = e.t { #expect(c.regla.es.contains(x < 0 ? "\(x)/\(y)" : "+\(x)/+\(y)"), "\(c.lema)") }
+        if let n = e.n, e.haz != .busca || n > 1 {
+            #expect(c.regla.es.contains("\(n)") || c.regla.es.contains(palabras[n]!) || c.regla.es.contains("un ") || c.regla.es.contains("su hijo"), "\(c.lema)")
+        }
+        if let x = e.p, let y = e.t {
+            let contadores = x > 1 && x == y && (c.regla.es.contains("\(x) contadores +1/+1") || c.regla.es.contains("\(palabras[x] ?? "") contadores +1/+1"))
+            #expect(contadores || c.regla.es.contains(x < 0 ? "\(x)/\(y)" : "+\(x)/+\(y)"), "\(c.lema)")
+        }
     } }
 }
 

@@ -4,6 +4,7 @@
  "numero": 49,
  "clase": "nombre",
  "tipo": "Idea",
+ "subtipo": "encantamiento",
  "genero": "f",
  "formas": [
   "la fiesta",
@@ -12,8 +13,8 @@
  "en": "party",
  "coste": "2R",
  "regla": {
-  "es": "Mientras hay fiesta, tus criaturas tienen +1/+0.",
-  "en": "As long as there’s a party, your creatures have +1/+0."
+  "es": "Las criaturas que controlas obtienen +1/+0.",
+  "en": "Creatures you control get +1/+0."
  },
  "sabor": {
   "es": "A fe que es más tragedia que no fiesta.",

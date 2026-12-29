@@ -13,8 +13,8 @@
  "en": "rooster",
  "coste": "2R",
  "regla": {
-  "es": "El gallo despierta a todos: tus otras criaturas son rápidas y tienen +1/+0.",
-  "en": "The rooster wakes everyone: your other creatures are fast and have +1/+0."
+  "es": "Las demás criaturas que controlas obtienen +1/+0 y tienen prisa.",
+  "en": "Other creatures you control get +1/+0 and have haste."
  },
  "sabor": {
   "es": "Nació entonces, en medio del dolor de la caída, todo el coraje de los gallos de Caucato.",

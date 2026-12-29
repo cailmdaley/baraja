@@ -12,8 +12,8 @@
  "en": "volcano",
  "coste": "",
  "regla": {
-  "es": "Da un maná rojo.",
-  "en": "Gives one red mana."
+  "es": "Gira este lugar: Agrega un maná rojo.",
+  "en": "Tap: Add one red mana."
  },
  "sabor": {
   "es": "El volcán de Parangaricutirimícuaro está emparangaricutirimicuado…",

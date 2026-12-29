@@ -13,8 +13,8 @@
  "en": "soldier",
  "coste": "1R",
  "regla": {
-  "es": "El soldado es rápido: puede atacar el turno en que viene.",
-  "en": "The soldier is fast: he can attack the turn he comes into play."
+  "es": "Prisa (Esta criatura puede atacar el turno en que entra.)",
+  "en": "Haste (This creature can attack the turn it enters.)"
  },
  "sabor": {
   "es": "Soldado que huye sirve para otra guerra.",

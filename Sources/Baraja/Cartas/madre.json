@@ -13,8 +13,8 @@
  "en": "mother",
  "coste": "3V",
  "regla": {
-  "es": "Cuando viene, trae a su hijo, 1/1.",
-  "en": "When she comes into play, she brings her son, 1/1."
+  "es": "Cuando esta criatura entre, crea una ficha de criatura Hijo 1/1.",
+  "en": "When this creature enters, create a 1/1 Hijo creature token."
  },
  "sabor": {
   "es": "El corazón de las madres vive en una sola tantas vidas como hijos tiene.",

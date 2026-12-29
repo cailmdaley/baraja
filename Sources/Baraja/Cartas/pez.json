@@ -13,8 +13,8 @@
  "en": "fish",
  "coste": "2A",
  "regla": {
-  "es": "Viene al instante (en cualquier momento). El pez se escurre: nadie lo puede bloquear.",
-  "en": "Flash (can come at any time). The fish slips away: nobody can block it."
+  "es": "Destello (Puedes lanzarla en cualquier momento.)\nEsta criatura no puede ser bloqueada.",
+  "en": "Flash (You may cast this spell any time you could cast an instant.)\nThis creature can’t be blocked."
  },
  "sabor": {
   "es": "De modo que entre tanto / los peces agua en que vivir no tienen.",

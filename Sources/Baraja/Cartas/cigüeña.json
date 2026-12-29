@@ -13,8 +13,8 @@
  "en": "stork",
  "coste": "4B",
  "regla": {
-  "es": "La cigüeña vuela. Cada turno trae una criatura 1/1.",
-  "en": "The stork flies. Every turn it brings a 1/1 creature."
+  "es": "Vuela.\nAl comienzo de tu turno, crea una ficha de Persona 1/1 llamada Criatura.",
+  "en": "Flying.\nAt the beginning of your turn, create a 1/1 Persona creature token named Criatura."
  },
  "sabor": {
   "es": "Se ha asomado una cigüeña a lo alto del campanario.",

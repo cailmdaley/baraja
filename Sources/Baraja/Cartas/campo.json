@@ -12,8 +12,8 @@
  "en": "countryside, field",
  "coste": "",
  "regla": {
-  "es": "Da un maná verde.",
-  "en": "Gives one green mana."
+  "es": "Gira este lugar: Agrega un maná verde.",
+  "en": "Tap: Add one green mana."
  },
  "sabor": {
   "es": "¿Amáis la libertad? El campo habita.",

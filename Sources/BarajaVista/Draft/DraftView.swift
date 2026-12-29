@@ -113,15 +113,24 @@ struct Tarjeta: View {
         let tinta = Color(pigmento: "tinta")
         VStack(spacing: 0) {
             Cuadro(c: c, taller: taller).frame(width: ancho, height: ancho * (Self.alto - 0.2))
-                .overlay(alignment: .topTrailing) { CosteView(c.coste, ancho * 0.15).padding(3) }
+                .overlay(alignment: .topTrailing) {
+                    VStack(alignment: .trailing, spacing: 2) {
+                        CosteView(c.coste, ancho * 0.15)
+                        if c.rapida == true {
+                            Image(systemName: "sparkle").font(.system(size: ancho * 0.085, weight: .bold)).foregroundStyle(Color(pigmento: "amarillo"))
+                                .frame(width: ancho * 0.145, height: ancho * 0.145).background(Circle().fill(tinta.opacity(0.9)))
+                                .overlay(Circle().strokeBorder(Color(pigmento: "amarillo"), lineWidth: 1.1))
+                        }
+                    }.padding(3)
+                }
                 .overlay(alignment: .topLeading) { if nueva { Text("nueva").font(Letra.titulo(ancho * 0.1)).foregroundStyle(tinta).padding(.horizontal, 5).background(Color(pigmento: "amarillo")).overlay { Rectangle().strokeBorder(tinta, lineWidth: 1.2) }.padding(4) } }
                 .overlay(alignment: .bottomTrailing) { if let p = c.fuerza, let t = c.resistencia { Text("\(p)/\(t)").font(Letra.titulo(ancho * 0.13)).foregroundStyle(tinta).padding(.horizontal, 4).background(Color(pigmento: "amarillo")).overlay { Rectangle().strokeBorder(tinta, lineWidth: 1.4) } } }
             ZStack {
                 Color(pigmento: "yeso")
                 if oculta { Image(decorative: Pared.hueco("pardo", ancho * 0.62, ancho * 0.13, c.numero), scale: 2).resizable().frame(width: ancho * 0.62, height: ancho * 0.13) }
-                else { Text(c.titulo).font(Letra.titulo(ancho * 0.135)).lineLimit(1).minimumScaleFactor(0.6).foregroundStyle(tinta).padding(.horizontal, 3) }
+                else { Text(c.titulo).font(Letra.titulo(ancho * 0.135)).lineLimit(1).minimumScaleFactor(0.6).foregroundStyle(tinta).padding(.leading, 3).padding(.trailing, ancho * 0.13) }
             }.frame(width: ancho, height: ancho * 0.2).overlay(alignment: .top) { Rectangle().fill(tinta).frame(height: 1.6) }
-                .overlay(alignment: .trailing) { Rectangle().fill(Marco.rareza(c.rareza)).overlay(Rectangle().stroke(tinta, lineWidth: 1)).frame(width: ancho * 0.05, height: ancho * 0.05).rotationEffect(.degrees(45)).padding(.trailing, 5) }
+                .overlay(alignment: .trailing) { Rectangle().fill(Marco.rareza(c.rareza)).overlay(Rectangle().stroke(tinta, lineWidth: 1.2)).frame(width: ancho * 0.068, height: ancho * 0.068).rotationEffect(.degrees(45)).padding(.trailing, 5) }
         }
         .clipShape(RoundedRectangle(cornerRadius: 7)).overlay { RoundedRectangle(cornerRadius: 7).strokeBorder(tinta, lineWidth: 2.2) }
         .padding(3).background { RoundedRectangle(cornerRadius: 10).fill(Color(pigmento: Marco.color(c))) }
@@ -200,7 +209,7 @@ private struct AbiertaView: View {
                     if !oculta { Button { s.taller.di(c.palabra) } label: { HStack(spacing: 6) { Text(c.palabra).font(Letra.titulo(22 * k)); Image(systemName: "speaker.wave.2.fill").font(.system(size: 13 * k)).opacity(0.7) } }.buttonStyle(.plain).foregroundStyle(Color(pigmento: "amarillo")) }
                     Text(c.en).font(Letra.cursiva(20 * k))
                 }
-                if glosa, !breve { Text(c.regla.en).font(Letra.texto(14.5 * k)).opacity(0.85).multilineTextAlignment(.center).lineLimit(3).minimumScaleFactor(0.8) }
+                if glosa, !breve { Text(c.regla.en.replacingOccurrences(of: "\n", with: " ")).font(Letra.texto(14.5 * k)).opacity(0.85).multilineTextAlignment(.center).lineLimit(3).minimumScaleFactor(0.8) }
             }
         }.padding(.horizontal, 20).multilineTextAlignment(.center)
     }
@@ -248,27 +257,71 @@ private struct AbiertaView: View {
     private func manda() { withAnimation(.snappy) { s.responde(escrito) }; foco = true }
 }
 
-/// The cards taken so far.
+/// The cards taken so far. Tap any card to read it.
 private struct TomadasView: View {
     let s: Sala
+    @State private var lee: Carta?
     @Environment(\.dismiss) private var cierra
     var body: some View {
+        let cs = s.d.tomas.map { s.carta($0.lema) }, criaturas = cs.filter { $0.tipo == "Criatura" }.count
         VStack(spacing: 0) {
-            HStack { Text("Tus cartas").font(Letra.titulo(26)); Spacer(); Button("Cierra") { cierra() }.font(Letra.titulo(16)).buttonStyle(.plain) }.padding(18)
-            ScrollView { Parrilla(s: s, orden: Array(s.d.tomas.indices)) { _ in }.padding(.horizontal, 14).padding(.bottom, 24) }
-        }.foregroundStyle(Color(pigmento: "blanco")).background(Marco.mesa).frame(minWidth: 360, minHeight: 480)
+            HStack {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("Tus cartas · \(cs.count)").font(Letra.titulo(24))
+                    Text("\(criaturas) creatures · \(cs.count - criaturas) other spells").font(Letra.cursiva(14)).opacity(0.75)
+                }
+                Spacer()
+                Button("Cierra") { cierra() }.font(Letra.titulo(16)).buttonStyle(.plain)
+            }.padding(16)
+            ScrollView {
+                CurvaView(cartas: cs).padding(.horizontal, 16).padding(.bottom, 12)
+                Parrilla(s: s, orden: Array(s.d.tomas.indices), toca: { i in
+                    let t = s.d.tomas[i], c = s.carta(t.lema)
+                    withAnimation(.snappy) { lee = t.gastada ? c.desgastada : c }
+                }).padding(.horizontal, 14).padding(.bottom, 24)
+            }
+        }
+        .foregroundStyle(Color(pigmento: "blanco")).background(Marco.mesa).frame(minWidth: 360, minHeight: 480)
+        .overlay { if let c = lee { LecturaView(c: c, taller: s.taller) { withAnimation(.snappy) { lee = nil } } } }
+    }
+}
+
+/// A compact mana curve bar chart (1, 2, 3, 4, 5+ mana value).
+private struct CurvaView: View {
+    let cartas: [Carta]
+    var body: some View {
+        let cubos = (1...5).map { mv in cartas.filter { mv == 5 ? $0.coste.total >= 5 : $0.coste.total == mv }.count }
+        let pico = max(1, cubos.max() ?? 1)
+        HStack(alignment: .bottom, spacing: 8) {
+            ForEach(0..<5, id: \.self) { i in
+                VStack(spacing: 2) {
+                    Text(cubos[i] > 0 ? "\(cubos[i])" : "").font(Letra.titulo(12)).opacity(0.85)
+                    RoundedRectangle(cornerRadius: 3)
+                        .fill(Color(pigmento: cubos[i] > 0 ? "amarillo" : "piedra").opacity(cubos[i] > 0 ? 0.9 : 0.25))
+                        .frame(height: max(3, CGFloat(cubos[i]) / CGFloat(pico) * 34))
+                    Text(i == 4 ? "5+" : "\(i + 1)").font(Letra.texto(11)).opacity(0.7)
+                }.frame(maxWidth: .infinity)
+            }
+        }
+        .padding(.horizontal, 10).padding(.vertical, 6)
+        .background(RoundedRectangle(cornerRadius: 8).fill(Color.black.opacity(0.24)))
     }
 }
 
 /// Cards taken, by color and cost.
 private struct Parrilla: View {
     let s: Sala, orden: [Int], toca: (Int) -> Void
+    var lee: ((Carta) -> Void)?
     var body: some View {
         let o = orden.sorted { a, b in let x = s.carta(s.d.tomas[a].lema), y = s.carta(s.d.tomas[b].lema); return (x.colores.first?.rawValue ?? 9, x.coste.total, x.lema, a) < (y.colores.first?.rawValue ?? 9, y.coste.total, y.lema, b) }
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 104, maximum: 150), spacing: 8)], spacing: 8) {
             ForEach(o, id: \.self) { i in
-                let t = s.d.tomas[i], c = s.carta(t.lema)
-                Button { withAnimation(.snappy) { toca(i) } } label: { GeometryReader { g in Tarjeta(c: t.gastada ? c.desgastada : c, taller: s.taller, ancho: g.size.width - 6) }.aspectRatio(1 / Tarjeta.alto, contentMode: .fit) }.buttonStyle(.plain)
+                let t = s.d.tomas[i], c = s.carta(t.lema), mostrada = t.gastada ? c.desgastada : c
+                GeometryReader { g in Tarjeta(c: mostrada, taller: s.taller, ancho: g.size.width - 6) }
+                    .aspectRatio(1 / Tarjeta.alto, contentMode: .fit)
+                    .contentShape(Rectangle())
+                    .onTapGesture { withAnimation(.snappy) { toca(i) } }
+                    .onLongPressGesture(minimumDuration: 0.3) { lee?(mostrada) }
             }
         }
     }
@@ -278,16 +331,19 @@ private struct Parrilla: View {
 private struct MazoView: View {
     let s: Sala, k: CGFloat, glosa: Bool, juega: (Rival.Nivel) -> Void
     @State private var nivel = Rival.Nivel.fácil
+    @State private var lee: Carta?
     var body: some View {
         let dentro = s.d.mazo.sorted(), fuera = s.d.tomas.indices.filter { !s.d.mazo.contains($0) }, rotas = s.d.tomas.filter(\.gastada).count
+        let enMazo = dentro.map { s.carta(s.d.tomas[$0].lema) }, criaturas = enMazo.filter { $0.tipo == "Criatura" }.count
         VStack(spacing: 0) {
             ScrollView {
                 VStack(spacing: 12 * k) {
                     if s.pedidas > 0 { Text("\(s.sabidas) of \(s.pedidas) words at the first try" + (rotas > 0 ? " · \(rotas) worn" : "")).font(Letra.cursiva(16 * k)).opacity(0.85) }
-                    Rotulo(es: "En el mazo · \(dentro.count)", en: "In the deck, with \(40 - dentro.count) places. Tap a card to take it out.", glosa: glosa, letra: 20 * k)
-                    Parrilla(s: s, orden: dentro, toca: s.cambia)
-                    Rotulo(es: "Fuera · \(fuera.count)", en: "Left out. Tap a card to put it in.", glosa: glosa, letra: 20 * k).padding(.top, 8)
-                    Parrilla(s: s, orden: Array(fuera), toca: s.cambia).opacity(0.65)
+                    Rotulo(es: "En el mazo · \(dentro.count)", en: "\(criaturas) creatures · \(dentro.count - criaturas) spells · \(40 - dentro.count) lands · tap to swap, hold to read", glosa: true, letra: 20 * k)
+                    CurvaView(cartas: enMazo)
+                    Parrilla(s: s, orden: dentro, toca: s.cambia) { c in withAnimation(.snappy) { lee = c } }
+                    Rotulo(es: "Fuera · \(fuera.count)", en: "Sideboard. Tap a card to put it in.", glosa: glosa, letra: 20 * k).padding(.top, 8)
+                    Parrilla(s: s, orden: Array(fuera), toca: s.cambia) { c in withAnimation(.snappy) { lee = c } }.opacity(0.65)
                     Button { withAnimation { s.otro() } } label: { Rotulo(es: "Otro draft", en: "Draft again. These cards stay yours.", glosa: glosa, letra: 18 * k).padding(.horizontal, 14).frame(height: 54 * k) }.buttonStyle(Tablilla(color: "azul")).padding(.top, 10)
                 }.padding(.horizontal, 14).padding(.vertical, 8)
             }
@@ -297,6 +353,8 @@ private struct MazoView: View {
                 }
                 Button { juega(nivel) } label: { Rotulo(es: "¡A jugar!", en: s.vale ? "Against one of the other seven" : "A deck takes 22 to 25 cards", glosa: glosa || !s.vale, letra: 22 * k).frame(width: 260 * k, height: 56 * k) }.buttonStyle(Tablilla(color: s.vale ? "rojo" : "piedra")).disabled(!s.vale)
             }.padding(.vertical, 8 * k).frame(maxWidth: .infinity).background(Marco.mesa)
-        }.onAppear { nivel = InicioView.sugiere(s.taller.diario.partidas) }
+        }
+        .overlay { if let c = lee { LecturaView(c: c, taller: s.taller) { withAnimation(.snappy) { lee = nil } } } }
+        .onAppear { nivel = InicioView.sugiere(s.taller.diario.partidas) }
     }
 }

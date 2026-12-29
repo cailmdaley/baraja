@@ -119,11 +119,23 @@ public struct Acertijo: Sendable {
                 let f = { (i: Int) in c[i].colores & 1 << UInt8(m.rawValue) != 0 }, color = ["white", "blue", "black", "red", "green"][m.rawValue]
                 di(1, "Es de color \(m.nombre).", "Its color is \(color).", f); di(3, "No es de color \(m.nombre).", "Its color isn’t \(color).") { !f($0) }
             }
-            for (r, es, en, no) in [(Rasgos.vuela, "Vuela", "It flies", "It doesn’t fly"), (.primero, "Golpea primero", "It strikes first", ""), (.vigila, "Ataca sin cansarse", "It attacks without tiring", ""), (.arrolla, "Arrolla", "It tramples", ""), (.bebe, "Bebe sangre", "It drinks blood", "It doesn’t drink blood"), (.escurre, "Se escurre", "It slips away", ""), (.miedo, "Da miedo", "It’s frightening", "It isn’t frightening")] {
-                di(1, "\(es).", "\(en).") { c[$0].rasgos.contains(r) }
-                if !no.isEmpty { di(3, "No \(es.lowercased()).", "\(no).") { !c[$0].rasgos.contains(r) } }
+            for (r, es, en, no, noEn) in [
+                (Rasgos.vuela, "Vuela.", "It has flying.", "No vuela.", "It doesn’t have flying."),
+                (.primero, "Daña primero.", "It has first strike.", "", ""),
+                (.vigila, "Tiene vigilancia.", "It has vigilance.", "", ""),
+                (.arrolla, "Arrolla.", "It has trample.", "", ""),
+                (.rapido, "Tiene prisa.", "It has haste.", "", ""),
+                (.bebe, "Tiene vínculo vital.", "It has lifelink.", "No tiene vínculo vital.", "It doesn’t have lifelink."),
+                (.envenena, "Tiene toque mortal.", "It has deathtouch.", "", ""),
+                (.alcanza, "Tiene alcance.", "It has reach.", "", ""),
+                (.escurre, "No puede ser bloqueada.", "It can’t be blocked.", "", ""),
+                (.miedo, "Tiene amedrentar.", "It has fear.", "No tiene amedrentar.", "It doesn’t have fear."),
+                (.quieto, "Tiene defensor.", "It has defender.", "", ""),
+            ] {
+                di(1, es, en) { c[$0].rasgos.contains(r) }
+                if !no.isEmpty { di(3, no, noEn) { !c[$0].rasgos.contains(r) } }
             }
-            di(1, "Está durmiendo.", "It’s sleeping.") { c[$0].duerme }
+            di(1, "No se endereza en su próximo turno.", "It doesn’t untap on its next turn.") { c[$0].duerme }
             for o in Set(c.flatMap(\.lleva)) { let x = cat[o].carta; di(1, "Tiene \(Lengua.un(x).texto) \(Lengua.nombre(x)).", "It has the \(Lengua.ingles(x)).") { c[$0].lleva.contains(o) } }
             let nombres = c.indices.allSatisfy { k($0).clase == "nombre" }
             if nombres { let el = Lengua.conEl(k(b)); di(2, "Se dice «\(el ? "el" : "la")», no «\(el ? "la" : "el")».", "You say “\(el ? "el" : "la")”, not “\(el ? "la" : "el")”.") { Lengua.conEl(k($0)) == el } }

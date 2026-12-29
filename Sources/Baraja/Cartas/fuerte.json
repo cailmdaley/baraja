@@ -12,8 +12,8 @@
  "en": "strong",
  "coste": "V",
  "regla": {
-  "es": "Una criatura está fuerte: tiene +4/+4 este turno.",
-  "en": "A creature is strong: it has +4/+4 this turn."
+  "es": "La criatura objetivo obtiene +4/+4 hasta el final del turno.",
+  "en": "Target creature gets +4/+4 until end of turn."
  },
  "sabor": {
   "es": "No es justo que usted me coma porque es más fuerte que yo.",

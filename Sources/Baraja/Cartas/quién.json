@@ -11,8 +11,8 @@
  "en": "who?",
  "coste": "1B",
  "regla": {
-  "es": "Preguntas quién ataca. Si entiendes la respuesta, esa criatura duerme durante su próximo turno. Robas una carta.",
-  "en": "You ask who attacks. If you understand the answer, that creature sleeps through its next turn. You draw a card."
+  "es": "Pregunta «¿Quién ataca?» (tu rival da pistas sobre una de sus criaturas). Si la identificas, gírala y no se endereza durante su próximo paso de enderezar.\nRoba una carta.",
+  "en": "Ask “¿Quién ataca?” (your opponent gives clues for one of their creatures). If you identify it, tap it and it doesn’t untap during its controller’s next untap step.\nDraw a card."
  },
  "sabor": {
   "es": "¡Quién te ha visto y quién te ve!",

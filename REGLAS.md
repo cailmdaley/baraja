@@ -2,7 +2,7 @@
 
 Magic: The Gathering, with one change: **a card is a word, a play is a sentence, and what you say happens.**
 
-You have 20 lives and a deck of 40 cards, 17 of them places. You draw seven. On your turn you rest your creatures, draw, go to one place, say as many sentences as you can pay for, and attack once. Whoever takes the other from 20 to 0 wins.
+You have 20 life and a deck of 40 cards, 17 of them places. You draw seven. On your turn you untap your creatures and places, draw, go to one place, say as many sentences as you can pay for, and attack once. Whoever takes the other from 20 to 0 wins.
 
 ## Kinds of word, kinds of card
 
@@ -11,15 +11,15 @@ You have 20 lives and a deck of 40 cards, 17 of them places. You draw seven. On 
 | place | Lugar | *Voy al mar.* | a land |
 | animal, person | Criatura | *Viene una loba.* | a creature |
 | thing | Objeto | *La niña tiene una espada.* | an artifact, equipment |
-| idea | Idea | *Hay fiesta. La loba tiene hambre.* | an enchantment, a sorcery |
+| idea | Idea | *Hay fiesta. La loba tiene hambre.* | an enchantment, an aura, a sorcery |
 | verb | Verbo | *La loba muerde al caballero.* | a sorcery with an actor (some are instant) |
-| adjective with *ser* | Adjetivo | *El perro es negro.* | an aura: for good |
-| adjective with *estar* | Adjetivo | *El caballero está muerto.* | an instant: this turn's state, though death lasts |
-| adverb | Adverbio | *El toro nunca ataca ni bloquea.* | an aura |
-| interjection | Interjección | *¡Adiós, caballero!* | an instant |
-| question | Pregunta | *¿Dónde está la playa? ¿Qué tienes? ¿Quién ataca?* | a search, a discard, a creature put to sleep |
+| adjective with *ser* | Adjetivo — aura · ser | *El perro es negro.* | an aura |
+| adjective with *estar* | Adjetivo — instantáneo · estar | *El caballero está muerto.* | an instant |
+| adverb | Adverbio — aura | *El toro nunca ataca ni bloquea.* | an aura |
+| interjection | Interjección — instantánea | *¡Adiós, caballero!* | an instant |
+| question | Pregunta | *¿Dónde está la playa? ¿Qué tienes? ¿Quién ataca?* | a tutor, a discard, a tap-and-stun cantrip |
 
-A verb needs an actor: a creature of yours that is awake (*muerde*), or you (*leo un libro*, *pienso*). Non-creature instants print *instantáneo* or *instantánea* on their type line; creatures with flash (*gato*, *ladrón*, *ángel*, *pez*, *araña*) say *Viene al instante (en cualquier momento)*. All of them carry a golden star in your hand.
+A verb needs an actor: an unstunned creature you control (*muerde*), or you (*leo un libro*, *pienso*). Non-creature instants print *instantáneo* or *instantánea* on their type line; creatures with flash (*gato*, *ladrón*, *ángel*, *pez*, *araña*) have *Destello*. All of them carry a golden star in your hand and in draft packs.
 
 ## Grammar is not in the deck
 
@@ -41,7 +41,7 @@ A question is answered in clues, and the answer is only worth something if you u
 |---|---|---|---|
 | *¿Dónde está la playa?* | 2 and blue | the card you asked for comes from your deck to your hand | you keep the card you tapped |
 | *¿Qué tienes?* | 1 and black | the rival discards that card | you draw a card |
-| *¿Quién ataca?* | 1 and white | that creature sleeps through its next turn | you draw a card |
+| *¿Quién ataca?* | 1 and white | tap that creature; it doesn't untap during its controller's next untap step | you draw a card |
 
 Clues begin with one plain fact. Three understood in a row bring in comparisons, *la* and *el*, and clues that need each other; three more bring in *no*. Two missed in a row take a step back.
 
@@ -52,14 +52,14 @@ Five colors, five parts of the world. A word has the color of the part it comes 
 | Color | World | Its words | What it does |
 |---|---|---|---|
 | white | el pueblo | people, family, work, houses, law, bread | many small creatures, healing, protection |
-| blue | el mar | water, sky, travel, questions, books, sleep | drawing cards, flying, sending things home |
+| blue | el mar | water, sky, travel, questions, books, sleep | drawing cards, flying, bouncing creatures |
 | black | la noche | death, hunger, money owed, theft, fear | killing, stealing, coming back |
 | red | el fuego | anger, love, music, parties, war | damage, speed, risk |
 | green | el campo | animals, plants, food, growth | big creatures, growing, eating |
 
 Things have no color. A place gives one mana of its color every turn, so any place word can be a basic land. The *baño* gives any color, which makes *¿Dónde está el baño?* the best question in the game.
 
-Every color also has its own adjective: *blanco* keeps watch, *azul* flies, *negro* frightens, *rojo* strikes first, *verde* tramples.
+Every color also has its own aura adjective: *blanco* grants vigilance (*vigilancia*), *azul* flying (*vuela*), *negro* fear (*amedrentar*), *rojo* first strike (*daña primero*), *verde* trample (*arrolla*).
 
 ## Going to a place
 
@@ -89,13 +89,14 @@ Modeled on Magic Arena, the game stops only when you hold a quick card you can p
 
 A **Pass turn** (`>>`) button lets all remaining stops through for the rest of the rival's turn without skipping blocks. **Control total** (in the menu, off by default) stops at every window, including on top of your own sentences, for holding priority or bluffing.
 
-## Attacking
+## Attacking and keywords
 
-As in Magic. Attackers tire. Each can be blocked by one creature or several, damage is dealt at once, and it heals at the end of the turn. Quick cards can be played both after attackers (before blocks) and after blocks (before damage).
+As in Magic. Attackers tap. Each can be blocked by one creature or several, combat damage is dealt at once (with first strike first), and damage clears at end of turn. Instants and flash creatures can be cast both after attackers (before blocks) and after blocks (before damage).
 
-What creatures can do, on the card, is a verb in the present: *vuela* (flying), *golpea primero* (first strike), *es rápido* (haste), *vigila* (vigilance), *arrolla* (trample), *se escurre* (can't be blocked), *bebe sangre* (lifelink), *mata a toda criatura a la que hace daño* (deathtouch), *viene al instante* (flash).
+Rules boxes use standard Spanish and English Magic: The Gathering templates and keywords, with italicized reminder text where helpful, while the spoken sentences on the wall stay natural Spanish and the flavor text carries Spanish literature:
 
-The rules on the cards are worded as Magic words them, and each mechanic always says the same: *cuando viene* (when it comes into play), *cuando hace daño a tu rival* (when it deals damage to your opponent), *este turno*, *robas una carta*. The flavor text is where the words vary.
+- *Vuela* (Flying), *Daña primero* (First strike), *Prisa* (Haste), *Vigilancia* (Vigilance), *Arrolla* (Trample), *Destello* (Flash), *Toque mortal* (Deathtouch), *Vínculo vital* (Lifelink), *Alcance* (Reach), *Amedrentar* (Fear), *Defensor* (Defender), *Indestructible* (Indestructible).
+- *Girar* / *Enderezar* (Tap / Untap), *Estímulo* (Kicker), *Equipar* (Equip), *Encanta a una criatura* (Enchant creature).
 
 ## Speaking well
 
@@ -105,9 +106,9 @@ The rules on the cards are worded as Magic words them, and each mechanic always 
 
 ## The draft
 
-Eight players sit in a circle, and each opens a pack of fourteen cards: ten common, three uncommon, one rare or mythic. Everyone keeps one and passes the rest, until the packs are empty; then twice more. With the forty-two cards you make a deck: 22 to 25 of them, and places up to forty. You play it against one of the other seven, who chose theirs by how much each card helps to win and by the colors they already had.
+Eight players sit in a circle, and each opens a pack of fourteen cards ordered by rarity: one rare or mythic, three uncommons, and ten commons. Everyone keeps one and passes the rest, until the packs are empty; then twice more. With the forty-two cards you make a deck: 22 to 25 of them, and places up to forty. You play it against one of the other seven, who chose theirs by how much each card helps to win and by the colors they already had.
 
-- **A word you have never met** has its name on. Open the card to see it, hear it and read what it does.
+- **A word you have never met** has its name on. Open the card to see it, hear it, and read its rules; newly opened cards stay visible and free to take for the rest of that pick until you pass the pack.
 - **A word you have met** has lost its name. To take the card you write the word: a noun with its article, accents and all. A first mistake gets a hint. After a second, the card is still yours, but it arrives **worn**: its picture has crumbled, part of its text is gone, and it costs one more mana. Say it three times in matches without a mistake and it is restored, from the next match on.
 - **A word you have just written** isn't asked for again until you may be forgetting it: hours at first, then days, then weeks.
 - **As the pack leaves**, up to three of its other words turn over. Think of each, look, and say whether you knew it. Nothing hangs on the answer but when you will see it again.

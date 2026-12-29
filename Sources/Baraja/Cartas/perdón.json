@@ -8,8 +8,8 @@
  "en": "sorry, excuse me",
  "coste": "1B",
  "regla": {
-  "es": "Una criatura no hace daño este turno. Robas una carta.",
-  "en": "A creature deals no damage this turn. You draw a card."
+  "es": "Prevén todo el daño que la criatura objetivo fuera a hacer este turno.\nRoba una carta.",
+  "en": "Prevent all damage target creature would deal this turn.\nDraw a card."
  },
  "sabor": {
   "es": "Yerros causados de amor, / quien es cuerdo los perdona.",

@@ -13,8 +13,8 @@
  "en": "devil",
  "coste": "2N",
  "regla": {
-  "es": "Cuando viene, te cobra: pierdes dos vidas.",
-  "en": "When he comes into play, he makes you pay: you lose two lives."
+  "es": "Cuando esta criatura entre, pierdes 2 vidas.",
+  "en": "When this creature enters, you lose 2 life."
  },
  "sabor": {
   "es": "El diablo sabe por diablo, / pero más sabe por viejo.",

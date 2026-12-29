@@ -13,8 +13,8 @@
  "en": "murderer",
  "coste": "1N",
  "regla": {
-  "es": "El asesino mata a toda criatura a la que hace daño.",
-  "en": "The murderer kills any creature he deals damage to."
+  "es": "Toque mortal (Cualquier cantidad de daño que haga a una criatura es suficiente para destruirla.)",
+  "en": "Deathtouch (Any amount of damage this deals to a creature is enough to destroy it.)"
  },
  "sabor": {
   "es": "A tal punto cundía la matazón, que hasta los asesinos se asesinaron.",

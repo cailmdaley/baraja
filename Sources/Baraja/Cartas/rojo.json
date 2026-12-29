@@ -14,8 +14,8 @@
  "en": "red",
  "coste": "1R",
  "regla": {
-  "es": "La criatura es roja: tiene +1/+1 y golpea primero.",
-  "en": "The creature is red: it has +1/+1 and strikes first."
+  "es": "Encanta a una criatura.\nLa criatura encantada obtiene +1/+1 y tiene la habilidad de dañar primero.",
+  "en": "Enchant creature\nEnchanted creature gets +1/+1 and has first strike."
  },
  "sabor": {
   "es": "¡Todas las llagas del pasado ríen / al sol naciente por sus labios rojos!",

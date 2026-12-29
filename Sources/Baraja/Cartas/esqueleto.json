@@ -13,8 +13,8 @@
  "en": "skeleton",
  "coste": "1N",
  "regla": {
-  "es": "Cuando muere, el esqueleto vuelve a tu mano.",
-  "en": "When it dies, the skeleton comes back to your hand."
+  "es": "Cuando esta criatura muera, devuélvela a tu mano.",
+  "en": "When this creature dies, return it to your hand."
  },
  "sabor": {
   "es": "Cada edificio es un sepulcro altivo, / cada soldado un esqueleto vivo.",

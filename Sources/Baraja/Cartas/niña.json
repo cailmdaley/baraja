@@ -13,8 +13,8 @@
  "en": "girl",
  "coste": "B",
  "regla": {
-  "es": "Cuando viene otra criatura tuya, la niña ríe y ganas una vida.",
-  "en": "When another of your creatures comes into play, the girl laughs and you gain one life."
+  "es": "Siempre que otra criatura que controlas entre, ganas 1 vida.",
+  "en": "Whenever another creature you control enters, you gain 1 life."
  },
  "sabor": {
   "es": "La niña de Guatemala, / la que se murió de amor.",

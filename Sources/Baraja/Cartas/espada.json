@@ -4,6 +4,7 @@
  "numero": 77,
  "clase": "nombre",
  "tipo": "Objeto",
+ "subtipo": "equipo",
  "genero": "f",
  "formas": [
   "la espada",
@@ -12,8 +13,8 @@
  "en": "sword",
  "coste": "2",
  "regla": {
-  "es": "Quien tiene la espada tiene +2/+1. Si muere, la espada se queda en la mesa.",
-  "en": "Whoever has the sword has +2/+1. If they die, the sword stays on the table."
+  "es": "Al entrar, anéxalo a la criatura objetivo que controlas.\nLa criatura equipada obtiene +2/+1.\nEquipar 1.",
+  "en": "When this enters, attach it to target creature you control.\nEquipped creature gets +2/+1.\nEquip 1."
  },
  "sabor": {
   "es": "¡Oh, mal haya el hombre loco, / que se desciñe la espada!",

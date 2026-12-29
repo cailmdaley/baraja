@@ -15,8 +15,8 @@
  "en": "to read",
  "coste": "2A",
  "regla": {
-  "es": "Lees un libro y robas dos cartas.",
-  "en": "You read a book and draw two cards."
+  "es": "Roba 2 cartas.",
+  "en": "Draw 2 cards."
  },
  "sabor": {
   "es": "¿No se lee en este país porque no se escribe, o no se escribe porque no se lee?",

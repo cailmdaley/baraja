@@ -13,8 +13,8 @@
  "en": "dog",
  "coste": "1V",
  "regla": {
-  "es": "Cuando viene, ladra: una criatura de tu rival no puede bloquear este turno.",
-  "en": "When it comes into play, it barks: one of your opponent’s creatures can’t block this turn."
+  "es": "Cuando esta criatura entre, la criatura objetivo de tu rival no puede bloquear este turno.",
+  "en": "When this creature enters, target creature an opponent controls can’t block this turn."
  },
  "sabor": {
   "es": "Perro ladrador, poco mordedor.",

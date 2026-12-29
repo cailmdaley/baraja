@@ -13,8 +13,8 @@
  "en": "she-wolf",
  "coste": "1V",
  "regla": {
-  "es": "Si tienes otro animal, la loba tiene +1/+1.",
-  "en": "If you have another animal, the she-wolf has +1/+1."
+  "es": "Mientras controles otro Animal, esta criatura obtiene +1/+1.",
+  "en": "As long as you control another Animal, this creature gets +1/+1."
  },
  "sabor": {
   "es": "Más hace el lobo callando que el perro ladrando.",

@@ -13,8 +13,8 @@
  "en": "neighbor",
  "coste": "",
  "regla": {
-  "es": "Viene cuando alguien lo llama.",
-  "en": "Comes when someone calls."
+  "es": "Ficha de criatura creada por Llamar o Campana.",
+  "en": "Creature token created by Llamar or Campana."
  },
  "sabor": {
   "es": "",

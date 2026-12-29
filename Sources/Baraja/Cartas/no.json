@@ -8,8 +8,8 @@
  "en": "no, not",
  "coste": "1AA",
  "regla": {
-  "es": "Pones «no» en la frase de tu rival, y no pasa nada.",
-  "en": "You put “no” in your opponent’s sentence, and nothing happens."
+  "es": "Contrarresta el hechizo objetivo.",
+  "en": "Counter target spell."
  },
  "sabor": {
   "es": "Caminante, no hay camino, / se hace camino al andar.",

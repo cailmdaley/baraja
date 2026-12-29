@@ -13,8 +13,8 @@
  "en": "dragon",
  "coste": "5RR",
  "regla": {
-  "es": "El dragón vuela. Cuando ataca, echa fuego: tu rival pierde una vida.",
-  "en": "The dragon flies. When it attacks, it breathes fire: your opponent loses one life."
+  "es": "Vuela.\nSiempre que esta criatura ataque, tu rival pierde 1 vida.",
+  "en": "Flying.\nWhenever this creature attacks, your opponent loses 1 life."
  },
  "sabor": {
   "es": "Siete veces fue templado en la sangre de un dragón.",

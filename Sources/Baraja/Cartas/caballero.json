@@ -13,8 +13,8 @@
  "en": "knight, gentleman",
  "coste": "2B",
  "regla": {
-  "es": "El caballero golpea primero.",
-  "en": "The knight strikes first."
+  "es": "Daña primero (Esta criatura hace daño de combate antes que las criaturas sin dañar primero.)",
+  "en": "First strike (This creature deals combat damage before creatures without first strike.)"
  },
  "sabor": {
   "es": "—Yo sé quién soy —respondió don Quijote.",

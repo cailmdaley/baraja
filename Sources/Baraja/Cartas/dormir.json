@@ -15,8 +15,8 @@
  "en": "to sleep",
  "coste": "A",
  "regla": {
-  "es": "Una criatura se duerme y no se despierta en su próximo turno.",
-  "en": "A creature falls asleep and doesn’t wake up on its next turn."
+  "es": "Gira la criatura objetivo. No se endereza durante el próximo paso de enderezar de su controlador.",
+  "en": "Tap target creature. It doesn’t untap during its controller’s next untap step."
  },
  "sabor": {
   "es": "Cuando se duerme en compañía, el sueño debe de ser común.",

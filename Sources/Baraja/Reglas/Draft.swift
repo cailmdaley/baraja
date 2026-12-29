@@ -75,7 +75,7 @@ public struct Draft: Codable, Sendable {
             var s: [Carta] = []
             for (r, n) in Self.reparto.enumerated() { s += saca(n, hay.filter { min(2, $0.rareza.rawValue) == r }) }
             if s.count < Self.porSobre { let ya = Set(s.map(\.lema)); s += saca(Self.porSobre - s.count, hay.filter { !ya.contains($0.lema) }) }
-            return s.map(\.lema).shuffled(using: &azar)
+            return s.shuffled(using: &azar).sorted { $0.rareza.rawValue > $1.rareza.rawValue }.map(\.lema)
         }
     }
 

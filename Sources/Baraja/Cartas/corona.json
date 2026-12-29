@@ -12,8 +12,8 @@
  "en": "crown",
  "coste": "2",
  "regla": {
-  "es": "Robas dos cartas ahora, y una más cada turno. Si una criatura te hace daño, la corona pasa a tu rival.",
-  "en": "You draw two cards now, and one more every turn. If a creature deals damage to you, the crown passes to your opponent."
+  "es": "Al entrar, roba 2 cartas.\nAl comienzo de tu turno, roba una carta. Siempre que una criatura te haga daño de combate, tu rival toma su control.",
+  "en": "When this enters, draw 2 cards.\nAt the beginning of your turn, draw a card. Whenever a creature deals combat damage to you, your opponent gains control of it."
  },
  "sabor": {
   "es": "¿Es que temes perder la corona?",

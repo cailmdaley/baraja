@@ -14,8 +14,8 @@
  "en": "alive",
  "coste": "B",
  "regla": {
-  "es": "Una criatura está viva: tiene +1/+1 y no puede morir este turno.",
-  "en": "A creature is alive: it has +1/+1 and can’t die this turn."
+  "es": "La criatura objetivo obtiene +1/+1 y gana indestructible hasta el final del turno (el daño y «destruye» no la destruyen).",
+  "en": "Target creature gets +1/+1 and gains indestructible until end of turn (damage and “destroy” don’t destroy it)."
  },
  "sabor": {
   "es": "Pues si es verdad, no estoy viva, / Y si viva, no lo creo.",

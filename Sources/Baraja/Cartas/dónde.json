@@ -11,8 +11,8 @@
  "en": "where?",
  "coste": "2A",
  "regla": {
-  "es": "Preguntas dónde está una carta de tu mazo: un lugar, una criatura o una cosa. Si entiendes la respuesta, es tuya.",
-  "en": "You ask where a card in your deck is: a place, a creature or a thing. If you understand the answer, it’s yours."
+  "es": "Elige un lugar, criatura u objeto de tu biblioteca y pregunta dónde está. Si entiendes las pistas, ponlo en tu mano (si no, recibes la carta elegida). Luego baraja.",
+  "en": "Choose a land, creature, or artifact in your library and ask where it is. If you understand the clues, put it into your hand (otherwise you get the card you picked). Then shuffle."
  },
  "sabor": {
   "es": "¿Dónde está la biblioteca?",

@@ -8,8 +8,8 @@
  "en": "olé!",
  "coste": "1R",
  "regla": {
-  "es": "Este turno tus criaturas esquivan todos los golpes, y se los lleva tu rival.",
-  "en": "This turn your creatures dodge every blow, and your opponent takes them instead."
+  "es": "Prevén todo el daño que fuera a hacerse a las criaturas que controlas este turno. En vez de eso, tu rival pierde esa cantidad de vidas.",
+  "en": "Prevent all damage that would be dealt to creatures you control this turn. Your opponent loses that much life instead."
  },
  "sabor": {
   "es": "—¡Olé, salero! ¡Viva tu mare! —se atrevió a gritar un andaluz con acento gallego.",

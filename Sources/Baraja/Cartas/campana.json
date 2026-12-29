@@ -12,8 +12,8 @@
  "en": "bell",
  "coste": "3",
  "regla": {
-  "es": "Cada turno suena la campana y viene un vecino 1/1.",
-  "en": "Every turn the bell rings and a 1/1 neighbor comes."
+  "es": "Al comienzo de tu turno, crea una ficha de criatura Vecino 1/1.",
+  "en": "At the beginning of your turn, create a 1/1 Vecino creature token."
  },
  "sabor": {
   "es": "Entre pared y pared / hay una santa mujer, / que con el diente / llama a la gente.",

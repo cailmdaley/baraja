@@ -12,8 +12,8 @@
  "en": "blue",
  "coste": "1A",
  "regla": {
-  "es": "La criatura es azul: tiene +1/+1 y vuela.",
-  "en": "The creature is blue: it has +1/+1 and flies."
+  "es": "Encanta a una criatura.\nLa criatura encantada obtiene +1/+1 y tiene la habilidad de volar.",
+  "en": "Enchant creature\nEnchanted creature gets +1/+1 and has flying."
  },
  "sabor": {
   "es": "El cielo estaba azul y yo estaba desnudo.",

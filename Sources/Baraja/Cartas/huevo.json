@@ -12,8 +12,8 @@
  "en": "egg",
  "coste": "3",
  "regla": {
-  "es": "En tu próximo turno nace algo. Nadie sabe qué.",
-  "en": "On your next turn something hatches. Nobody knows what."
+  "es": "Al comienzo de tu turno, sacrifica este objeto y crea una ficha de una criatura al azar.",
+  "en": "At the beginning of your turn, sacrifice this artifact and create a token of a random creature."
  },
  "sabor": {
   "es": "Vasija blanca / sin puerta ni tranca.",

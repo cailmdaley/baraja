@@ -12,8 +12,8 @@
  "en": "cave",
  "coste": "",
  "regla": {
-  "es": "Da un maná negro.",
-  "en": "Gives one black mana."
+  "es": "Gira este lugar: Agrega un maná negro.",
+  "en": "Tap: Add one black mana."
  },
  "sabor": {
   "es": "Todos murieron o de hambre o ahogados en sus cuevas por la incesante lluvia.",

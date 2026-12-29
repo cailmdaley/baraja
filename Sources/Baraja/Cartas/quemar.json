@@ -15,8 +15,8 @@
  "en": "to burn",
  "coste": "3R",
  "regla": {
-  "es": "Quemas a una criatura de tu rival: le haces cuatro de daño.",
-  "en": "You burn one of your opponent’s creatures: you deal it four damage."
+  "es": "Hace 4 puntos de daño a la criatura objetivo de tu rival.",
+  "en": "Deal 4 damage to target creature an opponent controls."
  },
  "sabor": {
   "es": "Nos quemasteis y sentimos el dolor; probaréis ahora, y os quemaremos, dijeron las ollas.",

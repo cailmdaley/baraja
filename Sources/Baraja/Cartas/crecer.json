@@ -15,8 +15,8 @@
  "en": "to grow",
  "coste": "1V",
  "regla": {
-  "es": "Una criatura tuya crece: tiene +2/+2 para siempre.",
-  "en": "One of your creatures grows: it has +2/+2 for good."
+  "es": "Pon 2 contadores +1/+1 sobre la criatura objetivo que controlas.",
+  "en": "Put two +1/+1 counters on target creature you control."
  },
  "sabor": {
   "es": "Yo soy un hombre sincero / de donde crece la palma.",

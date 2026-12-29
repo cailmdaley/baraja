@@ -11,8 +11,8 @@
  "en": "money",
  "coste": "2",
  "regla": {
-  "es": "El dinero da un maná de cualquier color cada turno.",
-  "en": "Money gives one mana of any color every turn."
+  "es": "Gira este objeto: Agrega un maná de cualquier color.",
+  "en": "Tap: Add one mana of any color."
  },
  "sabor": {
   "es": "Poderoso caballero / es don Dinero.",

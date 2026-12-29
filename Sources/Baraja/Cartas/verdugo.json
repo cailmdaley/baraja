@@ -13,8 +13,8 @@
  "en": "executioner",
  "coste": "4NN",
  "regla": {
-  "es": "Cuando viene, una criatura de tu rival pierde la cabeza: muere.",
-  "en": "When he comes into play, one of your opponent’s creatures loses its head: it dies."
+  "es": "Cuando esta criatura entre, destruye la criatura objetivo de tu rival.",
+  "en": "When this creature enters, destroy target creature an opponent controls."
  },
  "sabor": {
   "es": "La selva se defiende de sus verdugos, y al fin el hombre resulta vencido.",

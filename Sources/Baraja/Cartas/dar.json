@@ -15,8 +15,8 @@
  "en": "to give",
  "coste": "B",
  "regla": {
-  "es": "Una criatura tuya se cansa y le da su fuerza a otra tuya este turno. Robas una carta.",
-  "en": "One of your creatures tires itself out and gives its strength to another of yours this turn. You draw a card."
+  "es": "Gira la criatura objetivo que controlas. Otra criatura objetivo que controlas obtiene +X/+0 hasta el final del turno (X es su fuerza).\nRoba una carta.",
+  "en": "Tap target creature you control. Another target creature you control gets +X/+0 until end of turn (X is its power).\nDraw a card."
  },
  "sabor": {
   "es": "Nunca se cansa de dar, ni se pueden agotar sus misericordias; no nos cansemos nosotros de recibir.",

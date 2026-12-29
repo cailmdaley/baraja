@@ -14,8 +14,8 @@
  "en": "sick",
  "coste": "1N",
  "regla": {
-  "es": "Una criatura está enferma: tiene -2/-2 este turno.",
-  "en": "A creature is sick: it has -2/-2 this turn."
+  "es": "La criatura objetivo obtiene -2/-2 hasta el final del turno.",
+  "en": "Target creature gets -2/-2 until end of turn."
  },
  "sabor": {
   "es": "Yo nací un día / que Dios estuvo enfermo.",

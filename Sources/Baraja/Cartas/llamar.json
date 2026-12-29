@@ -15,8 +15,8 @@
  "en": "to call",
  "coste": "1B",
  "regla": {
-  "es": "Llamas a los vecinos y vienen dos, 1/1.",
-  "en": "You call the neighbors and two come, 1/1."
+  "es": "Crea 2 fichas de criatura Vecino 1/1.",
+  "en": "Create two 1/1 Vecino creature tokens."
  },
  "sabor": {
   "es": "Mi madre se llama Clara / y mi hermana Claridá; / yo me llamo Francamente...",

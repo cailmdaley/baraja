@@ -4,6 +4,7 @@
  "numero": 83,
  "clase": "nombre",
  "tipo": "Objeto",
+ "subtipo": "equipo",
  "genero": "f",
  "formas": [
   "la escoba",
@@ -12,8 +13,8 @@
  "en": "broom",
  "coste": "3",
  "regla": {
-  "es": "Quien tiene la escoba vuela y tiene +2/+1.",
-  "en": "Whoever has the broom flies and has +2/+1."
+  "es": "Al entrar, anéxalo a la criatura objetivo que controlas.\nLa criatura equipada obtiene +2/+1 y tiene la habilidad de volar.\nEquipar 1.",
+  "en": "When this enters, attach it to target creature you control.\nEquipped creature gets +2/+1 and has flying.\nEquip 1."
  },
  "sabor": {
   "es": "Cuando la bruja vio aquello, tomó una escoba, se montó en ella y echó a volar.",

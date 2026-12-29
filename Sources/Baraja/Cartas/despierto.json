@@ -14,8 +14,8 @@
  "en": "awake",
  "coste": "1V",
  "regla": {
-  "es": "Una criatura tuya está despierta: se levanta y tiene +2/+2 este turno. Robas una carta.",
-  "en": "One of your creatures is awake: it untaps and gets +2/+2 this turn. You draw a card."
+  "es": "Endereza la criatura objetivo que controlas. Obtiene +2/+2 hasta el final del turno.\nRoba una carta.",
+  "en": "Untap target creature you control. It gets +2/+2 until end of turn.\nDraw a card."
  },
  "sabor": {
   "es": "Decir que sueño es engaño: / Bien sé que despierto estoy.",

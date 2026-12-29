@@ -12,8 +12,8 @@
  "en": "storm",
  "coste": "2AA",
  "regla": {
-  "es": "Todas las criaturas vuelven a la mano de su dueño. Robas una carta.",
-  "en": "All creatures go back to their owners’ hands. You draw a card."
+  "es": "Devuelve todas las criaturas a la mano de sus propietarios.\nRoba una carta.",
+  "en": "Return all creatures to their owners’ hands.\nDraw a card."
  },
  "sabor": {
   "es": "Voy bajo tempestades y tormentas / ciego de ensueño y loco de armonía.",

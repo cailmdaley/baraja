@@ -12,8 +12,8 @@
  "en": "forest",
  "coste": "",
  "regla": {
-  "es": "Da un maná verde.",
-  "en": "Gives one green mana."
+  "es": "Gira este lugar: Agrega un maná verde.",
+  "en": "Tap: Add one green mana."
  },
  "sabor": {
   "es": "¡Oh bosques y espesuras, / plantadas por la mano del Amado! ... Decid si por vosotros ha pasado.",

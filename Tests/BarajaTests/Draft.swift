@@ -32,6 +32,9 @@ private func anotada(_ l: String, _ clase: String, _ t: Date, _ bien: Bool = tru
         #expect(d.vocabulario.count == 43)
         while !d.acabado {
             #expect(d.sobre.count == Draft.porSobre - (d.vez - 1) && Set(d.sobre).count == d.sobre.count)
+            // Packs are ordered by rarity descending (mythic/rare -> uncommon -> common).
+            let rarezas = d.sobre.map { carta($0).rareza.rawValue }
+            #expect(rarezas == rarezas.sorted(by: >), "pack not sorted by rarity: \(d.sobre)")
             if d.vez == 1 { antes = d.sobre } else if d.vez == 9 { #expect(Set(d.sobre).isSubset(of: antes)) }
             d.toma(d.sugiere(cat, col.medidas), gastada: s % 2 == 0, cat, col.medidas, m)
         }

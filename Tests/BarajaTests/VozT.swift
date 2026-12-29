@@ -11,6 +11,7 @@ import Testing
     #expect(Lengua.hablado("Nuestras vidas son los ríos / que van a dar en la mar, / que es el morir.") == "Nuestras vidas son los ríos, que van a dar en la mar, que es el morir.")
     #expect(Lengua.hablado("—Yo sé quién soy —respondió don Quijote.") == "Yo sé quién soy, respondió don Quijote.")
     #expect(Lengua.hablado("La criatura es blanca: tiene +2/+2 y vigila (ataca sin cansarse).") == "La criatura es blanca: tiene más dos, más dos y vigila, ataca sin cansarse.")
+    #expect(Lengua.hablado("Encanta a una criatura.\nLa criatura encantada obtiene +X/+0, donde X es 2.") == "Encanta a una criatura. La criatura encantada obtiene más equis, más cero, donde equis es dos.")
 }
 /// Rendered into memory: nothing reaches the speakers.
 @Test func anotherSentenceCutsTheFirstOffWithoutAClick() throws {

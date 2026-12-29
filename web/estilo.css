@@ -110,6 +110,7 @@ html[lang=es] .en, html[lang=en] .es { display: none !important }
 .caben { display: grid; gap: calc(7 * var(--u)); padding: calc(5 * var(--u)) 0 }
 .caben > * { font-size: calc(19 * var(--u) * var(--letra)); line-height: 1.17; text-align: center; text-wrap: balance }
 .caben hr { width: calc(90 * var(--u)); border: 0; border-top: calc(1 * var(--u)) solid #2a1c1755; margin: auto }
+.caben .regla .nota { font-style: italic; opacity: .82; font-size: .92em }
 .caben .sabor { font-style: italic; font-size: calc(17.5 * var(--u) * var(--letra)) }
 .caben .fuente { font-size: calc(12.5 * var(--u) * var(--letra)); opacity: .72; padding: 0 calc(30 * var(--u)) }
 .caben button[lang=en] { color: var(--granate) }

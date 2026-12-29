@@ -4,12 +4,13 @@
  "numero": 8,
  "clase": "adverbio",
  "tipo": "Adverbio",
+ "subtipo": "aura",
  "formas": [],
  "en": "never",
  "coste": "2B",
  "regla": {
-  "es": "Una criatura nunca ataca ni bloquea.",
-  "en": "A creature never attacks or blocks."
+  "es": "Encanta a una criatura.\nLa criatura encantada no puede atacar ni bloquear.",
+  "en": "Enchant creature\nEnchanted creature can’t attack or block."
  },
  "sabor": {
   "es": "Cuando las ranas críen pelos y los sapos orejas.",

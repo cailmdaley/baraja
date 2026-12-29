@@ -13,8 +13,8 @@
  "en": "bat",
  "coste": "3N",
  "regla": {
-  "es": "El murciélago vuela y bebe sangre: ganas tanta vida como daño hace.",
-  "en": "The bat flies and drinks blood: you gain as much life as the damage it deals."
+  "es": "Vuela, vínculo vital (El daño que haga esta criatura también te hace ganar esa cantidad de vidas.)",
+  "en": "Flying, lifelink (Damage dealt by this creature also causes you to gain that much life.)"
  },
  "sabor": {
   "es": "Y luego otra vez en la casa de los murciélagos, que no había más que murciélagos dentro...",

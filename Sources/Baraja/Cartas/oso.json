@@ -13,8 +13,8 @@
  "en": "bear",
  "coste": "2V",
  "regla": {
-  "es": "El oso viene dormido. Se despierta en tu próximo turno.",
-  "en": "The bear comes asleep. It wakes up on your next turn."
+  "es": "Esta criatura entra girada.",
+  "en": "This creature enters tapped."
  },
  "sabor": {
   "es": "El hombre es como el oso, mientras más feo más hermoso.",

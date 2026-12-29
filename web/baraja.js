@@ -103,12 +103,17 @@ async function anima(q, fuerza = 1, dura = 2100) {
 
 /** One card. Open, its texts turn into English when tapped. */
 function carta(c, abierta = false) {
-  // Verses are printed with a bar between them; here each gets its line.
-  const versos = s => s.split(' / ').flatMap((v, i) => i ? [h('br'), v] : [v])
+  // Verses are printed with a bar between them; rules separate abilities with newlines and italicize reminder text in parentheses.
+  const versos = (s, cl) => s.split(/\n| \/ /).flatMap((v, i) => {
+    const partes = cl === 'regla'
+      ? v.split(/(\([^)]*\))/).filter(Boolean).map(p => p.startsWith('(') && p.endsWith(')') ? h('em.nota', {}, p) : p)
+      : [v]
+    return i ? [h('br'), ...partes] : partes
+  })
   const texto = (cl, t) => {
     if (!t.es) return null
-    if (!abierta) return h('p.' + cl, { lang: 'es' }, versos(t.es))
-    const e = h('button.' + cl, { type: 'button', lang: 'es', onclick() { const en = e.lang === 'es'; e.lang = en ? 'en' : 'es'; e.replaceChildren(...versos(en ? t.en : t.es)); ajusta(e.closest('.carta')) } }, versos(t.es))
+    if (!abierta) return h('p.' + cl, { lang: 'es' }, versos(t.es, cl))
+    const e = h('button.' + cl, { type: 'button', lang: 'es', onclick() { const en = e.lang === 'es'; e.lang = en ? 'en' : 'es'; e.replaceChildren(...versos(en ? t.en : t.es, cl)); ajusta(e.closest('.carta')) } }, versos(t.es, cl))
     return e
   }
   return h('article.carta', { 'data-color': c.color, 'data-rareza': c.rareza, lang: 'es' }, h('div.tabla-carta', {},
@@ -194,11 +199,11 @@ $('#otra').addEventListener('click', () => pon(dicho + 1))
 // ---------------------------------------------------------------- the album
 
 const mundos = {
-  blanco: { m: 'B', es: 'el pueblo', en: 'the village', pal: ['Gente, familia, trabajo, casas, leyes, pan', 'People, family, work, houses, law, bread'], hace: ['Muchas criaturas pequeñas, vida y protección', 'Many small creatures, healing, protection'], adj: 'vigila' },
-  azul: { m: 'A', es: 'el mar', en: 'the sea', pal: ['Agua, cielo, viajes, preguntas, libros, sueño', 'Water, sky, travel, questions, books, sleep'], hace: ['Robar cartas, volar, mandar cosas de vuelta a casa', 'Drawing cards, flying, sending things home'], adj: 'vuela' },
-  negro: { m: 'N', es: 'la noche', en: 'the night', pal: ['Muerte, hambre, deudas, robos, miedo', 'Death, hunger, debts, theft, fear'], hace: ['Matar, robarle al otro, volver de la tumba', 'Killing, stealing, coming back'], adj: 'da miedo' },
-  rojo: { m: 'R', es: 'el fuego', en: 'the fire', pal: ['Rabia, amor, música, fiestas, guerra', 'Anger, love, music, parties, war'], hace: ['Daño, prisas y riesgo', 'Damage, speed, risk'], adj: 'golpea primero' },
-  verde: { m: 'V', es: 'el campo', en: 'the country', pal: ['Animales, plantas, comida, crecer', 'Animals, plants, food, growing'], hace: ['Criaturas grandes que crecen y se comen a las otras', 'Big creatures that grow, and eat the others'], adj: 'arrolla' },
+  blanco: { m: 'B', es: 'el pueblo', en: 'the village', pal: ['Gente, familia, trabajo, casas, leyes, pan', 'People, family, work, houses, law, bread'], hace: ['Muchas criaturas pequeñas, vida y protección', 'Many small creatures, healing, protection'], adj: 'vigilancia' },
+  azul: { m: 'A', es: 'el mar', en: 'the sea', pal: ['Agua, cielo, viajes, preguntas, libros, sueño', 'Water, sky, travel, questions, books, sleep'], hace: ['Robar cartas, volar, devolver criaturas a la mano', 'Drawing cards, flying, bouncing creatures'], adj: 'vuela' },
+  negro: { m: 'N', es: 'la noche', en: 'the night', pal: ['Muerte, hambre, deudas, robos, miedo', 'Death, hunger, debts, theft, fear'], hace: ['Destruir, robarle al otro, regresar del cementerio', 'Destroying, stealing, returning from the graveyard'], adj: 'amedrentar' },
+  rojo: { m: 'R', es: 'el fuego', en: 'the fire', pal: ['Rabia, amor, música, fiestas, guerra', 'Anger, love, music, parties, war'], hace: ['Daño, prisa y riesgo', 'Damage, haste, risk'], adj: 'daña primero' },
+  verde: { m: 'V', es: 'el campo', en: 'the country', pal: ['Animales, plantas, comida, crecer', 'Animals, plants, food, growing'], hace: ['Criaturas grandes que crecen y devoran a las demás', 'Big creatures that grow and devour the rest'], adj: 'arrolla' },
 }
 const estantes = [
   ...Object.entries(mundos).map(([k, m]) => ({ k, m: m.m, n: [m.es, m.es], d: [m.pal[0] + '.', `${m.en[0].toUpperCase() + m.en.slice(1)}. ${m.pal[1]}.`] })),
@@ -322,7 +327,7 @@ $('#gramatica').append(...[
 const retos = [
   { a: 'La loba y el perro', o: ['muerde', 'muerden'], b: 'al gigante.', bien: 1, si: ['Muerden los dos: cinco de daño. El gigante cae cuan largo es.', 'Both bite: five damage. The giant comes down, all of him.'], no: ['«Muerde» es de uno solo, y aquí muerden dos.', '“Muerde” is one biter, and here there are two.'] },
   { a: 'El caballero', o: ['es', 'está'], b: 'muerto.', bien: 1, si: ['Pues ya está. Muerto, pero con «estar»: así de optimista es el español.', 'And so he is. Dead takes “estar”, the verb for passing states: Spanish is an optimist.'], no: ['Con «es» no. Se está muerto, aunque sea para rato.', 'Not with “es”. In Spanish being dead is a state, however long it lasts.'] },
-  { a: 'La abuela es', o: ['rojo', 'roja'], b: '.', bien: 1, si: ['Tiene +1/+1 y golpea primero. Cuidado con la abuela.', 'She has +1/+1 and strikes first. Watch out for the grandmother.'], no: ['«Rojo» no concuerda con «la abuela».', '“Rojo” is masculine, and “la abuela” isn’t.'] },
+  { a: 'La abuela es', o: ['rojo', 'roja'], b: '.', bien: 1, si: ['Obtiene +1/+1 y daña primero. Cuidado con la abuela.', 'She gets +1/+1 and has first strike. Watch out for the grandmother.'], no: ['«Rojo» no concuerda con «la abuela».', '“Rojo” is masculine, and “la abuela” isn’t.'] },
   { a: 'Si la bruja ataca, el oso', o: ['lo', 'la'], b: 'muerde.', bien: 1, si: ['Cuatro de daño, en cuanto a la bruja se le ocurra atacar.', 'Four damage, as soon as the witch thinks of attacking.'], no: ['Con «lo», el oso muerde a otro. La bruja es «la».', 'With “lo” the bear bites somebody else. The witch is “la”.'] },
 ]
 function reta(i) {
@@ -338,8 +343,8 @@ function reta(i) {
 }
 // A question, four cards, and clues that fit only one of them, in the game's own words.
 const acertijos = [
-  { q: '¿Quién ataca?', p: 'Se dice «el», no «la». Es más fuerte que la loba.', en: 'You say “el”, not “la”. It’s stronger than the she-wolf.', c: ['gato', 'loba', 'oso', 'gaviota'], b: 'oso', si: ['El oso. Ya duerme, que es lo suyo.', 'The bear. He is asleep now, which suits him.'] },
-  { q: '¿Qué tienes?', p: 'Vuela. No es de color rojo.', en: 'It flies. Its color isn’t red.', c: ['dragón', 'murciélago', 'bruja', 'bailaora'], b: 'murciélago', si: ['El murciélago. Tu rival lo tira, y tú robas una carta.', 'The bat. Your rival discards it, and you draw a card.'] },
+  { q: '¿Quién ataca?', p: 'Se dice «el», no «la». Es más fuerte que la loba.', en: 'You say “el”, not “la”. It’s stronger than the she-wolf.', c: ['gato', 'loba', 'oso', 'gaviota'], b: 'oso', si: ['El oso. Queda girado y no se endereza en su próximo turno.', 'The bear. It’s tapped and won’t untap on its next turn.'] },
+  { q: '¿Qué tienes?', p: 'Vuela. No es de color rojo.', en: 'It flies. Its color isn’t red.', c: ['dragón', 'murciélago', 'bruja', 'bailaora'], b: 'murciélago', si: ['El murciélago. Tu rival lo descarta, y tú robas una carta.', 'The bat. Your rival discards it, and you draw a card.'] },
 ]
 function acierta(i) {
   const a = acertijos[i % acertijos.length], sale = h('p.sale', { 'aria-live': 'polite' })

@@ -13,8 +13,8 @@
  "en": "octopus",
  "coste": "6AA",
  "regla": {
-  "es": "Cuando viene, abraza a todas las criaturas de tu rival, que duermen durante su próximo turno.",
-  "en": "When it comes into play, it hugs all your opponent’s creatures, and they sleep through their next turn."
+  "es": "Cuando esta criatura entre, gira todas las criaturas de tu rival. No se enderezan durante el próximo paso de enderezar de su controlador.",
+  "en": "When this creature enters, tap all creatures your opponent controls. They don’t untap during their controller’s next untap step."
  },
  "sabor": {
   "es": "Más complicado que calzoncillos de pulpo.",

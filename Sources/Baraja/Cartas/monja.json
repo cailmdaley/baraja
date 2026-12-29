@@ -13,8 +13,8 @@
  "en": "nun",
  "coste": "1B",
  "regla": {
-  "es": "Cuando ganas vida, la monja crece: +1/+1.",
-  "en": "When you gain life, the nun grows: +1/+1."
+  "es": "Siempre que ganes vidas, pon un contador +1/+1 sobre esta criatura.",
+  "en": "Whenever you gain life, put a +1/+1 counter on this creature."
  },
  "sabor": {
   "es": "Yo no estudio para escribir... sino solo por ver si con estudiar ignoro menos.",

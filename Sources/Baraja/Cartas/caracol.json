@@ -13,8 +13,8 @@
  "en": "snail",
  "coste": "V",
  "regla": {
-  "es": "Cada turno el caracol crece un poco: +1/+1.",
-  "en": "Every turn the snail grows a little: +1/+1."
+  "es": "Al comienzo de tu turno, pon un contador +1/+1 sobre esta criatura.",
+  "en": "At the beginning of your turn, put a +1/+1 counter on this creature."
  },
  "sabor": {
   "es": "Ante el bosque sombrío / el caracol se aterra. / Quiere gritar. No puede.",

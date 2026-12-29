@@ -8,8 +8,8 @@
  "en": "goodbye",
  "coste": "A",
  "regla": {
-  "es": "Una criatura vuelve a la mano de su dueño.",
-  "en": "A creature goes back to its owner’s hand."
+  "es": "Devuelve la criatura objetivo a la mano de su propietario.",
+  "en": "Return target creature to its owner’s hand."
  },
  "sabor": {
   "es": "La mano helada de la muerte siento... / Adiós: ni amor ni compasión te pido...",

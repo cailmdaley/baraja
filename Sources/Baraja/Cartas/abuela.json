@@ -13,8 +13,8 @@
  "en": "grandmother",
  "coste": "2B",
  "regla": {
-  "es": "Cuando viene, te da sopa: ganas tres vidas.",
-  "en": "When she comes into play, she gives you soup: you gain three lives."
+  "es": "Cuando esta criatura entre, ganas 3 vidas.",
+  "en": "When this creature enters, you gain 3 life."
  },
  "sabor": {
   "es": "Lux canta. Lidé corre. Palemón anda en zancos. / Todos ríen... La abuela demándales sosiego.",

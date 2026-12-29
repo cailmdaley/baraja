@@ -82,18 +82,18 @@ struct Leccion: Identifiable, Equatable {
         nuevo: "Everything you do costs *maná*, and places give it. You can go to one place each turn. Tap a place in your hand: they have no cost.")
     static let hueco = Leccion("hueco", magic: "Casting is saying it. Fill each gap with the form that agrees. A mistake never costs you the card.",
         nuevo: "To play a card you say its sentence. Fill each gap with the word that fits. If you get it wrong you’re told why, and you never lose the card.")
-    static let criatura = Leccion("criatura", magic: "The lit cards are the ones you can pay for. Creatures are creatures: strength / toughness, and they can’t attack the turn they come.",
-        nuevo: "The lit cards are the ones you can pay for now. Tap an animal or a person: it comes to your side and fights for you. On *2/3*, the 2 is how hard it hits and the 3 is how much it takes to kill it.")
+    static let criatura = Leccion("criatura", magic: "The lit cards are the ones you can pay for. Creatures are creatures: power / toughness, and they have summoning sickness.",
+        nuevo: "The lit cards are the ones you can pay for now. Tap an animal or a person: it enters on your side and fights for you. On *2/3*, the 2 is its power (damage dealt) and the 3 is its toughness (damage to destroy it).")
     static let atacar = Leccion("atacar", magic: "Tap creatures to declare attackers. One attack a turn; attackers tap, blocks are the rival’s.",
-        nuevo: "This one arrived on an earlier turn, so it can attack. Tap it. If nobody stops it, your rival loses as many lives as its first number. After attacking it rests, and can’t defend you until your next turn.")
-    static let fin = Leccion("fin", magic: "Nothing more to do: end the turn.", nuevo: "Nothing more you can do now. End your turn with the button: your rival plays, and then you draw a card and your places give *maná* again.")
+        nuevo: "This one entered on an earlier turn, so it can attack. Tap it. If unblocked, your rival loses life equal to its power. Attacking taps it, so it can’t block until your next turn.")
+    static let fin = Leccion("fin", magic: "Nothing more to do: end the turn.", nuevo: "Nothing more you can do now. End your turn with the button: your rival plays, and on your next turn you untap everything and draw a card.")
     static let escucha = Leccion("escucha", "Your rival speaks too. Tap the sentence for its English, and *Sigue* to see it happen.")
     static let bloquear = Leccion("bloquear", magic: "Blocks: tap your creature, then the attacker. Several can block the same one.",
         nuevo: "You’re being attacked. Tap one of your creatures to put it in the way: they hit each other, and one that takes as much damage as its second number dies. Or tap *No bloqueo* and lose lives instead.")
     static let pila = Leccion("pila", magic: "The stack: answer with a quick card (*Pero antes…*), or tap *Vale* to resolve. Last said happens first. The game stops only when you can act.",
         nuevo: "Before your rival’s sentence comes true, you can interrupt with a quick card (*Pero antes…*)—yours happens first. Or tap *Vale* to let it happen.")
     static let antesDeBloquear = Leccion("antesDeBloquear", magic: "After attackers, before blocks: flash in a blocker or play an instant, or tap *A bloquear*.",
-        nuevo: "An attack is coming. Before you choose blockers, you can play a quick card—even a creature that comes at any time to block. Or tap *A bloquear*.")
+        nuevo: "An attack is coming. Before you declare blockers, you can cast an instant or a creature with flash (*destello*) to block. Or tap *A bloquear*.")
     static let antesDeGolpes = Leccion("antesDeGolpes", magic: "After blocks, before damage: play a combat trick or instant, or tap *Nada* for damage.",
         nuevo: "Before the blows land, you can still say something quick to change how the fight ends. If you’d rather keep it, tap *Nada*.")
     static let finRival = Leccion("finRival", magic: "Your rival’s end step: flash in a creature or play an instant with open mana, or tap *Mi turno*.",
@@ -121,10 +121,10 @@ struct Leccion: Identifiable, Equatable {
         let c = e.jugables.filter { e.cat[$0].tipo == .Verbo }.min().map { e.cat[$0] }, n = c.map { "*\($0.carta.titulo)*" } ?? "It"
         let que = c.map { !$0.conSujeto ? "something you do yourself" : $0.objetivo == .rival ? "something one of your creatures does to one of your rival’s" : "something one of your creatures does" } ?? ""
         return Leccion("unVerbo", magic: "\(n) is a verb: a sorcery, \(que). It isn’t an attack, so nobody taps.",
-            nuevo: "\(n) is a verb: \(que). It isn’t an attack: nobody can block it and nobody gets tired. It happens once, and then the card is gone. Tap the card to try it.")
+            nuevo: "\(n) is a verb: \(que). It isn’t an attack, so nobody blocks or taps. It resolves once and goes to the graveyard. Tap the card to try it.")
     }
-    static let adjetivo = Leccion("adjetivo", magic: "Adjectives with *ser* are auras; with *estar* they’re instants you can play on the stack too.", nuevo: "An adjective changes a creature. With *es* it’s for good; with *está* it’s only for this turn, and you can say it at any time.")
-    static let objeto = Leccion("objeto", magic: "Things are artifacts. A dropped sword stays: another creature can pick it up for 1.", nuevo: "Things help whoever has them, or you. Hold the card to read what this one does.")
+    static let adjetivo = Leccion("adjetivo", magic: "Adjectives with *ser* are auras; with *estar* they’re instants you can cast on the stack too.", nuevo: "An adjective changes a creature. With *es* it’s an aura that stays on it; with *está* it’s an instant you can cast at any time.")
+    static let objeto = Leccion("objeto", magic: "Things are artifacts. Equipment stays on the battlefield when its creature dies: Equip 1.", nuevo: "Things are artifacts that help a creature or you. Hold the card to read its rules.")
     static let idea = Leccion("idea", magic: "Ideas are enchantments and sorceries.", nuevo: "Ideas change the whole table, or how a creature feels. Hold the card to read what this one does.")
     static let pregunta = Leccion("pregunta", "A question gets an answer in clues. Understand it, and you get what you asked for.")
     static let leer = Leccion("leer", "Hold any card to read it, in your hand or on the table. Tap its text for the English.")

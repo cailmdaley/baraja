@@ -13,8 +13,8 @@
  "en": "tree",
  "coste": "1V",
  "regla": {
-  "es": "El árbol no ataca. Da un maná verde y, cada turno, fruta: ganas una vida.",
-  "en": "The tree doesn’t attack. It gives one green mana and, every turn, fruit: you gain one life."
+  "es": "Defensor (Esta criatura no puede atacar.)\nGira esta criatura: Agrega un maná verde.\nAl comienzo de tu turno, ganas 1 vida.",
+  "en": "Defender (This creature can’t attack.)\nTap: Add one green mana.\nAt the beginning of your turn, you gain 1 life."
  },
  "sabor": {
   "es": "En el morado foro episcopal / eres el Árbol del bien y del mal.",

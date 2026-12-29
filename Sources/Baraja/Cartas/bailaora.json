@@ -13,8 +13,8 @@
  "en": "flamenco dancer",
  "coste": "2RR",
  "regla": {
-  "es": "La bailaora es rápida. Cuando ataca, baila, y todas las criaturas que atacan tienen +2/+0 este turno.",
-  "en": "The dancer is fast. When she attacks, she dances, and all the attacking creatures have +2/+0 this turn."
+  "es": "Prisa.\nSiempre que esta criatura ataque, las criaturas atacantes obtienen +2/+0 hasta el final del turno.",
+  "en": "Haste.\nWhenever this creature attacks, attacking creatures get +2/+0 until end of turn."
  },
  "sabor": {
   "es": "Ruido de cantares, de castañuelas, de risas, de voces, de silbidos y de guitarras...",

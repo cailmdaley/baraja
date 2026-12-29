@@ -13,8 +13,8 @@
  "en": "giant",
  "coste": "5R",
  "regla": {
-  "es": "Cuando viene, pisa a una criatura de tu rival: le hace dos de daño.",
-  "en": "When he comes into play, he steps on one of your opponent’s creatures: he deals it two damage."
+  "es": "Cuando esta criatura entre, hace 2 puntos de daño a la criatura objetivo de tu rival.",
+  "en": "When this creature enters, it deals 2 damage to target creature an opponent controls."
  },
  "sabor": {
   "es": "Aquellos que allí se parecen no son gigantes, sino molinos de viento.",

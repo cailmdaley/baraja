@@ -14,8 +14,8 @@
  "en": "dead",
  "coste": "3NN",
  "regla": {
-  "es": "Una criatura está muerta.",
-  "en": "A creature is dead."
+  "es": "Destruye la criatura objetivo.",
+  "en": "Destroy target creature."
  },
  "sabor": {
   "es": "¿Mi secreto? Te lo diré al oído: / ¡estoy enamorado de una muerta!",

@@ -14,8 +14,8 @@
  "en": "black",
  "coste": "1N",
  "regla": {
-  "es": "La criatura es negra: tiene +1/+1 y da miedo (solo la bloquean criaturas negras).",
-  "en": "The creature is black: it has +1/+1 and is frightening (only black creatures can block it)."
+  "es": "Encanta a una criatura.\nLa criatura encantada obtiene +1/+1 y tiene amedrentar (solo la bloquean criaturas negras).",
+  "en": "Enchant creature\nEnchanted creature gets +1/+1 and has fear (can’t be blocked except by black creatures)."
  },
  "sabor": {
   "es": "De noche todos los gatos son negros.",

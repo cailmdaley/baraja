@@ -13,8 +13,8 @@
  "en": "wild boar",
  "coste": "4VV",
  "regla": {
-  "es": "El jabalí arrolla: el daño que sobra llega a tu rival.",
-  "en": "The boar tramples: the damage left over gets through to your opponent."
+  "es": "Arrolla (Esta criatura puede hacer el daño de combate sobrante a tu rival.)",
+  "en": "Trample (This creature can deal excess combat damage to your opponent.)"
  },
  "sabor": {
   "es": "Sus horribles colmillos aguzaba / un jabalí en el tronco de una encina.",

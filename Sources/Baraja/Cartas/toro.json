@@ -13,8 +13,8 @@
  "en": "bull",
  "coste": "3R",
  "regla": {
-  "es": "El toro arrolla. Cuando ataca, embiste: tiene +2/+0 este turno.",
-  "en": "The bull tramples. When it attacks, it charges: it has +2/+0 this turn."
+  "es": "Arrolla.\nSiempre que esta criatura ataque, obtiene +2/+0 hasta el final del turno.",
+  "en": "Trample.\nWhenever this creature attacks, it gets +2/+0 until end of turn."
  },
  "sabor": {
   "es": "Yo soy toro en mi rodeo / y torazo en rodeo ajeno.",

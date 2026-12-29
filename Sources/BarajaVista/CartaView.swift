@@ -121,23 +121,29 @@ public struct CartaView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 5)).overlay(RoundedRectangle(cornerRadius: 5).stroke(tinta, lineWidth: 3))
 
             HStack {
-                Text(c.lineaTipo).font(Letra.titulo(15)).foregroundStyle(tinta)
+                Text(c.lineaTipo).font(Letra.titulo(15)).foregroundStyle(tinta).lineLimit(1).minimumScaleFactor(0.8)
                 Spacer()
                 Rectangle().fill(Marco.rareza(c.rareza)).overlay(Rectangle().stroke(tinta, lineWidth: 1.6)).frame(width: 11, height: 11).rotationEffect(.degrees(45))
             }
             .padding(.horizontal, 13).frame(height: 27).background(cinta)
 
-            VStack(spacing: 8) {
+            let rTexto = regla ? c.regla.en : c.regla.es
+            let peso = rTexto.count + (oculta ? 0 : c.sabor.es.count + (c.sabor.fuente == nil ? 0 : 25))
+            let saltos = rTexto.filter { $0 == "\n" }.count + (oculta ? 0 : c.sabor.es.filter { $0 == "/" }.count)
+            let tamRegla: CGFloat = (peso > 180 || saltos >= 3) ? 14.2 : (peso > 125 || saltos >= 2) ? 16 : 18.5
+            let tamSabor: CGFloat = (peso > 180 || saltos >= 3) ? 13 : (peso > 125 || saltos >= 2) ? 14.5 : 16.5
+            let espacio: CGFloat = (peso > 180 || saltos >= 3) ? 3.5 : (peso > 125 || saltos >= 2) ? 4.5 : 7
+            VStack(spacing: espacio) {
                 Spacer(minLength: 0)
-                texto(c.regla, regla, Letra.texto(19)).onTapGesture { if interactiva { withAnimation(.snappy) { regla.toggle() } } }
+                textoRegla(regla, tamRegla).onTapGesture { if interactiva { withAnimation(.snappy) { regla.toggle() } } }
                 if !oculta {
                 if !c.sabor.es.isEmpty { Rectangle().fill(tinta.opacity(0.3)).frame(width: 90, height: 1) }
-                texto(c.sabor, sabor, Letra.cursiva(17)).onTapGesture { if interactiva { withAnimation(.snappy) { sabor.toggle() } } }
-                if let f = c.sabor.fuente { Text(f).font(Letra.texto(12)).foregroundStyle(tinta.opacity(0.65)).lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, c.fuerza == nil ? 0 : 30) }
+                textoSabor(sabor, tamSabor).onTapGesture { if interactiva { withAnimation(.snappy) { sabor.toggle() } } }
+                if let f = c.sabor.fuente { Text(f).font(Letra.texto(11.5)).foregroundStyle(tinta.opacity(0.65)).lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, c.fuerza == nil ? 0 : 32) }
                 }
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, 14).padding(.bottom, c.fuerza == nil ? 0 : 6).frame(width: 328).frame(maxHeight: .infinity)
+            .padding(.horizontal, 13).padding(.vertical, 3).padding(.bottom, c.fuerza == nil ? 2 : 7).frame(width: 328).frame(maxHeight: .infinity)
             .background(cinta)
             .overlay(alignment: .bottomTrailing) {
                 if let f = c.fuerza, let r = c.resistencia {
@@ -161,18 +167,60 @@ public struct CartaView: View {
         RoundedRectangle(cornerRadius: 5).fill(ImagePaint(image: Image(decorative: Marco.muro("yeso"), scale: 2))).overlay(RoundedRectangle(cornerRadius: 5).stroke(tinta, lineWidth: 2.4))
     }
 
-    /// The Spanish, with its own word hidden if it has to be remembered, and every third word faint on a worn copy.
-    private func escrito(_ s: String) -> AttributedString {
-        let s = oculta && s == c.regla.es ? c.reglaTapada : s
-        guard c.gastada == true else { return AttributedString(s) }
-        return s.split(separator: " ").enumerated().reduce(into: AttributedString()) { r, x in
-            var w = AttributedString((x.offset > 0 ? " " : "") + x.element)
-            if x.offset % 3 == 1 { w.foregroundColor = tinta.opacity(0.13) }
-            r += w
+    /// Renders rules text with Magic-style italicized reminder text in parentheses and paragraph breaks.
+    private func textoRegla(_ en: Bool, _ tam: CGFloat) -> some View {
+        let bruto = en ? c.regla.en : (oculta ? c.reglaTapada : c.regla.es)
+        let color = en ? Color(pigmento: "granate") : tinta
+        let parrafos = bruto.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
+        return VStack(spacing: max(2.5, tam * 0.22)) {
+            ForEach(Array(parrafos.enumerated()), id: \.offset) { _, p in
+                Text(formateaRegla(p, tam: tam, color: color, gastar: !en && c.gastada == true))
+                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            }
         }
+        .contentShape(Rectangle()).id(en).transition(.opacity)
     }
-    private func texto(_ t: Texto, _ en: Bool, _ f: Font) -> some View {
-        Text(en ? AttributedString(t.en) : escrito(t.es)).font(f).foregroundStyle(en ? Color(pigmento: "granate") : tinta).multilineTextAlignment(.center)
+    private func formateaRegla(_ s: String, tam: CGFloat, color: Color, gastar: Bool) -> AttributedString {
+        var out = AttributedString(), nota = false, idx = 0, buf = ""
+        func vuelca() {
+            guard !buf.isEmpty else { return }
+            let f = nota ? Letra.cursiva(tam * 0.92) : Letra.texto(tam)
+            let base = nota ? color.opacity(0.8) : color
+            if gastar {
+                var i = buf.startIndex
+                while i < buf.endIndex {
+                    let esEsp = buf[i].isWhitespace
+                    var j = buf.index(after: i)
+                    while j < buf.endIndex && buf[j].isWhitespace == esEsp { j = buf.index(after: j) }
+                    var seg = AttributedString(buf[i..<j]); seg.font = f
+                    if !esEsp { seg.foregroundColor = idx % 3 == 1 ? tinta.opacity(0.13) : base; idx += 1 }
+                    else { seg.foregroundColor = base }
+                    out += seg; i = j
+                }
+            } else {
+                var seg = AttributedString(buf); seg.font = f; seg.foregroundColor = base
+                out += seg
+            }
+            buf = ""
+        }
+        for ch in s {
+            if ch == "(", !nota { vuelca(); nota = true; buf.append(ch) }
+            else if ch == ")", nota { buf.append(ch); vuelca(); nota = false }
+            else { buf.append(ch) }
+        }
+        vuelca(); return out
+    }
+    private func textoSabor(_ en: Bool, _ tam: CGFloat) -> some View {
+        let s = en ? c.sabor.en : c.sabor.es
+        let attr: AttributedString = {
+            guard !en, c.gastada == true else { return AttributedString(s) }
+            return s.split(separator: " ").enumerated().reduce(into: AttributedString()) { r, x in
+                var w = AttributedString((x.offset > 0 ? " " : "") + x.element)
+                if x.offset % 3 == 1 { w.foregroundColor = tinta.opacity(0.13) }
+                r += w
+            }
+        }()
+        return Text(attr).font(Letra.cursiva(tam)).foregroundStyle(en ? Color(pigmento: "granate") : tinta).multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true).contentShape(Rectangle()).id(en).transition(.opacity)
     }
 

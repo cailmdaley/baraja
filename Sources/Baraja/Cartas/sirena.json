@@ -13,8 +13,8 @@
  "en": "mermaid, siren",
  "coste": "3A",
  "regla": {
-  "es": "Cuando ataca, canta, y una criatura de tu rival duerme durante su próximo turno.",
-  "en": "When she attacks, she sings, and one of your opponent’s creatures sleeps through its next turn."
+  "es": "Siempre que esta criatura ataque, gira una criatura de tu rival. No se endereza durante el próximo paso de enderezar de su controlador.",
+  "en": "Whenever this creature attacks, tap a creature an opponent controls. It doesn’t untap during its controller’s next untap step."
  },
  "sabor": {
   "es": "¡Sirena, cómo turba tu voz engañadora!",

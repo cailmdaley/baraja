@@ -12,8 +12,8 @@
  "en": "key",
  "coste": "1",
  "regla": {
-  "es": "La llave abre una puerta y pasa una criatura tuya: este turno nadie la puede bloquear. Robas una carta.",
-  "en": "The key opens a door and one of your creatures gets through: nobody can block it this turn. You draw a card."
+  "es": "La criatura objetivo que controlas no puede ser bloqueada este turno.\nRoba una carta.",
+  "en": "Target creature you control can’t be blocked this turn.\nDraw a card."
  },
  "sabor": {
   "es": "Si llegan, la puerta se abrirá sin llave.",

@@ -13,8 +13,8 @@
  "en": "teacher",
  "coste": "2A",
  "regla": {
-  "es": "Cuando viene, te enseña algo: robas una carta.",
-  "en": "When he comes into play, he teaches you something: you draw a card."
+  "es": "Cuando esta criatura entre, roba una carta.",
+  "en": "When this creature enters, draw a card."
  },
  "sabor": {
   "es": "Pasa más hambre que un maestro de escuela.",

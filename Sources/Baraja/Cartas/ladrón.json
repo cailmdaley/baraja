@@ -13,8 +13,8 @@
  "en": "thief",
  "coste": "1N",
  "regla": {
-  "es": "Viene al instante (en cualquier momento). Cuando el ladrón hace daño a tu rival, le roba una carta de la mano.",
-  "en": "Flash (can come at any time). When the thief deals damage to your opponent, he steals a card from their hand for you."
+  "es": "Destello.\nSiempre que esta criatura haga daño de combate a tu rival, toma una carta al azar de su mano y ponla en tu mano.",
+  "en": "Flash.\nWhenever this creature deals combat damage to your opponent, take a card at random from their hand and put it into your hand."
  },
  "sabor": {
   "es": "De día e de noche eres fino ladrón: / quand' ome está seguro, fúrtasle el coraçón.",

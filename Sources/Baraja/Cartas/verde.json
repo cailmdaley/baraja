@@ -12,8 +12,8 @@
  "en": "green",
  "coste": "1V",
  "regla": {
-  "es": "La criatura es verde: tiene +2/+2 y arrolla.",
-  "en": "The creature is green: it has +2/+2 and tramples."
+  "es": "Encanta a una criatura.\nLa criatura encantada obtiene +2/+2 y tiene la habilidad de arrollar.",
+  "en": "Enchant creature\nEnchanted creature gets +2/+2 and has trample."
  },
  "sabor": {
   "es": "Verde que te quiero verde.",

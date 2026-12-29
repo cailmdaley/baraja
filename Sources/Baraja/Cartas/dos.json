@@ -8,8 +8,8 @@
  "en": "two",
  "coste": "3",
  "regla": {
-  "es": "Pagas el doble y 3 más, y pasa dos veces: vienen dos, muerde dos veces…",
-  "en": "You pay double and 3 more, and it happens twice: two come, it bites twice…"
+  "es": "Estímulo (paga el coste de la frase otra vez más 3): Copia esa frase; sucede dos veces.",
+  "en": "Kicker (pay the spell’s cost again plus 3): Copy that spell; it happens twice."
  },
  "sabor": {
   "es": "Lo bueno, si breve, dos veces bueno.",

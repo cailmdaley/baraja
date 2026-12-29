@@ -12,8 +12,8 @@
  "en": "bathroom, bath",
  "coste": "",
  "regla": {
-  "es": "Da un maná de cualquier color. Cuando vas al baño, sales mejor: ganas dos vidas.",
-  "en": "Gives one mana of any color. When you go to the bathroom, you come out better: you gain two lives."
+  "es": "Gira este lugar: Agrega un maná de cualquier color.\nCuando este lugar entre, ganas 2 vidas.",
+  "en": "Tap: Add one mana of any color.\nWhen this land enters, you gain 2 life."
  },
  "sabor": {
   "es": "Al fondo, a la derecha.",

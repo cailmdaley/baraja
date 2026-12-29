@@ -12,8 +12,8 @@
  "en": "church",
  "coste": "",
  "regla": {
-  "es": "Da un maná blanco.",
-  "en": "Gives one white mana."
+  "es": "Gira este lugar: Agrega un maná blanco.",
+  "en": "Tap: Add one white mana."
  },
  "sabor": {
   "es": "En la iglesia la oración, y en la cama la función.",

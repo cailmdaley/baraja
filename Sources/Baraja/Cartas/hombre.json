@@ -13,8 +13,8 @@
  "en": "man",
  "coste": "1R",
  "regla": {
-  "es": "Si tienes una mujer, el hombre tiene +1/+1.",
-  "en": "If you have a woman, the man has +1/+1."
+  "es": "Mientras controles una criatura llamada Mujer, esta criatura obtiene +1/+1.",
+  "en": "As long as you control a creature named Mujer, this creature gets +1/+1."
  },
  "sabor": {
   "es": "Con tal que aprenda a firmar / puede votar un idiota, / ¡porque es hombre!",

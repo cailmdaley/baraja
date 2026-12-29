@@ -8,8 +8,8 @@
  "en": "always",
  "coste": "3",
  "regla": {
-  "es": "El verbo de tu frase se repite cada turno. Si pierde a su víctima, busca otra.",
-  "en": "The verb in your sentence repeats every turn. If it runs out of victim, it finds another."
+  "es": "Estímulo 3: Al comienzo de cada uno de tus turnos, el verbo de tu frase se dispara de nuevo (si pierde su objetivo, elige otro).",
+  "en": "Kicker 3: At the beginning of each of your turns, the verb in your spell triggers again (if its target is gone, it chooses another)."
  },
  "sabor": {
   "es": "Siempre nos quedará París.",

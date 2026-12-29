@@ -4,6 +4,7 @@
  "numero": 35,
  "clase": "nombre",
  "tipo": "Idea",
+ "subtipo": "aura",
  "genero": "f",
  "formas": [
   "el hambre"
@@ -11,8 +12,8 @@
  "en": "hunger",
  "coste": "1N",
  "regla": {
-  "es": "La criatura tiene hambre: tiene +2/+1 y ataca cada turno.",
-  "en": "The creature is hungry: it has +2/+1 and attacks every turn."
+  "es": "Encanta a una criatura.\nLa criatura encantada obtiene +2/+1 y ataca cada combate si puede.",
+  "en": "Enchant creature\nEnchanted creature gets +2/+1 and attacks each combat if able."
  },
  "sabor": {
   "es": "Bien sabes que todos tenemos hambre: hambre de pan, hambre de amor, hambre de conocimiento...",

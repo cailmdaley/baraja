@@ -14,8 +14,8 @@
  "en": "crazy",
  "coste": "R",
  "regla": {
-  "es": "Una criatura está loca: tiene +4/+1 y arrolla este turno.",
-  "en": "A creature is crazy: it has +4/+1 and tramples this turn."
+  "es": "La criatura objetivo obtiene +4/+1 y gana la habilidad de arrollar hasta el final del turno.",
+  "en": "Target creature gets +4/+1 and gains trample until end of turn."
  },
  "sabor": {
   "es": "De músico, poeta y loco todos tenemos un poco.",

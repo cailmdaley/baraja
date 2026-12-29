@@ -13,8 +13,8 @@
  "en": "witch",
  "coste": "4NN",
  "regla": {
-  "es": "Cuando viene, convierte a una criatura de tu rival en una rana 1/1.",
-  "en": "When she comes into play, she turns one of your opponent’s creatures into a 1/1 frog."
+  "es": "Cuando esta criatura entre, la criatura objetivo de tu rival se convierte en una Rana verde 1/1 sin habilidades.",
+  "en": "When this creature enters, target creature an opponent controls becomes a 1/1 green Frog with no abilities."
  },
  "sabor": {
   "es": "No creo en brujas, pero que las hay las hay.",

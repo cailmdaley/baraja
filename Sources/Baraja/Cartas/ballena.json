@@ -13,8 +13,8 @@
  "en": "whale",
  "coste": "5AA",
  "regla": {
-  "es": "Cuando viene, se traga a una criatura de tu rival. Cuando la ballena se va, la criatura vuelve.",
-  "en": "When it comes into play, it swallows one of your opponent’s creatures. When the whale leaves, the creature comes back."
+  "es": "Cuando esta criatura entre, exilia la criatura objetivo de tu rival hasta que esta criatura deje el campo de batalla.",
+  "en": "When this creature enters, exile target creature an opponent controls until this creature leaves the battlefield."
  },
  "sabor": {
   "es": "Adoraban también generalmente a la ballena por su grandeza y monstruosidad.",

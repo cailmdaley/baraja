@@ -15,8 +15,8 @@
  "en": "to eat",
  "coste": "4V",
  "regla": {
-  "es": "Una criatura tuya se come a una criatura más débil de tu rival y crece: +1/+1.",
-  "en": "One of your creatures eats a weaker creature of your opponent’s and grows: +1/+1."
+  "es": "Destruye la criatura objetivo de tu rival con fuerza menor que la de la criatura objetivo que controlas. Pon un contador +1/+1 sobre tu criatura.",
+  "en": "Destroy target creature an opponent controls with power less than target creature you control. Put a +1/+1 counter on your creature."
  },
  "sabor": {
   "es": "Érase una viejecita / sin nadita que comer / sino carnes, frutas, dulces...",

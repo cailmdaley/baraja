@@ -13,8 +13,8 @@
  "en": "woman",
  "coste": "1B",
  "regla": {
-  "es": "Si tienes un hombre, la mujer tiene +1/+1.",
-  "en": "If you have a man, the woman has +1/+1."
+  "es": "Mientras controles una criatura llamada Hombre, esta criatura obtiene +1/+1.",
+  "en": "As long as you control a creature named Hombre, this creature gets +1/+1."
  },
  "sabor": {
   "es": "Mientras exista una mujer hermosa, / ¡habrá poesía!",

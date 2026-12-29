@@ -13,8 +13,8 @@
  "en": "cat",
  "coste": "1N",
  "regla": {
-  "es": "Viene al instante (en cualquier momento). El gato tiene siete vidas: hay que matarlo siete veces.",
-  "en": "Flash (can come at any time). The cat has seven lives: you have to kill it seven times."
+  "es": "Destello.\nEntra con 7 vidas. Si fuera a morir con más de una vida, en vez de eso gírala, remueve su daño y pierde una vida.",
+  "en": "Flash.\nEnters with 7 lives. If it would die while it has more than one life, instead tap it, remove all damage from it, and it loses a life."
  },
  "sabor": {
   "es": "Yo pienso que aquí hay gato encerrado.",

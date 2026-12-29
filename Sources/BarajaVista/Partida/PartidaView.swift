@@ -230,8 +230,8 @@ struct MesaView: View {
     private func acierto(_ q: Pregunta, _ k: CGFloat) -> some View {
         let bien = q.bien, (es, en): (String, String) = switch q.que {
         case .dónde: bien ? ("¡Eso es! Es tuya.", "That’s it. It’s yours.") : ("No era esa, pero es tuya.", "Not that one, but you keep it.")
-        case .qué: bien ? ("¡Eso es! La tira.", "That’s it. They discard it.") : ("No era esa. No la tira.", "Not that one. They keep it.")
-        case .quién: bien ? ("¡Eso es! Se duerme.", "That’s it. It falls asleep.") : ("No era esa.", "Not that one. Nobody sleeps.")
+        case .qué: bien ? ("¡Eso es! La descarta.", "That’s it. They discard it.") : ("No era esa. No la descarta.", "Not that one. They keep it.")
+        case .quién: bien ? ("¡Eso es! Queda girada.", "That’s it. Tapped and stunned.") : ("No era esa.", "Not that one. Nothing happens.")
         }
         return Button { e.sigue() } label: { Rotulo(es: es, en: en, glosa: e.glosa, letra: 19 * k).padding(.horizontal, 20 * k).frame(height: 54 * k) }
             .buttonStyle(Tablilla(color: bien ? "verde" : "piedra")).padding(10 * k)

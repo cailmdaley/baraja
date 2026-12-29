@@ -12,8 +12,8 @@
  "en": "nap",
  "coste": "2B",
  "regla": {
-  "es": "Nadie ataca hasta tu próximo turno. Entonces robas tres cartas.",
-  "en": "Nobody attacks until your next turn. Then you draw three cards."
+  "es": "Las criaturas no pueden atacar hasta tu próximo turno.\nAl comienzo de tu próximo turno, roba 3 cartas.",
+  "en": "Creatures can’t attack until your next turn.\nAt the beginning of your next turn, draw 3 cards."
  },
  "sabor": {
   "es": "La heroica ciudad dormía la siesta.",

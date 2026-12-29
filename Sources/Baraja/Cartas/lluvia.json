@@ -12,8 +12,8 @@
  "en": "rain",
  "coste": "2V",
  "regla": {
-  "es": "Llueve: dos lugares de tu mazo vienen cansados a la mesa, y robas una carta.",
-  "en": "It rains: two places from your deck come to the table, tired, and you draw a card."
+  "es": "Busca 2 lugares en tu biblioteca y ponlos en el campo de batalla girados, luego baraja.\nRoba una carta.",
+  "en": "Search your library for 2 lands, put them onto the battlefield tapped, then shuffle.\nDraw a card."
  },
  "sabor": {
   "es": "La lluvia de cobre había vuelto, pero esta vez nutrida y compacta.",

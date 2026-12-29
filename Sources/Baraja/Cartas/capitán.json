@@ -13,8 +13,8 @@
  "en": "captain",
  "coste": "2A",
  "regla": {
-  "es": "Cuando el capitán hace daño a tu rival, trae noticias: robas una carta.",
-  "en": "When the captain deals damage to your opponent, he brings news: you draw a card."
+  "es": "Siempre que esta criatura haga daño de combate a tu rival, roba una carta.",
+  "en": "Whenever this creature deals combat damage to your opponent, draw a card."
  },
  "sabor": {
   "es": "Íbamos a Europa, y el capitán nos contaba su historia marina, perfectamente cierta, por otro lado.",

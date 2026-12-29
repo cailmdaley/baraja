@@ -13,8 +13,8 @@
  "en": "spider",
  "coste": "2V",
  "regla": {
-  "es": "Viene al instante (en cualquier momento). La araña atrapa a las que vuelan. Mata a toda criatura a la que hace daño.",
-  "en": "Flash (can come at any time). The spider can block fliers. It kills any creature it deals damage to."
+  "es": "Destello, alcance, toque mortal\n(Puedes lanzarla al instante; bloquea voladoras y destruye toda criatura a la que dañe.)",
+  "en": "Flash, reach, deathtouch\n(May be cast any time; can block fliers; any damage it deals to a creature destroys it.)"
  },
  "sabor": {
   "es": "Y he pensado en sus ojos invisibles, / los pilotos fatales de la araña.",

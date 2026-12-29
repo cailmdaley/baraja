@@ -15,8 +15,8 @@
  "en": "to steal",
  "coste": "1N",
  "regla": {
-  "es": "Le robas una carta a tu rival. Ahora es tuya.",
-  "en": "You steal a card from your opponent. It’s yours now."
+  "es": "Toma una carta al azar de la mano de tu rival y ponla en tu mano.",
+  "en": "Take a card at random from your opponent’s hand and put it into your hand."
  },
  "sabor": {
   "es": "Uno roba, hace macanas porque está angustiado.",
