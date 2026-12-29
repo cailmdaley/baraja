@@ -4,6 +4,9 @@ const $ = s => document.querySelector(s), html = document.documentElement
 const es = () => html.lang === 'es'
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches, raton = matchMedia('(hover: hover)').matches
 
+// How much larger cards are laid out; see the style sheet.
+if (navigator.userAgentData) html.style.setProperty('--n', Math.min(3, Math.ceil(devicePixelRatio)))
+
 /** Makes an element: h('a.marca', {href}, child, child…). A null child is left out. */
 function h(sel, attrs = {}, ...hijos) {
   const [tag, ...clases] = sel.split('.'), e = document.createElement(tag || 'div')
@@ -228,7 +231,7 @@ function abre(c, historia = 'pushState') {
   const k = carta(c, true), q = k.querySelector('.cuadro')
   $('#cartaza').replaceChildren(k); if (sentido) k.classList.add(sentido > 0 ? 'entra-d' : 'entra-i')
   $('#ficha').replaceChildren(...ficha(c))
-  if (nueva) dialogo.showModal()
+  if (nueva) { dialogo.showModal(); dialogo.focus() }
   dialogo.scrollTop = 0; ajusta(k); carga(q)
   // A verb makes its gesture broadly, so that it can be read.
   c.tipo === 'Verbo' ? anima(q, 1.25, 3000) : anima(q)
@@ -374,7 +377,7 @@ function tabla() {
     h('tbody', {}, cartas.filter(c => c.medida != null).sort((a, b) => b.medida - a.medida).map(c => h('tr', {}, h('td', { lang: 'es' }, c.titulo), h('td', {}, h('span.coste', { 'aria-label': c.coste }, coste(c))), h('td', { lang: 'es' }, c.rareza), h('td', {}, `${num(c.medida)} ± ${num(c.error)}`))))))
 }
 let ancho = 0
-new ResizeObserver(() => { const w = $('#enjambre').clientWidth; if (w !== ancho) { ancho = w; dibuja() } }).observe($('#enjambre'))
+new ResizeObserver(() => { const w = $('#enjambre').clientWidth; if (w !== ancho) { ancho = w; requestAnimationFrame(dibuja) } }).observe($('#enjambre'))
 
 $('.idioma').onclick = () => {
   html.lang = es() ? 'en' : 'es'; try { localStorage.idioma = html.lang } catch {}
