@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pueblo · Baraja</title>
+<meta name="description" content="Gira este lugar: Agrega un maná blanco.">
+<meta name="theme-color" content="#22344f">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Baraja">
+<meta property="og:locale" content="es_ES">
+<meta property="og:title" content="Pueblo · Baraja">
+<meta property="og:description" content="Gira este lugar: Agrega un maná blanco.">
+<meta property="og:url" content="https://cailmdaley.github.io/baraja/pueblo/">
+<meta property="og:image" content="https://cailmdaley.github.io/baraja/_/enlace/pueblo.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://cailmdaley.github.io/baraja/pueblo/">
+<link rel="icon" href="../_/icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../_/icono.png">
+<script>
+// The language is known before anything is drawn. Browsers in the other languages of Spain start in Spanish.
+{ let l; try { l = localStorage.idioma } catch {}
+  document.documentElement.lang = l || (/^(es|ca|gl|eu|ast)\b/i.test(navigator.language) ? 'es' : 'en') }
+</script>
+<link rel="preload" href="../_/letras/Almendra-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../_/letras/Alegreya.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../_/cartas.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="../_/estilo.css">
+<script type="module" src="../_/baraja.js"></script>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mana-B" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.8" fill="#e8c05c" stroke="#2a1c17" stroke-width="1.9"/><g fill="#ad3b2a"><path id="rayo" d="M10.7 6.6 12 3.2 13.3 6.6z"/><use href="#rayo" transform="rotate(45 12 12)"/><use href="#rayo" transform="rotate(90 12 12)"/><use href="#rayo" transform="rotate(135 12 12)"/><use href="#rayo" transform="rotate(180 12 12)"/><use href="#rayo" transform="rotate(225 12 12)"/><use href="#rayo" transform="rotate(270 12 12)"/><use href="#rayo" transform="rotate(315 12 12)"/><circle cx="12" cy="12" r="4.4"/></g><circle cx="12" cy="12" r="2.9" fill="#f1e7d0"/></symbol>
+  <symbol id="mana-A" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.8" fill="#3d6488" stroke="#2a1c17" stroke-width="1.9"/><g fill="none" stroke="#f1e7d0" stroke-width="1.8" stroke-linecap="round"><path id="ola" d="M5 8.6C7 5 10 12.2 12 8.6 14 5 17 12.2 19 8.6"/><use href="#ola" y="3.8"/><use href="#ola" y="7.6"/></g></symbol>
+  <symbol id="mana-N" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.8" fill="#332b2a" stroke="#2a1c17" stroke-width="1.9"/><g fill="#f1e7d0"><path d="M14.6 5.2C4 5.4 4 18.6 14.6 18.8 10 15.6 10 8.4 14.6 5.2"/><circle cx="16.3" cy="9.7" r="1.1"/><circle cx="17.4" cy="14.2" r=".85"/></g></symbol>
+  <symbol id="mana-R" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.8" fill="#ad3b2a" stroke="#2a1c17" stroke-width="1.9"/><path fill="#e8c05c" d="M12.6 4C13 8 17.4 9.4 17 14 16.8 20.6 7.2 20.6 7 14 6.8 12 8.2 10.8 9.2 9.6 10.8 11 12 7 12.6 4z"/><ellipse cx="12" cy="15.2" rx="2" ry="2.4" fill="#f1e7d0"/></symbol>
+  <symbol id="mana-V" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.8" fill="#5f7e58" stroke="#2a1c17" stroke-width="1.9"/><path fill="#f1e7d0" d="M6.4 17.8C4.8 8.8 11 5.4 18 5.8 18.6 13 14.6 18.8 6.4 17.8z"/><path fill="none" stroke="#5f7e58" stroke-width="1.4" d="M5.6 18.8Q9 12.4 15.4 8.4"/></symbol>
+  <symbol id="mana-todo" viewBox="0 0 24 24"><g id="gajos"></g><circle cx="12" cy="12" r="10.8" fill="none" stroke="#2a1c17" stroke-width="1.9"/></symbol>
+  <symbol id="voz" viewBox="0 0 24 24"><path fill="currentColor" d="M3 9v6h4l5 4.5v-15L7 9z"/><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" d="M15.2 9.2a4 4 0 0 1 0 5.6M17.9 6.6a7.6 7.6 0 0 1 0 10.8"/></symbol>
+</svg>
+
+<header class="barra">
+  <a class="marca" href="#">Baraja</a>
+  <nav>
+    <a href="#cartas"><span class="es">Las cartas</span><span class="en">The cards</span></a>
+    <a href="#reglas"><span class="es">Las reglas</span><span class="en">The rules</span></a>
+  </nav>
+  <button class="idioma" type="button"><span class="en" lang="es">Español</span><span class="es" lang="en">English</span></button>
+</header>
+
+<main>
+
+<section class="portada" id="portada">
+  <div class="zona z1"></div><div class="zona z2 fleco"></div><div class="zona z3 fleco"></div>
+  <div class="titular">
+    <h1>Baraja</h1>
+    <p class="es">Un juego de cartas para aprender español. Una carta es una palabra, una jugada es una frase, y <em>lo que dices, pasa</em>.</p>
+    <p class="en">A card game for learning Spanish. A card is a word, a play is a sentence, and <em>what you say happens</em>.</p>
+  </div>
+  <div class="mano" id="mano"></div>
+  <div class="dicho">
+    <p class="frase" id="frase" lang="es"></p>
+    <p class="pasa" id="pasa"></p>
+    <button type="button" class="boton" id="otra"><span class="es">Di otra cosa</span><span class="en">Say something else</span></button>
+  </div>
+</section>
+
+<section class="album fleco" id="cartas">
+  <h2><span class="es">Las cartas</span><span class="en">The cards</span></h2>
+  <p class="entrada es"><span id="cuantas">100</span> palabras, pintadas como las iglesias románicas del Pirineo catalán. Toca una: se abre, se mueve y te cuenta de dónde sale su cita.</p>
+  <p class="entrada en"><span id="how-many">100</span> words, painted like the Romanesque churches of the Catalan Pyrenees. Tap one: it opens, it moves, and it tells you where its quotation comes from.</p>
+  <div class="estantes" id="estantes" role="group"></div>
+  <p class="lema" id="lema"></p>
+  <div class="rejilla" id="rejilla"></div>
+</section>
+
+<section class="reglas" id="reglas">
+
+  <div class="muro yeso fleco"><div class="hoja">
+    <h2><span class="es">Las reglas</span><span class="en">The rules</span></h2>
+    <p class="entrada es">Baraja es <i>Magic: The Gathering</i> con un cambio: para que algo ocurra, hay que decirlo. Tienes 20 vidas y un mazo de 40 cartas, 17 de ellas lugares. Gana quien deja al otro sin vidas.</p>
+    <p class="entrada en">Baraja is <i>Magic: The Gathering</i> with one change: for something to happen, you have to say it. You have 20 lives and a deck of 40 cards, 17 of them places. Take your rival from 20 lives to none and you win.</p>
+
+    <h3><span class="es">Cada palabra tiene su oficio</span><span class="en">Every kind of word has its job</span></h3>
+    <div class="oficios" id="oficios"></div>
+
+    <h3><span class="es">Un turno</span><span class="en">A turn</span></h3>
+    <ol class="turno">
+      <li><b class="es">Enderezas.</b><b class="en">Untap.</b> <span class="es">Tus criaturas y lugares girados se enderezan.</span><span class="en">Your tapped creatures and lands untap.</span></li>
+      <li><b class="es">Robas</b><b class="en">Draw</b> <span class="es">una carta. Empiezas la partida con siete.</span><span class="en">a card. You start the match with seven.</span></li>
+      <li><b class="es">Vas a un lugar.</b><b class="en">Go to one place.</b> <span class="es">Cada lugar da un maná por turno, y con el maná se paga lo demás.</span><span class="en">Every place gives one mana a turn, and mana pays for everything else.</span></li>
+      <li><b class="es">Hablas.</b><b class="en">Speak.</b> <span class="es">Tantas frases como puedas pagar.</span><span class="en">As many sentences as you can pay for.</span></li>
+      <li><b class="es">Atacas</b><b class="en">Attack</b> <span class="es">una vez. Antes y después de los bloqueos todavía hay tiempo para una carta rápida o una criatura al instante.</span><span class="en">once. Before and after blocks there is still time for an instant or a creature with flash.</span></li>
+      <li><b class="es">La pila.</b><b class="en">The stack.</b> <span class="es">Cualquier frase se puede contestar con <i lang="es">Pero antes…</i> o con <i lang="es">¡No!</i> Se cumplen desde la última hacia atrás, y el juego solo se para cuando puedes hacer algo.</span><span class="en">Any sentence can be answered with <i lang="es">Pero antes…</i> or <i lang="es">¡No!</i> They resolve from the last one back, and the game stops only when you can act.</span></li>
+    </ol>
+  </div></div>
+
+  <div class="muro azul fleco"><div class="hoja">
+    <h3><span class="es">Las palabras tienen que llevarse bien</span><span class="en">The words have to agree</span></h3>
+    <p class="es">Cuando algo tiene que concordar, eliges tú. Prueba:</p>
+    <p class="en">When a word has to agree with another, you choose the form. Try it:</p>
+    <div class="elige" id="elige"></div>
+    <p class="es">Si te equivocas, no pierdes la carta: el juego te dice qué has dicho en realidad y pruebas otra vez. Y si dices la frase entera de memoria, sin ver las formas, la primera de cada turno te da una gota de tinta, que vale por un maná de cualquier color.</p>
+    <p class="en">Get it wrong and you keep the card: the game tells you what you actually said, and you try again. Say the whole sentence from memory, with the forms hidden, and the first one each turn earns a drop of ink, which pays for one mana of any color.</p>
+  </div></div>
+
+  <div class="mundos fleco" id="mundos"></div>
+
+  <div class="muro granate fleco"><div class="hoja">
+    <h3><span class="es">La gramática no se roba</span><span class="en">Grammar is never drawn</span></h3>
+    <p class="es">Nombres, verbos y adjetivos hay infinitos, así que son cartas. Las palabras pequeñas son pocas y las tienes siempre a mano, al lado del mazo. Cualquier frase puede llevarlas, si las pagas.</p>
+    <p class="en">There is no end of nouns, verbs and adjectives, so they are cards. The small words are few, and you always have them, beside the deck. Any sentence can use them, if you pay.</p>
+    <div class="gramatica" id="gramatica"></div>
+    <p class="es">Una frase con tres palabras tuyas, contando estas, te deja robar una carta. Hablar más tiene premio.</p>
+    <p class="en">A sentence with three words of yours in it, these included, draws you a card. It pays to say more.</p>
+  </div></div>
+
+  <div class="muro verde fleco"><div class="hoja">
+    <h3><span class="es">Las preguntas se contestan con pistas</span><span class="en">Questions are answered in clues</span></h3>
+    <p class="es">Preguntas dónde está algo, qué tiene tu rival o quién ataca, y él te contesta la verdad, pero sin decir el nombre. Si lo entiendes, la carta es tuya, tu rival la descarta o la criatura queda girada sin enderezarse en su próximo turno. Prueba:</p>
+    <p class="en">Ask where something is, what your rival holds or who attacks, and you get the truth, but not the name. Understand it, and the card is yours, or your rival discards it, or the creature is tapped and doesn’t untap on its next turn. Try it:</p>
+    <div class="elige acertijo" id="acertijo"></div>
+  </div></div>
+
+  <div class="muro yeso fleco"><div class="hoja">
+    <h3><span class="es">Las frases gastadas</span><span class="en">Worn sentences</span></h3>
+    <p class="es">Tu rival oye que has puesto una condición, pero la frase le llega como una pintura vieja: le faltan trozos.</p>
+    <p class="en">Your rival hears that you have set a condition, but the sentence reaches them like an old painting, with pieces missing.</p>
+    <button class="gastada" id="gastada" type="button" lang="es" aria-pressed="false">Si <s>el caballero</s> ataca, <s>la loba</s> <u>lo</u> muerde.</button>
+    <p class="es">Aun así, ese <i lang="es">lo</i> se ha ido de la lengua: la criatura es masculina. Toca la frase para restaurarla.</p>
+    <p class="en">Even so, that <i lang="es">lo</i> gives something away: the creature is masculine. Tap the sentence to restore it.</p>
+    <p class="es">Con las cartas pasa lo mismo. Una palabra recién aprendida es un fresco restaurado; si no la repasas, se va cayendo a trozos.</p>
+    <p class="en">The cards wear in the same way. A freshly learned word is a restored fresco; leave it alone for long enough and the plaster falls.</p>
+    <div class="olvido" id="olvido"></div>
+  </div></div>
+
+  <div class="muro noche fleco"><div class="hoja">
+    <h3><span class="es">Los costes salen de jugar</span><span class="en">Costs come from playing</span></h3>
+    <p class="es">Una carta es más rara cuanto menos se oye su palabra en el cine y la tele. Y para que las raras sean también las mejores, el ordenador juega miles de partidas contra sí mismo y mide cuántos puntos porcentuales suma cada carta a tus posibilidades de ganar cuando la robas. Con eso se ajustan los costes.</p>
+    <p class="en">A card is rarer the less its word is heard in films and television. So that rare cards are also strong ones, the computer plays thousands of matches against itself and measures how many percentage points each card adds to your chance of winning when you draw it. The costs are set from that.</p>
+    <figure class="grafica">
+      <figcaption><span class="es">Puntos que suma cada carta al robarla</span><span class="en">Points each card adds when drawn</span></figcaption>
+      <div class="enjambre" id="enjambre"></div>
+      <details><summary><span class="es">Los mismos números en una tabla</span><span class="en">The same numbers as a table</span></summary><div class="tabla" id="tabla"></div></details>
+    </figure>
+    <dl class="cifras">
+      <div><dt>57&nbsp;%</dt><dd class="es">de las partidas ganas a un rival que no usa <i lang="es">dos</i>, <i lang="es">siempre</i> ni <i lang="es">si</i>. Eso vale la gramática.</dd><dd class="en">of matches are won against a rival who never uses <i lang="es">dos</i>, <i lang="es">siempre</i> or <i lang="es">si</i>. That is what grammar is worth.</dd></div>
+      <div><dt>47–54&nbsp;%</dt><dd class="es">gana cada pareja de colores: ninguna manda.</dd><dd class="en">is how often each pair of colors wins: none of them rules.</dd></div>
+      <div><dt>10</dt><dd class="es">turnos por jugador dura una partida, más o menos.</dd><dd class="en">turns each is about how long a match lasts.</dd></div>
+    </dl>
+  </div></div>
+</section>
+
+<section class="falta fleco" id="falta"><div class="hoja">
+  <h2><span class="es">Lo que falta</span><span class="en">Still to come</span></h2>
+  <p class="es">En esta página todavía no se puede jugar. La partida y la versión para iPhone están en obras: ya funciona una primera versión, y Cail hace de conejillo de Indias.</p>
+  <p class="en">You can’t play on this page yet. The match and the iPhone version are being built. A first version runs, and Cail is the guinea pig.</p>
+  <p class="es">¿Algo te suena raro? Seguramente tienes razón. <a href="https://github.com/cailmdaley/baraja/issues">Dilo aquí</a> o díselo a Cail.</p>
+  <p class="en">Does something in the Spanish sound off? You are probably right. <a href="https://github.com/cailmdaley/baraja/issues">Say so here</a>, or tell Cail.</p>
+</div></section>
+
+</main>
+
+<footer><div class="hoja">
+  <p class="es"><a href="https://github.com/cailmdaley/baraja">El código está en GitHub.</a> Las cartas están dibujadas con código y las citas, comprobadas en libros de dominio público, salvo las que dicen otra cosa. Letras: Almendra, de Ana Sanfelippo, y Alegreya, de Juan Pablo del Peral. Sin cookies ni rastreadores. <i>Magic: The Gathering</i> es de Wizards of the Coast, que no tiene nada que ver con esto.</p>
+  <p class="en"><a href="https://github.com/cailmdaley/baraja">The code is on GitHub.</a> The cards are drawn in code, and the quotations are checked against public-domain books, except where they say otherwise. Type: Almendra by Ana Sanfelippo and Alegreya by Juan Pablo del Peral. No cookies, no trackers. <i>Magic: The Gathering</i> belongs to Wizards of the Coast, who have nothing to do with this.</p>
+</div></footer>
+
+<dialog id="abierta" tabindex="-1">
+  <div class="escena">
+    <div class="cartaza" id="cartaza"></div>
+    <div class="ficha" id="ficha"></div>
+  </div>
+  <button type="button" class="ir antes" aria-label="Anterior">‹</button>
+  <button type="button" class="ir luego" aria-label="Siguiente">›</button>
+  <button type="button" class="cierra" aria-label="Cerrar">×</button>
+</dialog>
+<div class="globo" id="globo" role="tooltip" hidden></div>
+<noscript><p style="padding:2em">Las cartas necesitan JavaScript. The cards need JavaScript.</p></noscript>
+</body>
+</html>
