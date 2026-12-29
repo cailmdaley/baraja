@@ -36,7 +36,7 @@ struct ManoView: View {
     @State private var encima: Int?
     var body: some View {
         GeometryReader { g in
-            let m = e.mano, w = min(g.size.height * 0.72, g.size.width * 0.27), n = CGFloat(m.count), paso = n > 1 ? min(w + 5, (g.size.width - w - 14) / (n - 1)) : 0
+            let m = e.mano, w = min(g.size.height * 0.68, g.size.width * 0.27), n = CGFloat(m.count), paso = n > 1 ? min(w + 5, (g.size.width - w - 14) / (n - 1)) : 0
             let jugables = e.jugables, medio = (n - 1) / 2
             ForEach(Array(m.enumerated()), id: \.offset) { i, c in
                 let x = CGFloat(i) - medio, sube = encima == i, giro = Double(x) * min(3.2, 18 / Double(max(1, n)))
@@ -49,7 +49,7 @@ struct ManoView: View {
                     .onTapGesture { elige(i) }
                     .onLongPressGesture(minimumDuration: 0.3) { lee = e.carta(c) }
                     .onHover { d in withAnimation(.snappy(duration: 0.18)) { encima = d ? i : encima == i ? nil : encima } }
-                    .position(x: g.size.width / 2 + x * paso, y: g.size.height * 0.52)
+                    .position(x: g.size.width / 2 + x * paso, y: g.size.height * 0.49)
                     .zIndex(sube ? 100 : Double(i))
                     .transition(.offset(y: 160).combined(with: .opacity))
                     .accessibilityElement(children: .ignore).accessibilityLabel(e.carta(c).titulo).accessibilityAddTraits(.isButton).accessibilityAction { elige(i) }

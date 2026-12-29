@@ -12,6 +12,8 @@ struct Golpe { let quien: Int?, a: Objetivo, marca: Efectos.Marca }
     private(set) var vivos: [Vivo] = []
     /// How far each creature has thrown itself.
     private(set) var empuje: [Int: CGSize] = [:]
+    /// Those out of their places or on the way back, which pass over everything else.
+    private(set) var enElAire: Set<Int> = []
     /// Counts blows, for the phone to shake with them.
     private(set) var golpes = 0
     /// Creatures making their gesture, and since when.
@@ -42,13 +44,14 @@ struct Golpe { let quien: Int?, a: Objetivo, marca: Efectos.Marca }
         var van: [Int: CGSize] = [:]
         for x in g { if let q = x.quien, let a = marcos[.criatura(q)], let b = marcos[x.a] { van[q] = CGSize(width: (b.midX - a.midX) * 0.72, height: (b.midY - a.midY) * 0.72) } }
         // A step back, then the leap.
+        enElAire = Set(van.keys)
         withAnimation(.easeOut(duration: 0.16)) { empuje = van.mapValues { CGSize(width: -$0.width * 0.12, height: -$0.height * 0.12) } }
         await e.pausa(0.16)
         withAnimation(.easeIn(duration: 0.17)) { empuje = van }
         for x in g { if let m = marcos[x.a] { let l = max(70, min(m.width, m.height) * 1.1); añade(.marca(x.marca), CGRect(x: m.midX - l / 2, y: m.midY - l / 2, width: l, height: l), x.marca == .llamas ? 0.9 : 0.6) } }
         await e.pausa(0.2); golpes += 1
     }
-    func vuelven(_ e: Encuentro) async { if !empuje.isEmpty { await e.pausa(0.08); withAnimation(.spring(duration: 0.4, bounce: 0.3)) { empuje = [:] } } }
+    func vuelven(_ e: Encuentro) async { if !empuje.isEmpty { await e.pausa(0.08); withAnimation(.spring(duration: 0.4, bounce: 0.3)) { empuje = [:] } completion: { self.enElAire = [] } } }
 }
 
 struct EfectosView: View {

@@ -104,7 +104,12 @@ struct MesaView: View {
             if j == 1 { menu(k) } else { boton(k) }
         }.padding(.horizontal, 12 * k).padding(.vertical, 5 * k)
         return VStack(spacing: 0) {
+            #if os(macOS)
+            // Room for the window's buttons.
+            if j == 1 { barra.padding(.top, 20) }
+            #else
             if j == 1 { barra }
+            #endif
             if j == 1 { carteles(1, k) }
             GeometryReader { g in
                 let l = tamaño(cosas.map { e.p.esCriatura($0) ? 1 : 0.7 }, g.size, 128 * k)
@@ -121,7 +126,7 @@ struct MesaView: View {
         }
         .background { Muralla(color: pared(j), semilla: j * 4 + 2).overlay(Color.black.opacity(0.4)).ignoresSafeArea() }
         .contentShape(Rectangle()).onTapGesture { if e.habla?.espera == true { e.sigue() } }
-        .zIndex(e.efectos.empuje.keys.contains { id in e.p.indice(id).map { e.p.mesa[$0].de == j } ?? false } ? 3 : 0)
+        .zIndex(e.efectos.enElAire.contains { id in e.p.indice(id).map { e.p.mesa[$0].de == j } ?? false } ? 3 : 0)
     }
     /// Chooses what can be chosen now; anything else is read.
     private func toca(_ c: Cosa) { if e.habla?.espera == true { e.sigue() } else if !withAnimation(.snappy, { e.toca(c.id) }) { lee = e.carta(c.carta) } }
