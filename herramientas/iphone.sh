@@ -45,16 +45,24 @@ pon() {
 	echo "$1" > "$CASA/telefono"
 }
 
+# The iPhone this Mac knows, one within reach before one that isn't: $ID, $PAR (whether it is paired) and $MODO (Developer Mode).
+mira() {
+	xcrun devicectl list devices --json-output "$CASA/lista.json" >/dev/null 2>&1
+	read -r ID PAR MODO < <(jq -r '[.result.devices[] | select(.hardwareProperties.platform == "iOS" and (.hardwareProperties.reality // "physical") == "physical")]
+		| sort_by(.connectionProperties.tunnelState == "unavailable") | .[0] // empty
+		| [.hardwareProperties.udid // .identifier, .connectionProperties.pairingState // "unknown", .deviceProperties.developerModeStatus // "unknown"] | join(" ")' "$CASA/lista.json")
+}
+
 case "${1:-}" in
 instala)
 	mkdir -p "$CASA"; cd "$(dirname "$0")/.."
-	xcrun devicectl list devices --json-output "$CASA/lista.json" >/dev/null 2>&1
-	# identifier, whether it is paired, whether Developer Mode is on
-	read -r ID PAR MODO < <(jq -r '[.result.devices[] | select(.hardwareProperties.platform == "iOS" and .hardwareProperties.reality == "physical")]
-		| sort_by(.connectionProperties.tunnelState == "unavailable") | .[0] // empty
-		| [.hardwareProperties.udid, .connectionProperties.pairingState, .deviceProperties.developerModeStatus // "unknown"] | join(" ")' "$CASA/lista.json")
-	[ -n "${ID:-}" ] || falta "this Mac knows no iPhone. Connect it with a cable, unlock it, tap Trust, and run this again."
-	if [ "$PAR" != paired ]; then xcrun devicectl manage pair --device "$ID" >/dev/null 2>&1 || falta "the iPhone is not paired. Unlock it, tap Trust, type its passcode, and run this again."; fi
+	mira
+	[ -n "$ID" ] || falta "this Mac knows no iPhone. Connect it with a cable, unlock it, tap Trust, and run this again."
+	if [ "$PAR" != paired ]; then
+		echo "Pairing: unlock the iPhone, tap Trust and type its passcode."
+		xcrun devicectl manage pair --device "$ID" > "$CASA/devicectl.log" 2>&1 || falta "the iPhone is not paired. Unlock it, tap Trust, type its passcode, and run this again."
+		mira
+	fi
 	[ "$MODO" != disabled ] || falta "Developer Mode is off. On the iPhone: Settings > Privacy & Security > Developer Mode, then Restart."
 	echo "Building and signing…"
 	construye . .build/iphone "$ID" || falta "not built."
