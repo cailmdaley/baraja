@@ -17,8 +17,11 @@
   "en": "The boar tramples: the damage left over gets through to your opponent."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Sus horribles colmillos aguzaba / un jabalí en el tronco de una encina.",
+  "en": "A wild boar was sharpening its fearsome tusks on the trunk of an oak.",
+  "fuente": "Félix María de Samaniego, Fábulas (España, 1781)",
+  "contexto": "In “El Jabalí y la Zorra,” a fox mocks the boar for sharpening his tusks when no hunter is in sight; the boar replies that once danger arrives, it’s too late to get ready. Jabalí comes straight from Arabic jabalī (“mountain-dweller”), unlike French sanglier. Notice the plural adds -es (jabalíes) because the word ends in a stressed í.",
+  "obra": "samaniego-fabulas"
  },
  "rango": 13703,
  "fuerza": 7,

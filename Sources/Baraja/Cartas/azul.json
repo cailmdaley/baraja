@@ -16,8 +16,11 @@
   "en": "The creature is blue: it has +1/+1 and flies."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "El cielo estaba azul y yo estaba desnudo.",
+  "en": "The sky was blue and I was naked.",
+  "fuente": "Rubén Darío, Cantos de vida y esperanza (Nicaragua, 1905)",
+  "contexto": "In “Pegaso,” Darío imagines himself mounting the winged horse of poetry beneath a cloudless sky to claim his vocation as a poet. Azul was Darío’s signature color—his breakout 1888 book was titled Azul…—and shares its Arabic-Persian root (lapis lazuli) with French azur. Both estaba verbs use estar because sky color and nakedness describe a state at a given moment.",
+  "obra": "dario-cantos-vida"
  },
  "rango": 1023,
  "objetivo": "criatura",

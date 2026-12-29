@@ -16,8 +16,11 @@
   "en": "Your two best dead creatures come back to the table."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Dejo apuntado ya cuán interesante encontré la Física, la ciencia de los milagros.",
+  "en": "I have already noted how fascinating I found physics—the science of miracles.",
+  "fuente": "Santiago Ramón y Cajal, Recuerdos de mi vida (España, 1917)",
+  "contexto": "Before winning the 1906 Nobel Prize for mapping the neuron, a teenage Ramón y Cajal was dazzled by high-school optics, electricity, and magnetism, calling physics “the science of miracles.” Milagro matches French miracle, with the l and r swapping places over the centuries—a sound shuffle linguists call metathesis.",
+  "obra": "ramon-cajal-recuerdos"
  },
  "rango": 1972,
  "dice": "¡Milagro!",

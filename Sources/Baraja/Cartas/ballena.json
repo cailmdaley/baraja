@@ -17,8 +17,11 @@
   "en": "When it comes, it swallows an enemy creature. If the whale dies, out it comes."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Adoraban también generalmente a la ballena por su grandeza y monstruosidad.",
+  "en": "They also generally worshiped the whale for its size and monstrousness.",
+  "fuente": "Inca Garcilaso de la Vega, Comentarios reales de los incas (Perú, 1609)",
+  "contexto": "Writing from Spain about his mother’s Inca heritage, Garcilaso describes how coastal Peruvian peoples revered the sea and its largest creature as providers of food. Ballena is the direct twin of French baleine, both from Latin ballaena. The suffix -eza in grandeza works like French -esse in grandeur/grandesse to turn adjectives into abstract nouns.",
+  "obra": "garcilaso-inca-comentarios"
  },
  "rango": 4785,
  "fuerza": 4,

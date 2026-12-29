@@ -16,8 +16,11 @@
   "en": "The creature is hungry: it has +2/+1 and attacks every turn."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Bien sabes que todos tenemos hambre: hambre de pan, hambre de amor, hambre de conocimiento...",
+  "en": "You well know that we are all hungry: hunger for bread, hunger for love, hunger for knowledge…",
+  "fuente": "Amado Nervo, Plenitud (México, 1918)",
+  "contexto": "From a brief prose meditation titled “Todos tenemos hambre,” where the Mexican modernist poet argues that physical hunger is loud and visible, while intellectual and spiritual hunger often goes unnoticed. Just like French avoir faim, Spanish says tener hambre (“to have hunger”), never ser/estar hambre.",
+  "obra": "nervo-plenitud"
  },
  "rango": 826,
  "objetivo": "criatura",

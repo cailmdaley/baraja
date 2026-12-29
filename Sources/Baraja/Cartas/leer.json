@@ -19,8 +19,11 @@
   "en": "You read a book and draw two cards."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "¿No se lee en este país porque no se escribe, o no se escribe porque no se lee?",
+  "en": "Do people not read in this country because nobody writes, or does nobody write because people don’t read?",
+  "fuente": "Mariano José de Larra, Artículos de Fígaro (España, 1835)",
+  "contexto": "Larra, Madrid’s sharpest 19th-century columnist, diagnoses Spain’s stagnant literary market with a deadpan chicken-and-egg question that writers still quote today. The impersonal se lee / se escribe works just like French on lit / on écrit. Leer comes from Latin legere, cognate with French lire.",
+  "obra": "larra-articulos"
  },
  "rango": 379,
  "persona": "yo",

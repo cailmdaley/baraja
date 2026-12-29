@@ -16,8 +16,11 @@
   "en": "In the mirror there’s another creature just like it, and it comes to your side."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Los héroes clásicos reflejados en los espejos cóncavos dan el Esperpento.",
+  "en": "Classical heroes reflected in concave mirrors yield the Esperpento.",
+  "fuente": "Ramón María del Valle-Inclán, Luces de Bohemia (España, 1920)",
+  "contexto": "On a drunken midnight stagger through Madrid, the blind poet Max Estrella invents a new literary genre—the esperpento—inspired by the real distorting mirrors outside a hardware shop on the Callejón del Gato. Spain’s tragedy, he declares, can only be shown through a systematically warped glass. Espejo comes from Latin speculum, sharing its root with “spectacle.”",
+  "obra": "valle-inclan-luces"
  },
  "rango": 2289,
  "objetivo": "criatura",

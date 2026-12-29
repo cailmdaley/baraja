@@ -16,8 +16,11 @@
   "en": "Whoever has the sword has +2/+1. If they die, the sword stays on the table."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "¡Oh, mal haya el hombre loco, / que se desciñe la espada!",
+  "en": "Oh, cursed be the madman who unbuckles his sword!",
+  "fuente": "Lope de Vega, Fuenteovejuna (España, 1619)",
+  "contexto": "A boastful young noble curses himself for taking off his sword just when trouble strikes, in Lope’s famous drama where an entire village rises up to kill its tyrannical overlord and tells the royal judge “Fuenteovejuna did it!” Espada is the exact cognate of French épée, with Spanish keeping the s that French turned into an acute accent.",
+  "obra": "lope-fuenteovejuna"
  },
  "rango": 1591,
  "objetivo": "mia",

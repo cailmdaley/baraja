@@ -16,8 +16,11 @@
   "en": "Gives one green mana."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "¿Amáis la libertad? El campo habita.",
+  "en": "Do you love liberty? It dwells in the countryside.",
+  "fuente": "Andrés Bello, Silva a la agricultura de la zona tórrida (Venezuela, 1826)",
+  "contexto": "Writing from London right after the Spanish American wars of independence, Bello urges the young republics to leave urban intrigue behind and cultivate their own rich earth. Campo is the direct twin of French champ, both from Latin campus. Notice the formal plural amáis (vosotros), standard in high 19th-century verse even in Latin America.",
+  "obra": "bello-silva-agricultura"
  },
  "rango": 677,
  "da": "V"

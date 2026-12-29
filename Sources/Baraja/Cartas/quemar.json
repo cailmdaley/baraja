@@ -19,8 +19,11 @@
   "en": "You burn a creature: four damage."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Nos quemasteis y sentimos el dolor; probaréis ahora, y os quemaremos, dijeron las ollas.",
+  "en": "“You burned us and we felt the pain; now you will taste it, and we shall burn you,” said the cooking pots.",
+  "fuente": "Anónimo, Popol Vuh (Guatemala, 1701)",
+  "contexto": "Before the gods made humans out of corn, they tried making wooden people who forgot to thank their creators—so in the K’iche’ Maya myth, their own dogs, grinding stones, and blackened cooking pots rose up in revolt against them. Quemar is “to burn,” and the Spanish future tense simply tacks endings onto the whole infinitive (quemar + emos).",
+  "obra": "popol-vuh"
  },
  "rango": 1029,
  "persona": "yo",

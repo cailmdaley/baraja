@@ -18,8 +18,11 @@
   "en": "A creature is dead."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "¿Mi secreto? Te lo diré al oído: / ¡estoy enamorado de una muerta!",
+  "en": "My secret? I’ll whisper it in your ear: I am in love with a dead woman!",
+  "fuente": "Amado Nervo, La amada inmóvil (México, 1920)",
+  "contexto": "Nervo wrote this entire posthumous book of poems in mourning after his partner of ten years, Ana Cecilia Luisa Dailliez, died suddenly in Madrid in 1912. Notice estar enamorado de (“to be in love with”)—always estar, never ser—and al oído, literally “to the ear,” meaning “in a whisper.”",
+  "obra": "nervo-amada-inmovil"
  },
  "rango": 217,
  "objetivo": "criatura",

@@ -17,8 +17,11 @@
   "en": "The tree doesn’t attack. It gives one green mana and, every turn, fruit: you gain one life."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "En el morado foro episcopal / eres el Árbol del bien y del mal.",
+  "en": "In the purple bishop’s court, you are the Tree of Good and Evil.",
+  "fuente": "Ramón López Velarde, Poemas (México, 1919)",
+  "contexto": "From “Ánima adoratriz,” an ironic poem by Mexico’s master of provincial modernism, picturing a scandalous woman strolling past clerical purple while young ladies whisper that “virtue gets you nowhere.” Árbol matches French arbre, with Spanish turning the second r into l.",
+  "obra": "lopez-velarde-poemas"
  },
  "rango": 1004,
  "fuerza": 0,

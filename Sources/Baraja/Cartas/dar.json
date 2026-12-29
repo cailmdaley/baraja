@@ -19,10 +19,11 @@
   "en": "One of your creatures tires itself out and gives its strength to another this turn. You draw a card."
  },
  "sabor": {
-  "es": "El que luego da, da dos veces.",
-  "en": "Who gives at once gives twice.",
-  "fuente": "Dicho, en Don Quijote I, 34",
-  "contexto": "A trap: luego means “later” today, but “right away” in Cervantes’s Spanish. Read it with the modern meaning and the proverb says the opposite."
+  "es": "Nunca se cansa de dar, ni se pueden agotar sus misericordias; no nos cansemos nosotros de recibir.",
+  "en": "He never tires of giving, nor can his mercies run dry; let us not tire of receiving.",
+  "fuente": "Santa Teresa de Jesús, Libro de la vida (España, 1565)",
+  "contexto": "Teresa of Ávila wrote her autobiography on orders from her confessors, who suspected her mystical visions might be the devil’s work; she answered with plain, disarming Castilian prose. Cansarse de is “to get tired of,” and cansemos is the “let us” subjunctive form. Unlike French donner, Spanish dar kept Latin dare straight.",
+  "obra": "santa-teresa-vida"
  },
  "rango": 150,
  "persona": "criatura",

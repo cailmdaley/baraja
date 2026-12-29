@@ -17,8 +17,11 @@
   "en": "When it dies, the skeleton comes back to your hand."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Cada edificio es un sepulcro altivo, / cada soldado un esqueleto vivo.",
+  "en": "Every building is a proud tomb, every soldier a living skeleton.",
+  "fuente": "Pedro Calderón de la Barca, Teatro selecto (España, 1635)",
+  "contexto": "Spoken during the civil war in Act III of La vida es sueño, when Prince Segismundo’s rebel army sweeps across Poland and the court sees doom in every stone and soldier. Calderón loves crisp symmetry: cada… es… pairs both halves like a Baroque mirror. Notice Spanish adds an e- before s+consonant (esqueleto, escuela, espejo), just like French squelette didn’t.",
+  "obra": "calderon-teatro"
  },
  "rango": 8078,
  "fuerza": 2,

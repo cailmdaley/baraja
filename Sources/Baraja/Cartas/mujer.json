@@ -17,8 +17,11 @@
   "en": "If you have a man, the woman has +1/+1."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Mientras exista una mujer hermosa, / ¡habrá poesía!",
+  "en": "As long as a beautiful woman exists, there will be poetry!",
+  "fuente": "Gustavo Adolfo Bécquer, Obras escogidas (España, 1871)",
+  "contexto": "From Rima IV (“No digáis que, agotado su tesoro…”), Bécquer’s manifesto that poetry does not depend on poets—it lives in mystery, spring, waves, and beauty itself. Mientras takes the subjunctive (exista) whenever it refers to an open-ended future. Habrá is the future of hay (“there will be”).",
+  "obra": "becquer-obras"
  },
  "rango": 149,
  "fuerza": 2,

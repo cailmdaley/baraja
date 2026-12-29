@@ -12,8 +12,11 @@
   "en": "You pay double and 3 more, and it happens twice: two come, it bites twice…"
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Lo bueno, si poco, dos veces bueno.",
+  "en": "What is good, if brief, is twice as good.",
+  "fuente": "Baltasar Gracián, Oráculo manual y arte de prudencia (España, 1647)",
+  "contexto": "Aphorism 105 from the Jesuit thinker’s pocket guide to worldly wit, which Schopenhauer translated into German and Nietzsche adored. People usually misquote it as si breve (“if brief”), but Gracián actually wrote si poco (“if little”). Lo + adjective (lo bueno) turns an adjective into “that which is good.”",
+  "obra": "gracian-oraculo"
  },
  "rango": 96
 }

@@ -16,8 +16,11 @@
   "en": "Whoever has the broom flies and has +2/+1."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Cuando la bruja vio aquello, tomó una escoba, se montó en ella y echó a volar.",
+  "en": "When the witch saw that, she grabbed a broom, climbed on it, and took off flying.",
+  "fuente": "Fernán Caballero, Cuentos, adivinanzas y refranes populares (España, 1877)",
+  "contexto": "From a traditional Andalusian folktale (“Cuento de bruja”) about a clever boy who outwits a witch before she flees on her broomstick. Echar a + infinitive (echó a volar, echó a correr) is an idiomatic Spanish way to say “suddenly burst into” an action. Escoba comes from Latin scopa (“twigs”), whence English “scope” is a false friend.",
+  "obra": "fernan-caballero-populares"
  },
  "rango": 9742,
  "objetivo": "mia",

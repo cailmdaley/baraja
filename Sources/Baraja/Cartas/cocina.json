@@ -16,8 +16,11 @@
   "en": "Gives one red mana."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Pero, señora, ¿qué podemos saber las mujeres, sino filosofías de cocina?",
+  "en": "But, madam, what can we women know, except kitchen philosophies?",
+  "fuente": "Sor Juana Inés de la Cruz, Obras selectas (México, 1689)",
+  "contexto": "From Sor Juana’s 1691 Respuesta a Sor Filotea, her stinging defense of women’s right to study after the Bishop of Puebla told her to stick to devotion. Right after this mock-humble jab about watching eggs fry and sugar melt, she drops her punchline: “If Aristotle had cooked, he would have written much more.” Cocina is the cousin of French cuisine.",
+  "obra": "sor-juana-obras"
  },
  "rango": 971,
  "da": "R"

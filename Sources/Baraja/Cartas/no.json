@@ -12,8 +12,11 @@
   "en": "You put “no” in your opponent’s sentence, and nothing happens."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Caminante, no hay camino, / se hace camino al andar.",
+  "en": "Traveler, there is no road; the road is made by walking.",
+  "fuente": "Antonio Machado, Poesías completas (España, 1917)",
+  "contexto": "Proverbio XXIX from Campos de Castilla, turned into an anthem across the Hispanic world by Joan Manuel Serrat—a Catalan singer you will hear everywhere in Barcelona. Al + infinitive (al andar) means “upon walking” or “by walking.” Se hace is the reflexive passive: “a road makes itself.”",
+  "obra": "machado-poesias"
  },
  "rango": 3,
  "rapida": false,

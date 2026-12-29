@@ -17,8 +17,11 @@
   "en": "When she comes, she gives you soup: you gain three lives."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Lux canta. Lidé corre. Palemón anda en zancos. / Todos ríen... La abuela demándales sosiego.",
+  "en": "Lux sings. Lidé runs. Palemón walks on stilts. Everyone laughs… Grandmother begs them for some peace.",
+  "fuente": "Julio Herrera y Reissig, Los éxtasis de la montaña (Uruguay, 1904)",
+  "contexto": "From a pastoral sonnet set on a winter evening where children cavort around an old blind man and his dog while the grandmother asks for quiet. Herrera y Reissig wrote most of his surreal, ornate poetry from a tiny attic room in Montevideo he called the Tower of the Panoramas. Notice demándales: attaching the pronoun les directly to the end of a verb is classic literary Spanish.",
+  "obra": "herrera-reissig-extasis"
  },
  "rango": 879,
  "fuerza": 1,

@@ -12,8 +12,11 @@
   "en": "A creature deals no damage this turn. You draw a card."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Yerros causados de amor, / quien es cuerdo los perdona.",
+  "en": "Mistakes caused by love—anyone with good sense forgives them.",
+  "fuente": "Juan Ruiz de Alarcón, La verdad sospechosa (México, 1630)",
+  "contexto": "Born in Mexico City, Ruiz de Alarcón became one of Madrid’s premier Golden Age playwrights; this comedy about a compulsive liar inspired Corneille’s Le Menteur in French. Here the silver-tongued protagonist Don García tries to talk his way out of yet another lie. Perdón and perdonar match French pardon and pardonner.",
+  "obra": "ruiz-alarcon-verdad"
  },
  "rango": 586,
  "objetivo": "criatura",

@@ -16,8 +16,11 @@
   "en": "Money gives one mana of any color every turn."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Poderoso caballero / es don Dinero.",
+  "en": "A mighty gentleman is Sir Money.",
+  "fuente": "Francisco de Quevedo, Poderoso caballero es don Dinero (España, 1603)",
+  "contexto": "The refrain of Spain’s sharpest Baroque satire, mocking an empire drunk on New World silver: “Born honored in the Indies, he comes to die in Spain, and is buried in Genoa” (the Genoese bankers who financed the Habsburg crown). Dinero comes from the Roman silver coin denarius, just like French denier. Don is the honorific title before a gentleman’s first name.",
+  "obra": "quevedo-dinero"
  },
  "rango": 164,
  "da": "*",

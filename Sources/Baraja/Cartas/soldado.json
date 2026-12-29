@@ -17,8 +17,11 @@
   "en": "The soldier is fast: he attacks the turn he comes."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Soldado que huye sirve para otra guerra.",
+  "en": "A soldier who runs away is good for another war.",
+  "fuente": "Refrán",
+  "contexto": "Huir, to flee, is French fuir. The Spanish f at the front of old words faded to a silent h: hijo is fils, harina is farine, hacer is faire.",
+  "obra": "refranes-espanol"
  },
  "rango": 792,
  "fuerza": 2,

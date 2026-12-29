@@ -16,10 +16,11 @@
   "en": "The key opens a door and one of your creatures gets through: nobody blocks it this turn. You draw a card."
  },
  "sabor": {
-  "es": "Hay que echar doble llave al sepulcro del Cid.",
-  "en": "We must double-lock the tomb of El Cid.",
-  "fuente": "Joaquín Costa",
-  "contexto": "Costa wanted Spain, after losing its last colonies in 1898, to stop dreaming of conquest and build schools and irrigation. The wording varies from one source to the next. Echar la llave is to lock up. The hand from the sky is borrowed from Romanesque painting, where it is God’s."
+  "es": "Si llegan, la puerta se abrirá sin llave.",
+  "en": "If they arrive, the door will open without a key.",
+  "fuente": "Alfonsina Storni, El dulce daño (Argentina, 1918)",
+  "contexto": "In her poem “Aguardo,” Storni says she is waiting for “two hands that do not kill birds”—and if they ever come, no lock will hold. Llave is the twin of French clé (both from Latin clavis; Spanish turned initial cl- into ll-, just as clamare became llamar). Abrirá is the regular future tense of abrir.",
+  "obra": "storni-dulce-dano"
  },
  "rango": 696,
  "objetivo": "mia",

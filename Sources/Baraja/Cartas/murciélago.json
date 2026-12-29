@@ -17,8 +17,11 @@
   "en": "The bat flies and drinks blood: you gain the life it takes."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Y luego otra vez en la casa de los murciélagos, que no había más que murciélagos dentro...",
+  "en": "And then once more into the House of Bats, where there was nothing inside but bats…",
+  "fuente": "Anónimo, Popol Vuh (Guatemala, 1701)",
+  "contexto": "In the K’iche’ Maya creation epic, translated into Spanish around 1701 by the Dominican friar Francisco Ximénez, the Hero Twins face the lords of the underworld inside the House of Bats, where monstrous bats slice off heads in the dark. Murciélago is famous among Spanish speakers as a panvocalic word—it contains all five vowels a, e, i, o, u—and literally means “blind mouse.”",
+  "obra": "popol-vuh"
  },
  "rango": 7380,
  "fuerza": 2,
