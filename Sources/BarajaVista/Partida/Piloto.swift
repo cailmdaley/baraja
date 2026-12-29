@@ -26,7 +26,7 @@ import SwiftUI
     private func paso() async {
         switch e.modo {
         case .escucha: await e.pausa(0.8); e.sigue()
-        case .pregunta: if let q = e.pregunta { if q.elegida == nil { await e.pausa(1.5); e.destapa(q.donde.buena) } else { await e.pausa(1); e.sigue() } }
+        case .pregunta: if let q = e.pregunta { if q.elegida == nil { await e.pausa(1.5); e.destapa(Double.random(in: 0..<1) < yerra ? q.acertijo.casillas.indices.filter { q.acertijo.casillas[$0].posible }.randomElement()! : q.acertijo.buena) } else { await e.pausa(1); e.sigue() } }
         case .nada, .fin: break
         case .principal, .truco, .bloquear, .responder:
             let a = cabeza.decide(e.p)
@@ -46,7 +46,7 @@ import SwiftUI
     private func di(_ f: Frase) async {
         guard e.elige(f.carta) else { e.queja("cannot choose \(e.carta(e.mano[f.carta]).lema)"); return }
         let d = e.p.dicha(f, 0)
-        if e.cat[d.carta].tipo == .Pregunta { await e.pausa(0.6); if let c = e.buscables.randomElement() { e.busca(c) }; return }
+        if e.cat[d.carta].tipo == .Pregunta { await e.pausa(0.6); if e.falta == .que, let c = e.buscables.randomElement() { e.busca(c) }; return }
         for s in f.sujetos where e.borrador?.sujetos.contains(s) == false { await e.pausa(0.4); e.toca(s) }
         if f.objeto != .nada, e.borrador?.objeto != f.objeto { await e.pausa(0.4); if case .criatura(let id) = f.objeto { e.toca(id) } else { e.tocaRival() } }
         for g in [Gramatica.dos, .siempre, .si] where f.gramatica == g { await e.pausa(0.3); e.toca(.gramatica(g)) }
@@ -85,7 +85,7 @@ import SwiftUI
 }
 
 /// A match for trying things out, set up from the environment:
-/// BARAJA_SEMILLA and BARAJA_COLORES ("VN") choose the match, BARAJA_SOLO=1 lets the computer play both sides, BARAJA_RITMO sets its pace.
+/// BARAJA_SEMILLA and BARAJA_COLORES ("VN") choose the match, BARAJA_MAZO and BARAJA_MAZO_RIVAL its decks ("dónde perro campo campo", repeated to forty), BARAJA_SOLO=1 lets the computer play both sides, BARAJA_RITMO sets its pace.
 public struct PartidaDePrueba: View {
     let taller: Taller
     @State private var e: Encuentro?
@@ -94,7 +94,8 @@ public struct PartidaDePrueba: View {
         let v = ProcessInfo.processInfo.environment
         if let s = v["BARAJA_SEMILLA"].flatMap(UInt64.init) {
             let m = (v["BARAJA_COLORES"] ?? "VN").compactMap { Mana($0) }
-            _e = State(initialValue: Encuentro(taller, mios: m, nivel: v["BARAJA_NIVEL"].flatMap(Int.init).flatMap(Rival.Nivel.init) ?? .fácil, semilla: s, ritmo: v["BARAJA_RITMO"].flatMap(Double.init) ?? 1))
+            _e = State(initialValue: Encuentro(taller, mios: m, nivel: v["BARAJA_NIVEL"].flatMap(Int.init).flatMap(Rival.Nivel.init) ?? .fácil, semilla: s, ritmo: v["BARAJA_RITMO"].flatMap(Double.init) ?? 1,
+                                                  mazos: ["BARAJA_MAZO", "BARAJA_MAZO_RIVAL"].map { v[$0].map { let c = $0.precomposedStringWithCanonicalMapping.split(separator: " ").map(String.init); return (0..<40).map { c[$0 % c.count] } } }))
         }
     }
     public var body: some View {

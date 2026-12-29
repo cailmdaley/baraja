@@ -40,10 +40,10 @@ struct ManoView: View {
             let jugables = e.jugables, medio = (n - 1) / 2
             ForEach(Array(m.enumerated()), id: \.offset) { i, c in
                 let x = CGFloat(i) - medio, sube = encima == i, giro = Double(x) * min(3.2, 18 / Double(max(1, n)))
-                CartaMano(c: e.carta(c), taller: e.taller, ancho: w, apagada: !jugables.contains(c))
+                CartaMano(c: e.carta(c), taller: e.taller, ancho: w, apagada: e.modo != .nada && e.modo != .escucha && !jugables.contains(c))
                     .shadow(color: .black.opacity(0.5), radius: 4, x: -2, y: 2)
                     .rotationEffect(.degrees(sube ? 0 : giro)).scaleEffect(sube ? 1.12 : 1, anchor: .bottom)
-                    .offset(y: sube ? -14 : (jugables.contains(c) ? 0 : 8) + abs(x) * abs(x) * 1.1)
+                    .offset(y: sube ? -14 : (jugables.contains(c) || e.modo == .nada || e.modo == .escucha ? 0 : 8) + abs(x) * abs(x) * 1.1)
                     .onTapGesture { encima = nil; withAnimation(.snappy) { _ = e.elige(i) } }
                     .onLongPressGesture(minimumDuration: 0.3) { lee = e.carta(c) }
                     .onHover { d in withAnimation(.snappy(duration: 0.18)) { encima = d ? i : encima == i ? nil : encima } }

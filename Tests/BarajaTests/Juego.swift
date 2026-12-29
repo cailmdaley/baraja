@@ -58,13 +58,33 @@ private func en(_ p: Partida, _ f: Frase) -> String { Lengua.english(p.dicha(f, 
     let p = mesa(["jabalí"], ["niña"], mano: ["comer", "negro"])
     #expect(dice(p, frase(p, "comer", .siempre, sujetos: ["jabalí"], objeto: "niña", con: ["negro"])) == "El jabalí negro siempre se come a la niña.")
 }
-@Test func cluesLeaveOnePlace() {
-    for s in 0..<300 {
-        let d = Donde(cat, pide: cat.indice["loba"]!, mazo: [cat.indice["perro"]!, cat.indice["mar"]!, cat.indice["llave"]!, cat.indice["pez"]!], semilla: UInt64(s))
-        #expect(d.casillas[d.buena] == .oculta(cat.indice["loba"]!))
-        #expect((1...3).contains(d.pistas.count), "\(d.pistas)")
-        #expect(d.casillas.filter { if case .vista = $0 { return true }; return false }.count == 3)
+@Test func cluesAreTrueAndLeaveOne() {
+    /// Every clue is true, together they leave one place, and none is there for nothing.
+    func revisa(_ a: Acertijo, _ que: String) {
+        let todas = Set(a.casillas.indices.filter { a.casillas[$0].posible }), hay = a.pistas.reduce(todas) { $0.intersection($1.vale) }
+        #expect(hay == [a.buena] && (1...2).contains(a.pistas.count), "\(que) \(a.pistas.map(\.es))")
+        for q in a.pistas {
+            #expect(q.vale.contains(a.buena))
+            if a.pistas.count > 1 { #expect(q.vale.count > 1) }
+            // Said back in other words: the sentence itself against the card.
+            let x = a.casillas[a.buena], k = cat[x.carta].carta
+            for (m, color) in ["blanco", "azul", "negro", "rojo", "verde"].enumerated() where q.es == "Es de color \(color)." { #expect(x.colores & 1 << UInt8(m) != 0) }
+            if q.es == "Vuela." { #expect(x.rasgos.contains(.vuela)) }
+            if q.es == "Es un animal." { #expect(k.subtipo == "animal") }
+            if q.es.contains("debajo d") { let s = a.casillas[a.buena - a.columnas]; #expect(s.vista && (q.es.contains(Lengua.nombre(cat[s.carta].carta)) || q.es.contains(cat[s.carta].carta.lema))) }
+            if q.es.contains("a la derecha d") { let s = a.casillas[a.buena - 1]; #expect(s.vista && (q.es.contains(Lengua.nombre(cat[s.carta].carta)) || q.es.contains(cat[s.carta].carta.lema))) }
+        }
     }
+    var vistas = [String: Int]()
+    for s in 0..<400 {
+        let nivel = s % 3 + 1
+        let d = Acertijo.dónde(cat, pide: cat.indice["loba"]!, mazo: ["perro", "mar", "llave", "pez"].map { cat.indice[$0]! }, nivel: nivel, semilla: UInt64(s))
+        #expect(d.casillas[d.buena].carta == cat.indice["loba"]! && d.casillas.filter(\.vista).count == 3); revisa(d, "dónde")
+        var p = Simulacion(cat).partida(UInt64(s)), n = 0
+        while n < 10 + s % 60 { if case .fin = p.espera { break }; p.haz(Rival().decide(p)); n += 1 }
+        for a in [Acertijo.qué(p, a: 1, nivel: nivel, semilla: UInt64(s)), Acertijo.quién(p, a: 1, nivel: nivel, semilla: UInt64(s))] { if let a { revisa(a, "en la mesa"); for q in a.pistas { vistas["\(nivel) \(q.es)", default: 0] += 1 } } }
+    }
+    #expect(vistas.count > 60, "clues are varied")
 }
 @Test func memoryGrowsWithGapsAndShrinksWithMisses() {
     let t0 = Date(timeIntervalSince1970: 0), día = 86400.0

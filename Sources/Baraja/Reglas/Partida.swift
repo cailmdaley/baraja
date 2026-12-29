@@ -438,6 +438,8 @@ public struct Partida: Sendable {
             guard let s = d.sujetos.first.flatMap(indice), let o = blanco else { return }
             mesa[o].hoyP += cuerpo(mesa[s]).p; mesa[s].girada = true
         case .roba: roba(j, n)
+        // The card that was named, if it is there: a wrong guess costs the rival nothing.
+        case .tira where d.pide != nil: if let k = jugadores[rival].mano.firstIndex(of: d.pide!) { jugadores[rival].tumba.append(jugadores[rival].mano.remove(at: k)) }
         case .tira: for _ in 0..<n where !jugadores[rival].mano.isEmpty { jugadores[rival].tumba.append(jugadores[rival].mano.remove(at: Int.random(in: 0..<jugadores[rival].mano.count, using: &azar))) }
         case .quita: if !jugadores[rival].mano.isEmpty { jugadores[j].mano.append(jugadores[rival].mano.remove(at: Int.random(in: 0..<jugadores[rival].mano.count, using: &azar))) }
         case .trae: for _ in 0..<n { entra(cat.indice[e.que!]!, de: j, dueño: j, ficha: true) }

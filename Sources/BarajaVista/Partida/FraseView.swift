@@ -9,15 +9,19 @@ struct FraseView: View {
 
     private var rival: Bool { (mira ?? e.habla)?.de == 1 || e.pregunta != nil }
     var body: some View {
-        VStack(spacing: 6 * k) {
-            contenido
-        }
+        // What was here before leaves at once, so two sentences are never on the wall together.
+        ZStack { VStack(spacing: 6 * k) { contenido }.id(clave).transition(.asymmetric(insertion: .opacity, removal: .identity)) }
         .padding(.horizontal, 18 * k).padding(.vertical, 10 * k).frame(maxWidth: .infinity, maxHeight: .infinity)
         .foregroundStyle(Color(pigmento: rival ? "blanco" : "tinta"))
         .background { Muralla(color: rival ? "granate" : "yeso", semilla: 9) }
         .overlay(alignment: .top) { filete }.overlay(alignment: .bottom) { filete }
         .animation(.easeInOut(duration: 0.25), value: rival)
         .contentShape(Rectangle())
+    }
+    /// What the band is about: when it changes, everything on it does.
+    private var clave: String {
+        if let h = mira ?? e.habla { return "h\(h.id)" }
+        return e.pregunta != nil ? "pregunta" : e.ejercicio != nil ? "ejercicio" : e.borrador != nil ? "borrador" : "\(e.modo) \(e.recoge ?? 0) \(e.bloqueador ?? 0)"
     }
     /// The black and white line and the pearls between two scenes.
     private var filete: some View {
@@ -31,8 +35,9 @@ struct FraseView: View {
 
     @ViewBuilder private var contenido: some View {
         if let q = e.pregunta {
-            VStack(spacing: 5 * k) {
-                ForEach(q.donde.pistas, id: \.self) { x in PistaView(x: x, k: k) { e.taller.di(x.es) } }
+            VStack(spacing: 3 * k) {
+                Text(q.frase).font(Letra.titulo(15 * k)).foregroundStyle(Color(pigmento: "amarillo"))
+                ForEach(q.acertijo.pistas, id: \.self) { x in PistaView(x: x, k: k) { e.taller.di(x.es) } }
             }
         } else if let h = mira ?? e.habla {
             if h.tono != .dice { Rotulo(es: h.tono == .salta ? "¡Ahora!" : "Otra vez…", en: h.tono == .salta ? "The waiting sentence springs" : "Every turn", glosa: e.glosa, letra: 15 * k).foregroundStyle(Color(pigmento: h.de == 1 ? "amarillo" : "rojo")) }
@@ -55,7 +60,7 @@ struct FraseView: View {
             case .responder:
                 if case .responder(let d) = e.p.espera { Escrita(piezas: Lengua.piezas(d, e.p), k: k) }
                 Rotulo(es: "¿Dices que no?", en: "Your No would stop this sentence", glosa: e.glosa, letra: 17 * k)
-            default: Color.clear.frame(height: 1)
+            default: Rotulo(es: e.p.activo == 1 ? "Le toca a tu rival" : "", en: "Your rival’s turn", glosa: e.glosa && e.p.activo == 1, letra: 20 * k).opacity(0.5)
             }
         }
     }
@@ -63,9 +68,9 @@ struct FraseView: View {
 
 /// One clue; a tap says it again and shows its English.
 private struct PistaView: View {
-    let x: Donde.Pista, k: CGFloat, di: () -> Void
+    let x: Acertijo.Pista, k: CGFloat, di: () -> Void
     @State private var en = false
-    var body: some View { Text(en ? x.en : x.es).font(en ? Letra.cursiva(20 * k) : Letra.titulo(22 * k)).multilineTextAlignment(.center).minimumScaleFactor(0.7).onTapGesture { en.toggle(); if !en { di() } } }
+    var body: some View { Text(en ? x.en : x.es).font(en ? Letra.cursiva(22 * k) : Letra.titulo(25 * k)).multilineTextAlignment(.center).minimumScaleFactor(0.7).onTapGesture { en.toggle(); if !en { di() } } }
 }
 
 /// What was typed, with the words that don't belong crossed out.
@@ -101,7 +106,7 @@ struct Escrita: View {
         if !abierta, let u = r.indices.last, !"?!.".contains(r[u].texto.last ?? " ") { r[u].texto += "." }
         return r
     }
-    private var cuerpo: CGFloat { let n = piezas.map(\.texto.count).reduce(0, +) + piezas.count; return k * (n < 20 ? 40 : n < 34 ? 34 : n < 48 ? 29 : 25) }
+    private var cuerpo: CGFloat { let n = piezas.map(\.texto.count).reduce(0, +) + piezas.count; return k * (n < 15 ? 47 : n < 20 ? 40 : n < 34 ? 34 : n < 48 ? 29 : 25) }
 
     var body: some View {
         let ts = trozos

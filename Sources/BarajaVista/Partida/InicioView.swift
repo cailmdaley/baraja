@@ -77,7 +77,7 @@ struct FinalView: View {
                                 if d.id != e.dificiles.last?.id { Rectangle().fill(Color(pigmento: "tinta").opacity(0.25)).frame(height: 1) }
                             }
                         }
-                        .foregroundStyle(Color(pigmento: "tinta")).padding(16).background { Muralla(color: "yeso").clipShape(RoundedRectangle(cornerRadius: 10)) }.overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(Color(pigmento: "tinta"), lineWidth: 2.4) }.frame(maxWidth: 520)
+                        .multilineTextAlignment(.leading).foregroundStyle(Color(pigmento: "tinta")).padding(16).background { Muralla(color: "yeso").clipShape(RoundedRectangle(cornerRadius: 10)) }.overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(Color(pigmento: "tinta"), lineWidth: 2.4) }.frame(maxWidth: 520)
                     }
                     Button(action: otra) { Rotulo(es: "Otra partida", en: "Another match", glosa: e.glosa, letra: 24).frame(width: 240, height: 60) }.buttonStyle(Tablilla(color: "rojo")).padding(.top, 8)
                 }.foregroundStyle(Color(pigmento: "blanco")).multilineTextAlignment(.center).padding(24).frame(maxWidth: .infinity)

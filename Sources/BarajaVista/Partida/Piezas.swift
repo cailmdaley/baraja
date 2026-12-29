@@ -50,24 +50,26 @@ struct Tablilla: ButtonStyle {
 /// Words in lines, centered, as on a painted scroll.
 struct Renglones: Layout {
     var espacio: CGFloat = 8, entre: CGFloat = 4
-    private func lineas(_ ancho: CGFloat, _ s: Subviews) -> [(ids: [Int], w: CGFloat, h: CGFloat)] {
-        var r: [(ids: [Int], w: CGFloat, h: CGFloat)] = []
+    /// Each line: its views, its width, how far it reaches above and below the line the words sit on.
+    private func lineas(_ ancho: CGFloat, _ s: Subviews) -> [(ids: [Int], w: CGFloat, sube: CGFloat, baja: CGFloat)] {
+        var r: [(ids: [Int], w: CGFloat, sube: CGFloat, baja: CGFloat)] = []
         for (i, v) in s.enumerated() {
-            let t = v.sizeThatFits(.unspecified)
-            if let u = r.last, u.w + espacio + t.width <= ancho { r[r.count - 1] = (u.ids + [i], u.w + espacio + t.width, max(u.h, t.height)) } else { r.append(([i], t.width, t.height)) }
+            let t = v.dimensions(in: .unspecified), b = t[VerticalAlignment.firstTextBaseline]
+            if let u = r.last, u.w + espacio + t.width <= ancho { r[r.count - 1] = (u.ids + [i], u.w + espacio + t.width, max(u.sube, b), max(u.baja, t.height - b)) } else { r.append(([i], t.width, b, t.height - b)) }
         }
         return r
     }
     func sizeThatFits(proposal p: ProposedViewSize, subviews s: Subviews, cache: inout ()) -> CGSize {
         let l = lineas(p.width ?? .infinity, s)
-        return CGSize(width: l.map(\.w).max() ?? 0, height: l.map(\.h).reduce(0, +) + entre * CGFloat(max(0, l.count - 1)))
+        return CGSize(width: l.map(\.w).max() ?? 0, height: l.map { $0.sube + $0.baja }.reduce(0, +) + entre * CGFloat(max(0, l.count - 1)))
     }
     func placeSubviews(in b: CGRect, proposal p: ProposedViewSize, subviews s: Subviews, cache: inout ()) {
-        var y = b.minY
-        for l in lineas(b.width, s) {
+        let ls = lineas(b.width, s)
+        var y = b.minY + max(0, (b.height - ls.map { $0.sube + $0.baja }.reduce(0, +) - entre * CGFloat(max(0, ls.count - 1))) / 2)
+        for l in ls {
             var x = b.midX - l.w / 2
-            for i in l.ids { let t = s[i].sizeThatFits(.unspecified); s[i].place(at: CGPoint(x: x, y: y + l.h / 2), anchor: .leading, proposal: .unspecified); x += t.width + espacio }
-            y += l.h + entre
+            for i in l.ids { let t = s[i].dimensions(in: .unspecified); s[i].place(at: CGPoint(x: x, y: y + l.sube - t[VerticalAlignment.firstTextBaseline]), proposal: .unspecified); x += t.width + espacio }
+            y += l.sube + l.baja + entre
         }
     }
 }
@@ -119,7 +121,7 @@ struct CosaView: View {
         .rotationEffect(.degrees(c.girada ? 5 : 0))
         .shadow(color: .black.opacity(0.45), radius: 5, y: 3)
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("mesa")) } action: { e.efectos.marcos[o] = $0 }
-        .offset(e.efectos.empuje[c.id] ?? (e.p.ataque.contains(c.id) || e.atacan.contains(c.id) ? CGSize(width: 0, height: c.de == 0 ? -12 : 12) : .zero))
+        .offset(e.efectos.empuje[c.id] ?? (e.p.ataque.contains(c.id) || e.atacan.contains(c.id) ? CGSize(width: 0, height: c.de == 0 ? -7 : 7) : .zero))
         .zIndex(e.efectos.empuje[c.id] == nil ? 0 : 10)
         .animation(.spring(duration: 0.3), value: e.atacan).animation(.spring(duration: 0.3), value: c.girada)
         .accessibilityElement(children: .ignore).accessibilityLabel("\(k.titulo) \(p)/\(t)").accessibilityAddTraits(.isButton)

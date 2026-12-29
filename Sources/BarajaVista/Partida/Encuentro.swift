@@ -36,7 +36,11 @@ struct Borrador {
 }
 
 /// The question game: where the card asked for is, and what was tapped.
-struct Pregunta { let donde: Donde, pide: Int; var elegida: Int?; var cartel = 0 }
+struct Pregunta {
+    enum Que { case dónde, qué, quién }
+    let que: Que, acertijo: Acertijo, frase: String; var elegida: Int?
+    var bien: Bool { elegida == acertijo.buena }
+}
 
 struct Linea: Identifiable { let id: Int, de: Int, es: String, en: String }
 struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [String] }
@@ -90,11 +94,12 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
         return "1-" + String(h, radix: 16)
     }
 
-    public convenience init(_ taller: Taller, mios: [Mana], nivel: Rival.Nivel, semilla: UInt64 = .random(in: 1...(.max / 4)), ritmo: Double = 1) {
+    /// `mazos` replaces the decks with others, to see particular cards at work.
+    public convenience init(_ taller: Taller, mios: [Mana], nivel: Rival.Nivel, semilla: UInt64 = .random(in: 1...(.max / 4)), ritmo: Double = 1, mazos fijos: [[String]?] = [nil, nil]) {
         let cat = try! Catalogo(taller.coleccion!.cartas), s = Simulacion(cat)
         let otros = Mana.allCases.filter { !mios.contains($0) }, fuera = Int(semilla % 3), suyos = otros.indices.filter { $0 != fuera }.map { otros[$0] }
         let mazos = [s.mazo(mios[0], mios[1], semilla: semilla), s.mazo(suyos[0], suyos[1], semilla: semilla &+ 77)]
-        let a = Apunte(mios: mios, suyos: suyos, nivel: nivel, mazos: mazos.map { $0.map { cat[$0].carta.lema } }, empieza: Int(semilla / 3 % 2), semilla: semilla, version: Self.version(taller.coleccion!))
+        let a = Apunte(mios: mios, suyos: suyos, nivel: nivel, mazos: zip(fijos, mazos).map { $0 ?? $1.map { cat[$0].carta.lema } }, empieza: Int(semilla / 3 % 2), semilla: semilla, version: Self.version(taller.coleccion!))
         self.init(taller, cat, a, ritmo: ritmo)
     }
     /// The match that was left half played, if there is one and the cards haven't changed since.
@@ -133,7 +138,12 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
     }
     func carta(_ i: Int) -> Carta { cat[i].carta }
     var mano: [Int] { p.jugadores[0].mano }
-    var frases: [Frase] { Rival().frases(p, 0, rapidas: modo == .truco, todas: true) }
+    /// Every sentence the player can say. Nobody is asked who attacks when nobody can.
+    var frases: [Frase] {
+        Rival().frases(p, 0, rapidas: modo == .truco, todas: true).filter { qué(mano[$0.carta]) != .quién || Acertijo.quién(p, a: 1, nivel: 1, semilla: 1) != nil }
+    }
+    /// What a question asks.
+    private func qué(_ c: Int) -> Pregunta.Que? { let f = cat[c]; return f.tipo != .Pregunta ? nil : f.hace(.busca) ? .dónde : f.hace(.tira) ? .qué : .quién }
     /// Creatures the player could send to attack.
     var puedenAtacar: [Int] { modo == .principal ? p.criaturas(0).filter { p.puedeAtacar($0) && p.cuerpo($0).p > 0 }.map(\.id) : [] }
 
@@ -182,6 +192,7 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
     }
     /// What can be tapped now, and does something.
     var vivas: Set<Objetivo> {
+        if let b = borrador, cat[b.carta].tipo == .Pregunta { return [] }
         if let b = borrador { return Set((p.mesa.map { Objetivo.criatura($0.id) } + [.jugador(1)]).filter { con($0, b) != nil }) }
         if recoge != nil { return Set(p.criaturas(0).map { .criatura($0.id) }) }
         switch modo {
@@ -257,7 +268,9 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
     private func prepara() {
         ejercicio = nil
         if let b = borrador {
-            guard cat[b.carta].tipo != .Pregunta || b.pide != nil, let f = entera(b) else { return }
+            // A question needs no creature: the answer names it.
+            var preguntada: Frase? { guard let q = qué(b.carta), q != .dónde || b.pide != nil else { return nil }; var f = b.todas[0]; f.objeto = .nada; f.pide = b.pide; return f }
+            guard let f = cat[b.carta].tipo == .Pregunta ? preguntada : entera(b) else { return }
             let d = p.dicha(f, 0)
             ejercicio = haz(Lengua.piezas(d, p), .decir(f), Lengua.english(d, p), Lengua.inglesObjeto(d, p))
             ejercicio!.escrito = deMemoria
@@ -289,7 +302,7 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
         if cat[c].tipo == .Lugar { ejercicio = haz(Lengua.ir(carta(c)), .ir(i), Lengua.going(carta(c))); if ejercicio!.huecos.isEmpty { dilo() }; return true }
         var b = Borrador(carta: c, todas: frases.filter { mano[$0.carta] == c })
         // When there is only one enemy to act on, or one creature to do it, it goes in by itself.
-        if [.rival, .mia].contains(cat[c].objetivo), !cat[c].conSujeto || cat[c].objetivo == .rival, case let o = Set(b.todas.map(\.objeto)), o.count == 1 { b.objeto = o.first! }
+        if cat[c].tipo != .Pregunta, [.rival, .mia].contains(cat[c].objetivo), !cat[c].conSujeto || cat[c].objetivo == .rival, case let o = Set(b.todas.map(\.objeto)), o.count == 1 { b.objeto = o.first! }
         if cat[c].conSujeto, case let s = Set(b.todas.map(\.sujetos)), s.count == 1 { b.sujetos = s.first! }
         borrador = b; prepara()
         return true
@@ -377,7 +390,7 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
             if case .decir(var f) = a, let b {
                 dichas.append(carta(b.carta).lema); dichas += b.adjetivos.map { carta($0).lema }
                 if e.escrito, e.regalados.isEmpty, !p.jugadores[0].haEscrito { p.haz(.tinta); apunta(.tinta); efectos.numero("+1 tinta", .jugador(0), Color(pigmento: "celeste")); await pausa(0.5) }
-                if cat[b.carta].tipo == .Pregunta, let pide = f.pide { f.pide = await pregunta(pide, f); a = .decir(f) }
+                if let q = qué(b.carta) { await pregunta(q, &f); a = .decir(f) }
             }
             await aplica(a); suelta(); await corre()
         }
@@ -472,6 +485,9 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
             }
         }
         let g = golpes(a, nuevos, q)
+        // What the rival takes out of the hand.
+        var quedan = q.jugadores[0].mano; let perdidas = p.decide == 1 ? p.jugadores[0].mano.filter { c in if let k = quedan.firstIndex(of: c) { quedan.remove(at: k); return false }; return true } : []
+        if !perdidas.isEmpty { aviso = perdidas.map { "*Pierdes: \(carta($0).lema).* You lose “\(carta($0).en)” from your hand." }.joined(separator: " ") }
         if !g.isEmpty { await efectos.embisten(g, self) }
 
         var muertas: [Int: Int] = [:]
@@ -515,27 +531,37 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
         return r
     }
 
-    /// Asks where the card is, and waits for a card to be tapped. A question the rival is about to deny gets no answer.
-    private func pregunta(_ pide: Int, _ f: Frase) async -> Int {
+    /// Puts the rival's answer on the table as a riddle, waits for a card to be tapped, and fills in what the question gets.
+    /// A question the rival is about to deny gets no answer.
+    private func pregunta(_ que: Pregunta.Que, _ f: inout Frase) async {
         var q = p; q.haz(.decir(f))
-        if case .responder = q.espera, rival.decide(q) != .pasar { return pide }
-        let d = Donde(cat, pide: pide, mazo: p.jugadores[0].mazo.filter { [.Lugar, .Criatura, .Objeto].contains(cat[$0].tipo) }, semilla: apunte.semilla &+ UInt64(p.sucesos.count))
-        for c in d.casillas { if case .vista(let k) = c { taller.pinta(carta(k), viva: false) } }
-        withAnimation(.snappy) { pregunta = Pregunta(donde: d, pide: pide) }
-        taller.di(d.pistas.map(\.es).joined(separator: " "))
-        for x in d.pistas { cronica.append(Linea(id: nueva(), de: 1, es: x.es, en: x.en)) }
+        if case .responder = q.espera, rival.decide(q) != .pasar { return }
+        let n = taller.memoria.nivelDePistas, semilla = apunte.semilla &+ UInt64(p.sucesos.count)
+        let a: Acertijo? = switch que {
+        case .dónde: .dónde(cat, pide: f.pide!, mazo: p.jugadores[0].mazo.filter { [.Lugar, .Criatura, .Objeto].contains(cat[$0].tipo) }, nivel: n, semilla: semilla)
+        case .qué: .qué(p, a: 1, nivel: n, semilla: semilla)
+        case .quién: .quién(p, a: 1, nivel: n, semilla: semilla)
+        }
+        guard let a else { return }
+        for c in a.casillas { taller.pinta(carta(c.carta), viva: false) }
+        withAnimation(.snappy) { pregunta = Pregunta(que: que, acertijo: a, frase: habla?.es ?? "") }
+        let dice = a.pistas.map(\.es).joined(separator: " ")
+        taller.di(dice)
+        for x in a.pistas { cronica.append(Linea(id: nueva(), de: 1, es: x.es, en: x.en)) }
         await withCheckedContinuation { toque = $0 }
-        let e = pregunta?.elegida ?? d.buena
-        taller.anota(Respuesta(carta: "dónde", clase: "comprensión", pedida: "\(d.buena)", dada: "\(e)", bien: e == d.buena, deMemoria: false, intento: 1, frase: d.pistas.map(\.es).joined(separator: " ")))
+        guard !dejada, let i = pregunta?.elegida else { return }
+        taller.anota(Respuesta(carta: ["dónde", "qué", "quién"][que == .dónde ? 0 : que == .qué ? 1 : 2], clase: "comprensión", pedida: carta(a.casillas[a.buena].carta).lema, dada: carta(a.casillas[i].carta).lema, bien: i == a.buena, deMemoria: false, intento: 1, frase: dice))
         await pausa(0.4)
-        await withCheckedContinuation { c in if ritmo == 0 { c.resume() } else { toque = c } }
+        await withCheckedContinuation { toque = $0 }
         withAnimation(.snappy) { pregunta = nil }
-        guard case .oculta(let c) = d.casillas[e] else { return pide }
-        return c
+        switch que {
+        case .dónde, .qué: f.pide = a.casillas[i].carta
+        case .quién: f.objeto = i == a.buena ? .criatura(p.criaturas(1)[i].id) : .nada
+        }
     }
     /// A card of the question grid.
     func destapa(_ i: Int) {
-        guard let q = pregunta, q.elegida == nil, case .oculta = q.donde.casillas[i] else { return }
+        guard let q = pregunta, q.elegida == nil, q.acertijo.casillas[i].posible else { return }
         withAnimation(.spring(duration: 0.5)) { pregunta!.elegida = i }
         sigue()
     }

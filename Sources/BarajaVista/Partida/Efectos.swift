@@ -26,7 +26,7 @@ struct Golpe { let quien: Int?, a: Objetivo, marca: Efectos.Marca }
     func numero(_ s: String, _ o: Objetivo, _ c: Color) {
         guard let m = marcos[o] else { return }
         let ya = vivos.filter { if case .número = $0.dibujo, $0.marco == m, -$0.inicio.timeIntervalSinceNow < 0.2 { return true }; return false }.count
-        añade(.número(s, c), ya == 0 ? m : m.offsetBy(dx: CGFloat(ya) * 26, dy: 0), 1.5)
+        añade(.número(s, c), ya == 0 ? m : m.offsetBy(dx: CGFloat(ya) * 42, dy: 0), 1.5)
     }
     func arruina(_ id: Int, _ p: Pintura?) { if let m = marcos[.criatura(id)] { añade(.ruina(p), m, 1.5) } }
 

@@ -27,10 +27,17 @@ public struct Memoria: Sendable {
         public func recuerda(_ t: Date) -> Double { nivel * exp(-max(0, t.timeIntervalSince(desde)) / 86400 / estabilidad) }
     }
     public private(set) var palabras: [String: Recuerdo] = [:]
+    /// How hard the clues are, 1 to 3: three understood in a row raise it, two missed in a row lower it.
+    public private(set) var nivelDePistas = 1
+    private var racha = 0
     public init(_ r: [Respuesta] = []) { for x in r { anota(x) } }
 
     public mutating func anota(_ x: Respuesta) {
         guard x.intento == 1 else { return }
+        if x.clase == "comprensión" {
+            racha = x.bien ? max(0, racha) + 1 : min(0, racha) - 1
+            if racha == 3 { nivelDePistas = min(3, nivelDePistas + 1); racha = 0 } else if racha == -2 { nivelDePistas = max(1, nivelDePistas - 1); racha = 0 }
+        }
         for k in [x.carta, x.carta + "/" + x.clase] {
             guard var m = palabras[k] else { palabras[k] = Recuerdo(estabilidad: x.bien ? 1 : 0.25, desde: x.cuando, nivel: x.bien ? 1 : 0.5); continue }
             // A right answer teaches more the closer the word was to being lost, and more when nothing prompted it.

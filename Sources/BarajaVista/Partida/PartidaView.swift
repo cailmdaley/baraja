@@ -50,15 +50,14 @@ struct MesaView: View {
             lado(1, k).frame(maxHeight: .infinity)
             if let q = e.pregunta {
                 FraseView(e: e, k: k, mira: $mira).frame(height: 130 * k)
-                DondeView(e: e, q: q).frame(height: min(s.height * 0.46, 420 * k)).background { Muralla(color: "noche").overlay(Color.black.opacity(0.3)) }
-                if q.elegida != nil { acierto(q, k) }
+                VStack(spacing: 0) { AcertijoView(e: e, q: q).frame(maxHeight: 430 * k); Group { if q.elegida != nil { acierto(q, k) } }.frame(height: 78 * k) }
+                    .frame(height: min(s.height * 0.58, 500 * k)).background { Muralla(color: "noche").overlay(Color.black.opacity(0.3)).ignoresSafeArea() }
             } else {
                 FraseView(e: e, k: k, mira: $mira).frame(height: (escribe ? 150 : 172) * k).onTapGesture { tocaFrase() }.zIndex(1)
                 lado(0, k).frame(maxHeight: .infinity)
-                abajo(k).frame(height: 188 * k)
+                abajo(k).frame(height: 188 * k).background { Muralla(color: pared(0), semilla: 7).overlay(Color.black.opacity(0.62)).ignoresSafeArea() }
             }
         }
-        .background(alignment: .bottom) { Muralla(color: pared(0), semilla: 7).overlay(Color.black.opacity(0.62)).frame(height: 188 * k + 60).ignoresSafeArea() }
     }
     /// On its side: the table on the left, the words on the right.
     private func tumbada(_ s: CGSize) -> some View {
@@ -67,7 +66,7 @@ struct MesaView: View {
             VStack(spacing: 0) { lado(1, k).frame(maxHeight: .infinity); lado(0, k).frame(maxHeight: .infinity) }.frame(width: s.width * 0.5)
             VStack(spacing: 0) {
                 FraseView(e: e, k: k * 0.92, mira: $mira).onTapGesture { tocaFrase() }
-                if let q = e.pregunta { DondeView(e: e, q: q).frame(height: s.height * 0.62) } else { abajo(k).frame(height: 176 * k) }
+                if let q = e.pregunta { AcertijoView(e: e, q: q).frame(height: s.height * 0.5); if q.elegida != nil { acierto(q, k * 0.8) } } else { abajo(k).frame(height: 176 * k) }
             }.background { Muralla(color: pared(0), semilla: 7).overlay(Color.black.opacity(0.62)).ignoresSafeArea() }
         }
     }
@@ -89,10 +88,10 @@ struct MesaView: View {
             if j == 1 { barra }
             if j == 1 { carteles(1, k) }
             GeometryReader { g in
-                let l = tamaño(cosas.count, g.size, 128 * k)
-                Renglones(espacio: 12, entre: 12) {
+                let l = tamaño(cosas.map { e.p.esCriatura($0) ? 1 : 0.7 }, g.size, 128 * k)
+                Renglones(espacio: 7, entre: 9) {
                     ForEach(cosas) { c in
-                        CosaView(e: e, c: c, lado: l)
+                        CosaView(e: e, c: c, lado: e.p.esCriatura(c) ? l : l * 0.7)
                             .onTapGesture { if e.habla?.espera == true { e.sigue() } else if !withAnimation(.snappy, { e.toca(c.id) }) { lee = e.carta(c.carta) } }
                             .onLongPressGesture(minimumDuration: 0.3) { lee = e.carta(c.carta) }
                             .transition(.asymmetric(insertion: .scale(scale: 0.3).combined(with: .opacity).combined(with: .offset(y: j == 0 ? 90 : -90)), removal: .identity))
@@ -105,12 +104,12 @@ struct MesaView: View {
         .contentShape(Rectangle()).onTapGesture { if e.habla?.espera == true { e.sigue() } }
         .zIndex(e.efectos.empuje.keys.contains { id in e.p.indice(id).map { e.p.mesa[$0].de == j } ?? false } ? 3 : 0)
     }
-    /// As large as `n` things can be in the room there is.
-    private func tamaño(_ n: Int, _ s: CGSize, _ tope: CGFloat) -> CGFloat {
-        guard n > 0 else { return tope }
-        return (1...4).map { f in
-            let col = CGFloat((n + f - 1) / f)
-            return min((s.width - 16) / col - 19, ((s.height - 12) / CGFloat(f) - 18) / 0.99)
+    /// As large as things of these relative widths can be in the room there is.
+    private func tamaño(_ anchos: [CGFloat], _ s: CGSize, _ tope: CGFloat) -> CGFloat {
+        let total = anchos.reduce(0, +)
+        return anchos.isEmpty ? tope : (1...4).map { f in
+            let n = CGFloat((anchos.count + f - 1) / f), fila = f == 1 ? total : max(n, total / CGFloat(f))
+            return min((s.width - 12 - n * 13) / fila, (s.height - 8) / CGFloat(f) - 15)
         }.max().map { max(34, min(tope, $0)) }!
     }
 
@@ -158,14 +157,18 @@ struct MesaView: View {
         }
     }
     @ViewBuilder private func abajo(_ k: CGFloat) -> some View {
-        if e.borrador != nil || e.ejercicio != nil || e.recoge != nil { if !e.ocupado { AtrilView(e: e, k: k).transition(.move(edge: .bottom).combined(with: .opacity)) } else { Color.clear } } else {
+        if !e.ocupado, e.borrador != nil || e.ejercicio != nil || e.recoge != nil { AtrilView(e: e, k: k).transition(.move(edge: .bottom).combined(with: .opacity)) } else {
             ManoView(e: e, lee: $lee).overlay(alignment: .top) { if let a = e.aviso { AvisoView(a: a, k: k).padding(.top, 4).onTapGesture { withAnimation { e.aviso = nil } } } }
                 .transition(.move(edge: .bottom).combined(with: .opacity))
         }
     }
     private func acierto(_ q: Pregunta, _ k: CGFloat) -> some View {
-        let bien = q.elegida == q.donde.buena
-        return Button { e.sigue() } label: { Rotulo(es: bien ? "¡Eso es! Es tuya." : "No era esa. Pero esta es tuya.", en: bien ? "That’s it. It’s yours." : "Not that one, but you keep it.", glosa: e.glosa, letra: 19 * k).padding(.horizontal, 20 * k).frame(height: 54 * k) }
+        let bien = q.bien, (es, en): (String, String) = switch q.que {
+        case .dónde: bien ? ("¡Eso es! Es tuya.", "That’s it. It’s yours.") : ("No era esa, pero es tuya.", "Not that one, but you keep it.")
+        case .qué: bien ? ("¡Eso es! La tira.", "That’s it. They discard it.") : ("No era esa. No la tira.", "Not that one. They keep it.")
+        case .quién: bien ? ("¡Eso es! Se duerme.", "That’s it. It falls asleep.") : ("No era esa.", "Not that one. Nobody sleeps.")
+        }
+        return Button { e.sigue() } label: { Rotulo(es: es, en: en, glosa: e.glosa, letra: 19 * k).padding(.horizontal, 20 * k).frame(height: 54 * k) }
             .buttonStyle(Tablilla(color: bien ? "verde" : "piedra")).padding(10 * k)
     }
 }

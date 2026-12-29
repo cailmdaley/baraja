@@ -1,0 +1,35 @@
+{
+ "lema": "quién",
+ "titulo": "¿Quién?",
+ "numero": 100,
+ "clase": "pregunta",
+ "tipo": "Pregunta",
+ "formas": [
+  "¿Quién…?",
+  "¿Quiénes…?"
+ ],
+ "en": "who?",
+ "coste": "1B",
+ "regla": {
+  "es": "Preguntas quién ataca. Si entiendes la respuesta, esa criatura duerme durante su próximo turno. Robas una carta.",
+  "en": "You ask who attacks. If you understand the answer, that creature sleeps through its next turn. You draw a card."
+ },
+ "sabor": {
+  "es": "¡Quién te ha visto y quién te ve!",
+  "en": "Look at you now!",
+  "fuente": "Frase hecha",
+  "contexto": "Word for word, “who has seen you and who sees you”: said to someone who has changed so much that the two wouldn’t recognize each other. The owl is an English joke. A Spanish owl doesn’t ask who; it says uh, uh."
+ },
+ "rango": 93,
+ "objetivo": "rival",
+ "dice": "¿Quién ataca?",
+ "efectos": [
+  {
+   "haz": "duerme"
+  },
+  {
+   "haz": "roba",
+   "n": 1
+  }
+ ]
+}
