@@ -184,8 +184,9 @@ private struct CartaEnMano: View {
     private let escala: CGFloat = 0.97
 
     var body: some View {
-        let i = dedo ?? inclinacion?.i ?? .zero
-        CartaView(c, taller.pintura(c, grande: true), inclina: i, interactiva: true, agitada: saluda || dedo != nil || hypot(i.width, i.height) > 0.4)
+        // The phone's own lean is felt more gently than a finger's.
+        let lean = inclinacion?.i ?? .zero, i = dedo ?? CGSize(width: lean.width * 0.65, height: lean.height * 0.65)
+        CartaView(c, taller.pintura(c, grande: true), inclina: i, interactiva: true, agitada: saluda || dedo != nil || hypot(lean.width, lean.height) > 0.4)
             .scaleEffect(escala).frame(width: Marco.ancho * escala, height: Marco.alto * escala)
             .rotation3DEffect(.degrees(i.width * 11), axis: (0, 1, 0), perspective: 0.5)
             .rotation3DEffect(.degrees(-i.height * 11), axis: (1, 0, 0), perspective: 0.5)
