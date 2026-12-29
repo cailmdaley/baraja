@@ -259,7 +259,7 @@ public enum Muro {
         let px = ctx.data!.assumingMemoryBound(to: UInt8.self), c = (try? Fresco.rgb(color)) ?? (0, 0, 0)
         /// How far inside the hole a point is; below zero the plaster still holds.
         func hondo(_ u: Double, _ v: Double) -> Double {
-            let borde = min(min(u, Double(ancho) - u) / 9, min(v, Double(alto) - v) / 7)
+            let borde = min(min(u, Double(ancho) - u) / min(9, Double(ancho) / 7), min(v, Double(alto) - v) / min(7, Double(alto) / 7))
             return min(borde, 1.6) - 0.35 - 1.9 * (Ruido.fbm(u / 9, v / 9, 70 + semilla, 4) - 0.38)
         }
         for y in 0..<h { for x in 0..<w {

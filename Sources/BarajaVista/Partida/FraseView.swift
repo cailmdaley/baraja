@@ -10,7 +10,7 @@ struct FraseView: View {
     private var rival: Bool { (mira ?? e.habla)?.de == 1 || e.pregunta != nil }
     var body: some View {
         // What was here before leaves at once, so two sentences are never on the wall together.
-        ZStack { VStack(spacing: 6 * k) { contenido }.id(clave).transition(.asymmetric(insertion: .opacity, removal: .opacity.animation(.linear(duration: 0.01)))) }
+        ZStack { VStack(spacing: 6 * k) { contenido }.id(clave) }.transaction(value: clave) { $0.animation = nil }
         .padding(.horizontal, 18 * k).padding(.vertical, 10 * k).frame(maxWidth: .infinity, maxHeight: .infinity)
         .foregroundStyle(Color(pigmento: rival ? "blanco" : "tinta"))
         .background { Muralla(color: rival ? "granate" : "yeso", semilla: 9) }
@@ -40,11 +40,13 @@ struct FraseView: View {
                 ForEach(q.acertijo.pistas, id: \.self) { x in PistaView(x: x, k: k) { e.taller.di(x.es) } }
             }
         } else if let h = mira ?? e.habla {
-            if h.tono != .dice { Rotulo(es: h.tono == .salta ? "¡Ahora!" : "Otra vez…", en: h.tono == .salta ? "The waiting sentence springs" : "Every turn", glosa: e.glosa, letra: 15 * k).foregroundStyle(Color(pigmento: h.de == 1 ? "amarillo" : "rojo")) }
             Escrita(piezas: h.piezas, k: k, clara: h.de == 1, tapada: h.tapada).id(h.id)
-            if h.de == 1 || mira != nil {
-                Text(e.glosaDeHabla ? h.en : "¿?").font(e.glosaDeHabla ? Letra.cursiva(18 * k) : Letra.titulo(14 * k)).padding(.horizontal, 9 * k).padding(.vertical, 2 * k)
-                    .overlay { if !e.glosaDeHabla { Capsule().strokeBorder(lineWidth: 1.4).opacity(0.6) } }.opacity(e.glosaDeHabla ? 1 : 0.8).transition(.opacity).multilineTextAlignment(.center)
+            HStack(spacing: 8 * k) {
+                if h.tono != .dice { Text(h.tono == .salta ? "¡Ahora!" : "Otra vez").font(Letra.titulo(15 * k)).foregroundStyle(Color(pigmento: h.de == 1 ? "amarillo" : "rojo")) }
+                if h.espera || h.de == 1 || mira != nil {
+                    Text(e.glosaDeHabla ? h.en : "¿?").font(e.glosaDeHabla ? Letra.cursiva(18 * k) : Letra.titulo(14 * k)).padding(.horizontal, 9 * k).padding(.vertical, 2 * k)
+                        .overlay { if !e.glosaDeHabla { Capsule().strokeBorder(lineWidth: 1.4).opacity(0.6) } }.opacity(e.glosaDeHabla ? 1 : 0.8).multilineTextAlignment(.center)
+                }
             }
         } else if let x = e.ejercicio {
             if x.escrito {

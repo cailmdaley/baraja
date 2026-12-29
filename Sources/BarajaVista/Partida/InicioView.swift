@@ -72,7 +72,7 @@ struct FinalView: View {
                                 VStack(alignment: .leading, spacing: 1) {
                                     HStack(alignment: .firstTextBaseline) { Text(d.frase).font(Letra.titulo(20)); Spacer(); Image(systemName: "speaker.wave.2.fill").font(.system(size: 12)).opacity(0.6) }
                                     Text(d.en).font(Letra.cursiva(15)).opacity(0.75)
-                                    if !d.dijo.isEmpty { Text("Dijiste: \(d.dijo.joined(separator: ", "))").font(Letra.texto(14)).foregroundStyle(Color(pigmento: "rojo")) }
+                                    if !d.dijo.isEmpty { Text("Dijiste: \(d.dijo.map { $0.trimmingCharacters(in: .punctuationCharacters) }.joined(separator: ", "))").font(Letra.texto(14)).foregroundStyle(Color(pigmento: "rojo")) }
                                 }.contentShape(Rectangle()).onTapGesture { e.taller.di(d.frase) }
                                 if d.id != e.dificiles.last?.id { Rectangle().fill(Color(pigmento: "tinta").opacity(0.25)).frame(height: 1) }
                             }
@@ -81,7 +81,7 @@ struct FinalView: View {
                     }
                     Button(action: otra) { Rotulo(es: "Otra partida", en: "Another match", glosa: e.glosa, letra: 24).frame(width: 240, height: 60) }.buttonStyle(Tablilla(color: "rojo")).padding(.top, 8)
                 }.foregroundStyle(Color(pigmento: "blanco")).multilineTextAlignment(.center).padding(24).frame(maxWidth: .infinity)
-            }.defaultScrollAnchor(.center).scrollBounceBehavior(.basedOnSize)
+            }.defaultScrollAnchor(.center, for: .alignment).scrollBounceBehavior(.basedOnSize)
         }
     }
 }
