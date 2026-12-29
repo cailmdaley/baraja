@@ -1,0 +1,30 @@
+{
+ "lema": "huevo",
+ "titulo": "Huevo",
+ "numero": 79,
+ "clase": "nombre",
+ "tipo": "Objeto",
+ "genero": "m",
+ "formas": [
+  "el huevo",
+  "los huevos"
+ ],
+ "en": "egg",
+ "coste": "3",
+ "regla": {
+  "es": "En tu próximo turno nace algo. Nadie sabe qué.",
+  "en": "On your next turn something hatches. Nobody knows what."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 1190,
+ "dice": "Hay un huevo.",
+ "efectos": [
+  {
+   "cuando": "turno",
+   "haz": "nace"
+  }
+ ]
+}

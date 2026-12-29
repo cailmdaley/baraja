@@ -1,0 +1,25 @@
+{
+ "lema": "nunca",
+ "titulo": "Nunca",
+ "numero": 8,
+ "clase": "adverbio",
+ "tipo": "Adverbio",
+ "formas": [],
+ "en": "never",
+ "coste": "2B",
+ "regla": {
+  "es": "Una criatura nunca ataca ni bloquea.",
+  "en": "A creature never attacks or blocks."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 98,
+ "objetivo": "criatura",
+ "efectos": [
+  {
+   "haz": "nunca"
+  }
+ ]
+}

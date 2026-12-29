@@ -1,0 +1,38 @@
+{
+ "lema": "toro",
+ "titulo": "Toro",
+ "numero": 53,
+ "clase": "nombre",
+ "tipo": "Criatura",
+ "subtipo": "animal",
+ "genero": "m",
+ "formas": [
+  "el toro",
+  "los toros"
+ ],
+ "en": "bull",
+ "coste": "3R",
+ "regla": {
+  "es": "El toro arrolla. Cuando ataca, embiste: tiene +2/+0 este turno.",
+  "en": "The bull tramples. When it attacks, it charges: it has +2/+0 this turn."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 3962,
+ "fuerza": 3,
+ "resistencia": 3,
+ "rasgos": [
+  "arrolla"
+ ],
+ "efectos": [
+  {
+   "cuando": "ataca",
+   "haz": "hoy",
+   "a": "esta",
+   "p": 2,
+   "t": 0
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "lema": "mujer",
+ "titulo": "Mujer",
+ "numero": 2,
+ "clase": "nombre",
+ "tipo": "Criatura",
+ "subtipo": "persona",
+ "genero": "f",
+ "formas": [
+  "la mujer",
+  "las mujeres"
+ ],
+ "en": "woman",
+ "coste": "1B",
+ "regla": {
+  "es": "Si tienes un hombre, la mujer tiene +1/+1.",
+  "en": "If you have a man, the woman has +1/+1."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 149,
+ "fuerza": 2,
+ "resistencia": 2,
+ "efectos": [
+  {
+   "cuando": "mientras",
+   "haz": "crece",
+   "a": "esta",
+   "p": 1,
+   "t": 1,
+   "que": "hombre"
+  }
+ ]
+}

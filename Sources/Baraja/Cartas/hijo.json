@@ -1,0 +1,27 @@
+{
+ "lema": "hijo",
+ "titulo": "Hijo",
+ "numero": 96,
+ "clase": "nombre",
+ "tipo": "Criatura",
+ "subtipo": "persona",
+ "genero": "m",
+ "formas": [
+  "el hijo",
+  "los hijos"
+ ],
+ "en": "son",
+ "coste": "",
+ "regla": {
+  "es": "Viene con su madre.",
+  "en": "Comes with his mother."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 146,
+ "fuerza": 1,
+ "resistencia": 1,
+ "ficha": true
+}

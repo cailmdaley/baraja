@@ -1,0 +1,24 @@
+{
+ "lema": "cocina",
+ "titulo": "Cocina",
+ "numero": 90,
+ "clase": "nombre",
+ "tipo": "Lugar",
+ "genero": "f",
+ "formas": [
+  "la cocina",
+  "las cocinas"
+ ],
+ "en": "kitchen",
+ "coste": "",
+ "regla": {
+  "es": "Da un maná rojo.",
+  "en": "Gives one red mana."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 971,
+ "da": "R"
+}

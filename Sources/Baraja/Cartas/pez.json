@@ -1,0 +1,29 @@
+{
+ "lema": "pez",
+ "titulo": "Pez",
+ "numero": 23,
+ "clase": "nombre",
+ "tipo": "Criatura",
+ "subtipo": "animal",
+ "genero": "m",
+ "formas": [
+  "el pez",
+  "los peces"
+ ],
+ "en": "fish",
+ "coste": "2A",
+ "regla": {
+  "es": "El pez se escurre: nadie lo puede bloquear.",
+  "en": "The fish slips away: nobody can block it."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 1576,
+ "fuerza": 2,
+ "resistencia": 2,
+ "rasgos": [
+  "escurre"
+ ]
+}

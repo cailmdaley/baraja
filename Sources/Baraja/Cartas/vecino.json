@@ -1,0 +1,27 @@
+{
+ "lema": "vecino",
+ "titulo": "Vecino",
+ "numero": 95,
+ "clase": "nombre",
+ "tipo": "Criatura",
+ "subtipo": "persona",
+ "genero": "m",
+ "formas": [
+  "el vecino",
+  "los vecinos"
+ ],
+ "en": "neighbor",
+ "coste": "",
+ "regla": {
+  "es": "Viene cuando alguien lo llama.",
+  "en": "Comes when someone calls."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 1544,
+ "fuerza": 1,
+ "resistencia": 1,
+ "ficha": true
+}

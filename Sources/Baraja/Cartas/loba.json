@@ -1,19 +1,17 @@
 {
  "lema": "loba",
  "titulo": "Loba",
+ "numero": 64,
  "clase": "nombre",
  "tipo": "Criatura",
  "subtipo": "animal",
+ "genero": "f",
  "formas": [
   "la loba",
-  "las lobas",
-  "el lobo",
-  "los lobos"
+  "las lobas"
  ],
  "en": "she-wolf",
- "coste": 2,
- "fuerza": 2,
- "resistencia": 2,
+ "coste": "1V",
  "regla": {
   "es": "Si tienes otro animal, la loba tiene +1/+1.",
   "en": "If you have another animal, the she-wolf has +1/+1."
@@ -24,6 +22,17 @@
   "fuente": "Refrán",
   "contexto": "An answer to the proverb on the dog. Callando and ladrando are “being quiet” and “barking”: -ando is the English -ing."
  },
- "numero": 2,
- "rango": 1864
+ "rango": 1864,
+ "fuerza": 2,
+ "resistencia": 2,
+ "efectos": [
+  {
+   "cuando": "mientras",
+   "haz": "crece",
+   "a": "esta",
+   "p": 1,
+   "t": 1,
+   "que": "animal"
+  }
+ ]
 }

@@ -1,0 +1,24 @@
+{
+ "lema": "campo",
+ "titulo": "Campo",
+ "numero": 92,
+ "clase": "nombre",
+ "tipo": "Lugar",
+ "genero": "m",
+ "formas": [
+  "el campo",
+  "los campos"
+ ],
+ "en": "countryside, field",
+ "coste": "",
+ "regla": {
+  "es": "Da un maná verde.",
+  "en": "Gives one green mana."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 677,
+ "da": "V"
+}

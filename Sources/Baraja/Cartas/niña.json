@@ -1,0 +1,33 @@
+{
+ "lema": "niña",
+ "titulo": "Niña",
+ "numero": 1,
+ "clase": "nombre",
+ "tipo": "Criatura",
+ "subtipo": "persona",
+ "genero": "f",
+ "formas": [
+  "la niña",
+  "las niñas"
+ ],
+ "en": "girl",
+ "coste": "B",
+ "regla": {
+  "es": "Cuando viene otra criatura tuya, la niña ríe y ganas una vida.",
+  "en": "When another creature of yours comes, the girl laughs and you gain one life."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 505,
+ "fuerza": 1,
+ "resistencia": 2,
+ "efectos": [
+  {
+   "cuando": "otra",
+   "haz": "vida",
+   "n": 1
+  }
+ ]
+}

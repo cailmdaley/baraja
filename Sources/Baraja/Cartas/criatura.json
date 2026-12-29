@@ -1,0 +1,27 @@
+{
+ "lema": "criatura",
+ "titulo": "Criatura",
+ "numero": 97,
+ "clase": "nombre",
+ "tipo": "Criatura",
+ "subtipo": "persona",
+ "genero": "f",
+ "formas": [
+  "la criatura",
+  "las criaturas"
+ ],
+ "en": "baby; creature",
+ "coste": "",
+ "regla": {
+  "es": "La trae la cigüeña.",
+  "en": "The stork brings it."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 1734,
+ "fuerza": 1,
+ "resistencia": 1,
+ "ficha": true
+}

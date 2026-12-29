@@ -1,0 +1,36 @@
+{
+ "lema": "hombre",
+ "titulo": "Hombre",
+ "numero": 43,
+ "clase": "nombre",
+ "tipo": "Criatura",
+ "subtipo": "persona",
+ "genero": "m",
+ "formas": [
+  "el hombre",
+  "los hombres"
+ ],
+ "en": "man",
+ "coste": "1R",
+ "regla": {
+  "es": "Si tienes una mujer, el hombre tiene +1/+1.",
+  "en": "If you have a woman, the man has +1/+1."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 87,
+ "fuerza": 2,
+ "resistencia": 1,
+ "efectos": [
+  {
+   "cuando": "mientras",
+   "haz": "crece",
+   "a": "esta",
+   "p": 1,
+   "t": 1,
+   "que": "mujer"
+  }
+ ]
+}

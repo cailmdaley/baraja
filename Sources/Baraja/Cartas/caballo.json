@@ -1,0 +1,29 @@
+{
+ "lema": "caballo",
+ "titulo": "Caballo",
+ "numero": 58,
+ "clase": "nombre",
+ "tipo": "Criatura",
+ "subtipo": "animal",
+ "genero": "m",
+ "formas": [
+  "el caballo",
+  "los caballos"
+ ],
+ "en": "horse",
+ "coste": "3V",
+ "regla": {
+  "es": "El caballo arrolla: el daño que sobra llega a tu rival.",
+  "en": "The horse tramples: the damage left over gets through to your opponent."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 699,
+ "fuerza": 3,
+ "resistencia": 3,
+ "rasgos": [
+  "arrolla"
+ ]
+}

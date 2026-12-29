@@ -1,0 +1,33 @@
+{
+ "lema": "robar",
+ "titulo": "Robar",
+ "numero": 34,
+ "clase": "verbo",
+ "tipo": "Verbo",
+ "formas": [
+  "robo",
+  "robas",
+  "roba",
+  "robamos",
+  "robáis",
+  "roban"
+ ],
+ "en": "to steal",
+ "coste": "1N",
+ "regla": {
+  "es": "Le robas una carta a tu rival. Ahora es tuya.",
+  "en": "You steal a card from your opponent. It’s yours now."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 367,
+ "persona": "yo",
+ "efectos": [
+  {
+   "haz": "quita"
+  }
+ ],
+ "dice": "Te robo una carta."
+}

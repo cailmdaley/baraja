@@ -1,0 +1,30 @@
+{
+ "lema": "ángel",
+ "titulo": "Ángel",
+ "numero": 10,
+ "clase": "nombre",
+ "tipo": "Criatura",
+ "subtipo": "espíritu",
+ "genero": "m",
+ "formas": [
+  "el ángel",
+  "los ángeles"
+ ],
+ "en": "angel",
+ "coste": "3BB",
+ "regla": {
+  "es": "El ángel vuela y vigila (ataca sin cansarse).",
+  "en": "The angel flies and keeps watch (attacks without tiring)."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 1000,
+ "fuerza": 2,
+ "resistencia": 4,
+ "rasgos": [
+  "vuela",
+  "vigila"
+ ]
+}

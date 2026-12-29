@@ -1,0 +1,38 @@
+{
+ "lema": "bailaora",
+ "titulo": "Bailaora",
+ "numero": 55,
+ "clase": "nombre",
+ "tipo": "Criatura",
+ "subtipo": "persona",
+ "genero": "f",
+ "formas": [
+  "la bailaora",
+  "las bailaoras"
+ ],
+ "en": "flamenco dancer",
+ "coste": "2RR",
+ "regla": {
+  "es": "La bailaora es rápida. Cuando ataca, baila, y todas las criaturas que atacan tienen +2/+0 este turno.",
+  "en": "The dancer is fast. When she attacks, she dances, and all the attacking creatures have +2/+0 this turn."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 50001,
+ "fuerza": 3,
+ "resistencia": 3,
+ "rasgos": [
+  "rapido"
+ ],
+ "efectos": [
+  {
+   "cuando": "ataca",
+   "haz": "hoy",
+   "a": "atacantes",
+   "p": 2,
+   "t": 0
+  }
+ ]
+}

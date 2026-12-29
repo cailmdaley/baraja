@@ -1,0 +1,35 @@
+{
+ "lema": "crecer",
+ "titulo": "Crecer",
+ "numero": 61,
+ "clase": "verbo",
+ "tipo": "Verbo",
+ "formas": [
+  "crezco",
+  "creces",
+  "crece",
+  "crecemos",
+  "crecéis",
+  "crecen"
+ ],
+ "en": "to grow",
+ "coste": "1V",
+ "regla": {
+  "es": "Una criatura tuya crece: tiene +2/+2 para siempre.",
+  "en": "One of your creatures grows: it has +2/+2 for good."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 757,
+ "persona": "paciente",
+ "efectos": [
+  {
+   "haz": "crece",
+   "p": 2,
+   "t": 2
+  }
+ ],
+ "objetivo": "mia"
+}

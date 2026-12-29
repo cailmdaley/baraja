@@ -1,0 +1,33 @@
+{
+ "lema": "abuela",
+ "titulo": "Abuela",
+ "numero": 3,
+ "clase": "nombre",
+ "tipo": "Criatura",
+ "subtipo": "persona",
+ "genero": "f",
+ "formas": [
+  "la abuela",
+  "las abuelas"
+ ],
+ "en": "grandmother",
+ "coste": "2B",
+ "regla": {
+  "es": "Cuando viene, te da sopa: ganas tres vidas.",
+  "en": "When she comes, she gives you soup: you gain three lives."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 879,
+ "fuerza": 1,
+ "resistencia": 4,
+ "efectos": [
+  {
+   "cuando": "viene",
+   "haz": "vida",
+   "n": 3
+  }
+ ]
+}

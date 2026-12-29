@@ -1,0 +1,36 @@
+{
+ "lema": "gaviota",
+ "titulo": "Gaviota",
+ "numero": 27,
+ "clase": "nombre",
+ "tipo": "Criatura",
+ "subtipo": "animal",
+ "genero": "f",
+ "formas": [
+  "la gaviota",
+  "las gaviotas"
+ ],
+ "en": "seagull",
+ "coste": "1A",
+ "regla": {
+  "es": "La gaviota vuela. Cuando hiere a tu rival, le roba el bocadillo: robas una carta.",
+  "en": "The seagull flies. When it wounds your opponent, it steals their sandwich: you draw a card."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 13642,
+ "fuerza": 2,
+ "resistencia": 1,
+ "rasgos": [
+  "vuela"
+ ],
+ "efectos": [
+  {
+   "cuando": "hiere",
+   "haz": "roba",
+   "n": 1
+  }
+ ]
+}

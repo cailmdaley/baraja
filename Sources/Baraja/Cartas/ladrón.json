@@ -1,0 +1,32 @@
+{
+ "lema": "ladrón",
+ "titulo": "Ladrón",
+ "numero": 37,
+ "clase": "nombre",
+ "tipo": "Criatura",
+ "subtipo": "persona",
+ "genero": "m",
+ "formas": [
+  "el ladrón",
+  "los ladrones"
+ ],
+ "en": "thief",
+ "coste": "1N",
+ "regla": {
+  "es": "Cuando hiere a tu rival, le roba una carta.",
+  "en": "When he wounds your opponent, he steals a card."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 1352,
+ "fuerza": 2,
+ "resistencia": 1,
+ "efectos": [
+  {
+   "cuando": "hiere",
+   "haz": "quita"
+  }
+ ]
+}

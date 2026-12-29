@@ -1,0 +1,26 @@
+{
+ "lema": "gato",
+ "titulo": "Gato",
+ "numero": 36,
+ "clase": "nombre",
+ "tipo": "Criatura",
+ "subtipo": "animal",
+ "genero": "m",
+ "formas": [
+  "el gato",
+  "los gatos"
+ ],
+ "en": "cat",
+ "coste": "1N",
+ "regla": {
+  "es": "El gato tiene siete vidas: hay que matarlo siete veces.",
+  "en": "The cat has seven lives: you have to kill it seven times."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 1155,
+ "fuerza": 1,
+ "resistencia": 1
+}

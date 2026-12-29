@@ -1,0 +1,34 @@
+{
+ "lema": "árbol",
+ "titulo": "Árbol",
+ "numero": 66,
+ "clase": "nombre",
+ "tipo": "Criatura",
+ "subtipo": "planta",
+ "genero": "m",
+ "formas": [
+  "el árbol",
+  "los árboles"
+ ],
+ "en": "tree",
+ "coste": "1V",
+ "regla": {
+  "es": "El árbol no ataca. Da un maná verde y, cada turno, fruta: ganas una vida.",
+  "en": "The tree doesn’t attack. It gives one green mana and, every turn, fruit: you gain one life."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 1004,
+ "fuerza": 0,
+ "resistencia": 4,
+ "da": "V",
+ "efectos": [
+  {
+   "cuando": "turno",
+   "haz": "vida",
+   "n": 1
+  }
+ ]
+}

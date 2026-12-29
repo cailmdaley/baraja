@@ -1,0 +1,32 @@
+{
+ "lema": "sirena",
+ "titulo": "Sirena",
+ "numero": 26,
+ "clase": "nombre",
+ "tipo": "Criatura",
+ "subtipo": "persona",
+ "genero": "f",
+ "formas": [
+  "la sirena",
+  "las sirenas"
+ ],
+ "en": "mermaid, siren",
+ "coste": "3A",
+ "regla": {
+  "es": "Cuando ataca, canta, y una criatura rival se duerme.",
+  "en": "When she attacks, she sings, and an enemy creature falls asleep."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 5196,
+ "fuerza": 2,
+ "resistencia": 3,
+ "efectos": [
+  {
+   "cuando": "ataca",
+   "haz": "duerme"
+  }
+ ]
+}

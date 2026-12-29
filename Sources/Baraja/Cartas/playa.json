@@ -1,0 +1,24 @@
+{
+ "lema": "playa",
+ "titulo": "Playa",
+ "numero": 87,
+ "clase": "nombre",
+ "tipo": "Lugar",
+ "genero": "f",
+ "formas": [
+  "la playa",
+  "las playas"
+ ],
+ "en": "beach",
+ "coste": "",
+ "regla": {
+  "es": "Da un maná azul.",
+  "en": "Gives one blue mana."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 1516,
+ "da": "A"
+}

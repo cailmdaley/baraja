@@ -1,0 +1,24 @@
+{
+ "lema": "bosque",
+ "titulo": "Bosque",
+ "numero": 93,
+ "clase": "nombre",
+ "tipo": "Lugar",
+ "genero": "m",
+ "formas": [
+  "el bosque",
+  "los bosques"
+ ],
+ "en": "forest",
+ "coste": "",
+ "regla": {
+  "es": "Da un maná verde.",
+  "en": "Gives one green mana."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 1195,
+ "da": "V"
+}

@@ -1,0 +1,33 @@
+{
+ "lema": "dormir",
+ "titulo": "Dormir",
+ "numero": 21,
+ "clase": "verbo",
+ "tipo": "Verbo",
+ "formas": [
+  "duermo",
+  "duermes",
+  "duerme",
+  "dormimos",
+  "dormís",
+  "duermen"
+ ],
+ "en": "to sleep",
+ "coste": "A",
+ "regla": {
+  "es": "Una criatura duerme y no se despierta en su próximo turno.",
+  "en": "A creature sleeps and doesn’t wake up on its next turn."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 299,
+ "persona": "paciente",
+ "efectos": [
+  {
+   "haz": "duerme"
+  }
+ ],
+ "objetivo": "criatura"
+}

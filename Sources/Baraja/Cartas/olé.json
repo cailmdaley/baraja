@@ -1,0 +1,26 @@
+{
+ "lema": "olé",
+ "titulo": "¡Olé!",
+ "numero": 56,
+ "clase": "interjección",
+ "tipo": "Interjección",
+ "formas": [],
+ "en": "olé!",
+ "coste": "1R",
+ "regla": {
+  "es": "Este turno tus criaturas esquivan todos los golpes, y se los lleva tu rival.",
+  "en": "This turn your creatures dodge every blow, and your opponent takes them instead."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 19693,
+ "rapida": true,
+ "efectos": [
+  {
+   "haz": "esquiva",
+   "a": "mias"
+  }
+ ]
+}

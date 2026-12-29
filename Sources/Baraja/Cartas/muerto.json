@@ -1,0 +1,32 @@
+{
+ "lema": "muerto",
+ "titulo": "Muerto",
+ "numero": 32,
+ "clase": "adjetivo",
+ "tipo": "Adjetivo",
+ "subtipo": "estar",
+ "formas": [
+  "muerto",
+  "muerta",
+  "muertos",
+  "muertas"
+ ],
+ "en": "dead",
+ "coste": "3NN",
+ "regla": {
+  "es": "Una criatura está muerta.",
+  "en": "A creature is dead."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 217,
+ "objetivo": "criatura",
+ "efectos": [
+  {
+   "haz": "mata"
+  }
+ ],
+ "rapida": true
+}

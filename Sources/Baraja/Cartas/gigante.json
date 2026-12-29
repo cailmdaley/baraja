@@ -1,0 +1,34 @@
+{
+ "lema": "gigante",
+ "titulo": "Gigante",
+ "numero": 52,
+ "clase": "nombre",
+ "tipo": "Criatura",
+ "subtipo": "persona",
+ "genero": "m",
+ "formas": [
+  "el gigante",
+  "los gigantes"
+ ],
+ "en": "giant",
+ "coste": "5R",
+ "regla": {
+  "es": "Cuando viene, pisa a una criatura rival: dos de daño.",
+  "en": "When he comes, he steps on an enemy creature: two damage."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 2129,
+ "fuerza": 4,
+ "resistencia": 3,
+ "objetivo": "rival",
+ "efectos": [
+  {
+   "cuando": "viene",
+   "haz": "hiere",
+   "n": 2
+  }
+ ]
+}

@@ -1,0 +1,33 @@
+{
+ "lema": "pulpo",
+ "titulo": "Pulpo",
+ "numero": 28,
+ "clase": "nombre",
+ "tipo": "Criatura",
+ "subtipo": "animal",
+ "genero": "m",
+ "formas": [
+  "el pulpo",
+  "los pulpos"
+ ],
+ "en": "octopus",
+ "coste": "6AA",
+ "regla": {
+  "es": "Cuando viene, abraza a todas las criaturas rivales y se duermen.",
+  "en": "When it comes, it hugs all the enemy creatures and they fall asleep."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 12297,
+ "fuerza": 7,
+ "resistencia": 7,
+ "efectos": [
+  {
+   "cuando": "viene",
+   "haz": "duerme",
+   "a": "suyas"
+  }
+ ]
+}

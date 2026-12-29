@@ -1,0 +1,24 @@
+{
+ "lema": "iglesia",
+ "titulo": "Iglesia",
+ "numero": 85,
+ "clase": "nombre",
+ "tipo": "Lugar",
+ "genero": "f",
+ "formas": [
+  "la iglesia",
+  "las iglesias"
+ ],
+ "en": "church",
+ "coste": "",
+ "regla": {
+  "es": "Da un maná blanco.",
+  "en": "Gives one white mana."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 947,
+ "da": "B"
+}

@@ -1,0 +1,29 @@
+{
+ "lema": "oso",
+ "titulo": "Oso",
+ "numero": 65,
+ "clase": "nombre",
+ "tipo": "Criatura",
+ "subtipo": "animal",
+ "genero": "m",
+ "formas": [
+  "el oso",
+  "los osos"
+ ],
+ "en": "bear",
+ "coste": "2V",
+ "regla": {
+  "es": "El oso viene dormido. Se despierta en tu próximo turno.",
+  "en": "The bear comes asleep. It wakes up on your next turn."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 2076,
+ "fuerza": 4,
+ "resistencia": 3,
+ "rasgos": [
+  "dormido"
+ ]
+}

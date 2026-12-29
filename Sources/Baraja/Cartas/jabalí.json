@@ -1,0 +1,29 @@
+{
+ "lema": "jabalí",
+ "titulo": "Jabalí",
+ "numero": 71,
+ "clase": "nombre",
+ "tipo": "Criatura",
+ "subtipo": "animal",
+ "genero": "m",
+ "formas": [
+  "el jabalí",
+  "los jabalíes"
+ ],
+ "en": "wild boar",
+ "coste": "4VV",
+ "regla": {
+  "es": "El jabalí arrolla: el daño que sobra llega a tu rival.",
+  "en": "The boar tramples: the damage left over gets through to your opponent."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 13703,
+ "fuerza": 7,
+ "resistencia": 6,
+ "rasgos": [
+  "arrolla"
+ ]
+}

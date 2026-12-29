@@ -1,0 +1,34 @@
+{
+ "lema": "verde",
+ "titulo": "Verde",
+ "numero": 63,
+ "clase": "adjetivo",
+ "tipo": "Adjetivo",
+ "subtipo": "ser",
+ "formas": [
+  "verde",
+  "verdes"
+ ],
+ "en": "green",
+ "coste": "1V",
+ "regla": {
+  "es": "La criatura es verde: tiene +2/+2 y arrolla.",
+  "en": "The creature is green: it has +2/+2 and tramples."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 1300,
+ "objetivo": "criatura",
+ "efectos": [
+  {
+   "haz": "crece",
+   "p": 2,
+   "t": 2,
+   "r": [
+    "arrolla"
+   ]
+  }
+ ]
+}

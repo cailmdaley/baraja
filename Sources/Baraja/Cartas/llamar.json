@@ -1,0 +1,35 @@
+{
+ "lema": "llamar",
+ "titulo": "Llamar",
+ "numero": 5,
+ "clase": "verbo",
+ "tipo": "Verbo",
+ "formas": [
+  "llamo",
+  "llamas",
+  "llama",
+  "llamamos",
+  "llamáis",
+  "llaman"
+ ],
+ "en": "to call",
+ "coste": "1B",
+ "regla": {
+  "es": "Llamas a los vecinos y vienen dos, 1/1.",
+  "en": "You call the neighbors and two come, 1/1."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 87,
+ "persona": "yo",
+ "efectos": [
+  {
+   "haz": "trae",
+   "n": 2,
+   "que": "vecino"
+  }
+ ],
+ "dice": "Llamo a los vecinos."
+}

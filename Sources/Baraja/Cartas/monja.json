@@ -1,0 +1,35 @@
+{
+ "lema": "monja",
+ "titulo": "Monja",
+ "numero": 13,
+ "clase": "nombre",
+ "tipo": "Criatura",
+ "subtipo": "persona",
+ "genero": "f",
+ "formas": [
+  "la monja",
+  "las monjas"
+ ],
+ "en": "nun",
+ "coste": "1B",
+ "regla": {
+  "es": "Cuando ganas vida, la monja crece: +1/+1.",
+  "en": "When you gain life, the nun grows: +1/+1."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 5429,
+ "fuerza": 2,
+ "resistencia": 2,
+ "efectos": [
+  {
+   "cuando": "vida",
+   "haz": "crece",
+   "a": "esta",
+   "p": 1,
+   "t": 1
+  }
+ ]
+}

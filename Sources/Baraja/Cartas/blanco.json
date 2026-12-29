@@ -1,0 +1,36 @@
+{
+ "lema": "blanco",
+ "titulo": "Blanco",
+ "numero": 7,
+ "clase": "adjetivo",
+ "tipo": "Adjetivo",
+ "subtipo": "ser",
+ "formas": [
+  "blanco",
+  "blanca",
+  "blancos",
+  "blancas"
+ ],
+ "en": "white",
+ "coste": "1B",
+ "regla": {
+  "es": "La criatura es blanca: tiene +2/+2 y vigila (ataca sin cansarse).",
+  "en": "The creature is white: it has +2/+2 and keeps watch (attacks without tiring)."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 490,
+ "objetivo": "criatura",
+ "efectos": [
+  {
+   "haz": "crece",
+   "p": 2,
+   "t": 2,
+   "r": [
+    "vigila"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+{
+ "lema": "enfermo",
+ "titulo": "Enfermo",
+ "numero": 33,
+ "clase": "adjetivo",
+ "tipo": "Adjetivo",
+ "subtipo": "estar",
+ "formas": [
+  "enfermo",
+  "enferma",
+  "enfermos",
+  "enfermas"
+ ],
+ "en": "sick",
+ "coste": "1N",
+ "regla": {
+  "es": "Una criatura está enferma: tiene -2/-2 este turno.",
+  "en": "A creature is sick: it has -2/-2 this turn."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 685,
+ "objetivo": "criatura",
+ "efectos": [
+  {
+   "haz": "hoy",
+   "p": -2,
+   "t": -2
+  }
+ ],
+ "rapida": true
+}

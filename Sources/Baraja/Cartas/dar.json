@@ -1,6 +1,7 @@
 {
  "lema": "dar",
  "titulo": "Dar",
+ "numero": 6,
  "clase": "verbo",
  "tipo": "Verbo",
  "formas": [
@@ -12,10 +13,10 @@
   "dan"
  ],
  "en": "to give",
- "coste": 1,
+ "coste": "B",
  "regla": {
-  "es": "Le das una carta a tu rival. Robas dos.",
-  "en": "You give your opponent a card. You draw two."
+  "es": "Una criatura tuya se cansa y le da su fuerza a otra este turno. Robas una carta.",
+  "en": "One of your creatures tires itself out and gives its strength to another this turn. You draw a card."
  },
  "sabor": {
   "es": "El que luego da, da dos veces.",
@@ -23,6 +24,18 @@
   "fuente": "Dicho, en Don Quijote I, 34",
   "contexto": "A trap: luego means “later” today, but “right away” in Cervantes’s Spanish. Read it with the modern meaning and the proverb says the opposite."
  },
- "numero": 8,
- "rango": 150
+ "rango": 150,
+ "persona": "criatura",
+ "efectos": [
+  {
+   "haz": "presta"
+  },
+  {
+   "haz": "roba",
+   "n": 1
+  }
+ ],
+ "objetivo": "mia",
+ "rapida": true,
+ "dice": "{s} le da su fuerza {o}"
 }

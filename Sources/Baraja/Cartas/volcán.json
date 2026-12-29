@@ -1,0 +1,24 @@
+{
+ "lema": "volcán",
+ "titulo": "Volcán",
+ "numero": 91,
+ "clase": "nombre",
+ "tipo": "Lugar",
+ "genero": "m",
+ "formas": [
+  "el volcán",
+  "los volcanes"
+ ],
+ "en": "volcano",
+ "coste": "",
+ "regla": {
+  "es": "Da un maná rojo.",
+  "en": "Gives one red mana."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 7853,
+ "da": "R"
+}

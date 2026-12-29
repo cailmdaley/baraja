@@ -1,0 +1,19 @@
+{
+ "lema": "dos",
+ "titulo": "Dos",
+ "numero": 74,
+ "clase": "número",
+ "tipo": "Gramática",
+ "formas": [],
+ "en": "two",
+ "coste": "3",
+ "regla": {
+  "es": "Pagas el doble y 3 más, y pasa dos veces: vienen dos, muerde dos veces…",
+  "en": "You pay double and 3 more, and it happens twice: two come, it bites twice…"
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 96
+}

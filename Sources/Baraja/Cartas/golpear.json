@@ -1,0 +1,34 @@
+{
+ "lema": "golpear",
+ "titulo": "Golpear",
+ "numero": 47,
+ "clase": "verbo",
+ "tipo": "Verbo",
+ "formas": [
+  "golpeo",
+  "golpeas",
+  "golpea",
+  "golpeamos",
+  "golpeáis",
+  "golpean"
+ ],
+ "en": "to hit",
+ "coste": "2R",
+ "regla": {
+  "es": "Una criatura tuya golpea a otra con toda su fuerza. Por 2 más, golpean dos.",
+  "en": "One of your creatures hits another with all its strength. For 2 more, two of them hit."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 677,
+ "persona": "criatura",
+ "efectos": [
+  {
+   "haz": "golpea"
+  }
+ ],
+ "objetivo": "rival",
+ "plural": 2
+}

@@ -1,0 +1,34 @@
+{
+ "lema": "madre",
+ "titulo": "Madre",
+ "numero": 59,
+ "clase": "nombre",
+ "tipo": "Criatura",
+ "subtipo": "persona",
+ "genero": "f",
+ "formas": [
+  "la madre",
+  "las madres"
+ ],
+ "en": "mother",
+ "coste": "3V",
+ "regla": {
+  "es": "La madre no viene sola: trae a su hijo, 1/1.",
+  "en": "The mother doesn’t come alone: she brings her son, 1/1."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 172,
+ "fuerza": 2,
+ "resistencia": 3,
+ "efectos": [
+  {
+   "cuando": "viene",
+   "haz": "trae",
+   "n": 1,
+   "que": "hijo"
+  }
+ ]
+}

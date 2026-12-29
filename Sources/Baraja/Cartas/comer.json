@@ -1,0 +1,34 @@
+{
+ "lema": "comer",
+ "titulo": "Comer",
+ "numero": 60,
+ "clase": "verbo",
+ "tipo": "Verbo",
+ "formas": [
+  "como",
+  "comes",
+  "come",
+  "comemos",
+  "coméis",
+  "comen"
+ ],
+ "en": "to eat",
+ "coste": "4V",
+ "regla": {
+  "es": "Una criatura tuya se come a otra más débil y crece: +1/+1.",
+  "en": "One of your creatures eats a weaker one and grows: +1/+1."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 31,
+ "persona": "criatura",
+ "efectos": [
+  {
+   "haz": "come"
+  }
+ ],
+ "objetivo": "rival",
+ "dice": "{s} se come {o}"
+}

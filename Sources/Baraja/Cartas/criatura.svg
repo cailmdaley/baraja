@@ -1,0 +1,15 @@
+<svg viewBox="0 0 400 300">
+<g id="fondo"><banda y="0" h="90" fill="amarillo"/><banda y="90" h="130" fill="blanco"/><banda y="216" h="90" fill="ocre"/></g>
+<g id="figura">
+<path d="M58 240C40 222 44 210 62 218C120 206 280 206 338 218C356 210 360 222 342 240C358 266 360 282 344 280C280 292 120 292 56 280C40 282 42 266 58 240z" fill="rojo" patron="puntos" tono="amarillo" paso="22"/><path d="M50 214l-16-10 2 18-14 6 24 6zM350 214l16-10-2 18 14 6-24 6z" fill="amarillo"/>
+<g mueve="0 -4 2 200 260">
+<path d="M126 158C102 196 106 246 144 262C180 272 220 272 256 262C294 246 298 196 274 158z" fill="blanco"/>
+<path d="M116 178L276 250M108 208L238 266M284 178L124 250M292 208L162 266" stroke-width="13"/><path d="M116 178L276 250M108 208L238 266M284 178L124 250M292 208L162 266" stroke="celeste" stroke-width="7"/>
+<path d="M104 100C98 156 136 188 200 190C264 188 302 156 296 100C288 40 112 40 104 100z" fill="blanco"/><path d="M116 106C112 152 146 180 200 182C254 180 288 152 284 106C276 54 124 54 116 106z" fill="carne"/>
+<path d="M200 62C184 46 190 24 208 24C224 26 222 44 208 42" stroke-width="9"/><path d="M200 62C184 46 190 24 208 24C224 26 222 44 208 42" stroke="ocre" stroke-width="4"/>
+<circle cx="142" cy="140" r="15" fill="rojo" stroke="none" sombra="0"/><circle cx="258" cy="140" r="15" fill="rojo" stroke="none" sombra="0"/>
+<ojo x="164" y="112" r="13" mira="0.2 0.2"/><ojo x="236" y="112" r="13" mira="-0.2 0.2"/>
+<path d="M136 88L188 106M264 88L212 106" stroke-width="10"/><path d="M196 86v13M205 86v13" stroke-width="3"/><path d="M193 128q7 7 14 0" stroke-width="3.4"/>
+<path d="M172 164C176 142 224 142 228 164C214 156 186 156 172 164z" fill="granate"/><path d="M188 173q12-5 24 0" stroke-width="3"/>
+<g mueve="0 0 -9 278 200 "><path d="M262 178C278 170 296 168 308 156L328 176C314 196 292 208 270 210z" fill="blanco"/><path d="M328 146L340 74" stroke-width="12"/><path d="M328 146L340 74" stroke="ocre" stroke-width="6"/><circle cx="343" cy="54" r="24" fill="amarillo"/><path d="M320 56Q343 66 366 54" stroke-width="3.4"/><circle cx="343" cy="42" r="4" fill="rojo" stroke-width="2"/><path d="M302 156C298 142 308 132 318 134C326 128 336 130 338 138C346 140 348 148 342 152C346 160 342 166 336 166C334 176 324 180 316 174z" fill="carne"/><path d="M338 138l-14 2M342 152l-15 0M336 166l-13-3" stroke-width="2.6"/></g>
+</g></g></svg>

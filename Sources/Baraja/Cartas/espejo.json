@@ -1,0 +1,30 @@
+{
+ "lema": "espejo",
+ "titulo": "Espejo",
+ "numero": 80,
+ "clase": "nombre",
+ "tipo": "Objeto",
+ "genero": "m",
+ "formas": [
+  "el espejo",
+  "los espejos"
+ ],
+ "en": "mirror",
+ "coste": "4",
+ "regla": {
+  "es": "En el espejo hay otra criatura igual, y viene a tu lado.",
+  "en": "In the mirror there’s another creature just like it, and it comes to your side."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 2289,
+ "objetivo": "criatura",
+ "dice": "El espejo copia {o}",
+ "efectos": [
+  {
+   "haz": "copia"
+  }
+ ]
+}

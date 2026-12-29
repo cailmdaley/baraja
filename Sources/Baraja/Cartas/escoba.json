@@ -1,0 +1,36 @@
+{
+ "lema": "escoba",
+ "titulo": "Escoba",
+ "numero": 83,
+ "clase": "nombre",
+ "tipo": "Objeto",
+ "genero": "f",
+ "formas": [
+  "la escoba",
+  "las escobas"
+ ],
+ "en": "broom",
+ "coste": "3",
+ "regla": {
+  "es": "Quien tiene la escoba vuela y tiene +2/+1.",
+  "en": "Whoever has the broom flies and has +2/+1."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 9742,
+ "objetivo": "mia",
+ "efectos": [
+  {
+   "cuando": "mientras",
+   "haz": "crece",
+   "a": "portador",
+   "p": 2,
+   "t": 1,
+   "r": [
+    "vuela"
+   ]
+  }
+ ]
+}

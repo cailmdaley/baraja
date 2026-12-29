@@ -1,0 +1,18 @@
+<svg viewBox="0 0 400 300">
+<g id="fondo"><banda y="0" h="120" fill="blanco"/><banda y="120" h="110" fill="amarillo"/><banda y="226" h="80" fill="ocre"/></g>
+<g id="figura">
+<path d="M282 -8C274 60 262 170 246 282C296 294 350 294 408 286V-8z" fill="azul" patron="pliegues" paso="22"/><path d="M249 262C300 276 350 276 408 268V288C350 296 296 296 246 284z" fill="amarillo"/><path d="M248 274C300 286 350 286 404 278" stroke="none" perlas="rojo" perla="4"/>
+<path d="M300 -8H408V120C376 150 318 140 300 96z" fill="blanco" patron="pliegues" paso="20"/>
+<g mueve="0 -4 -2.5 150 284">
+<path d="M112 232L108 272H136L144 236zM162 236L168 272H196L188 230z" fill="carne"/><path d="M110 264H138V286H88C86 274 98 270 110 264zM166 264H194C206 270 216 274 214 286H166z" fill="tierra"/>
+<path d="M116 150C102 180 98 214 94 246C130 256 176 256 206 246C202 214 196 180 184 150z" fill="rojo" patron="pliegues"/><path d="M98 216C130 226 174 226 203 216L204 228C174 238 128 238 96 228z" fill="tierra"/>
+<path d="M88 88C84 134 108 164 150 166C192 164 214 134 210 86C198 44 100 44 88 88z" fill="carne"/>
+<path d="M90 100C80 92 70 104 78 118C82 128 92 128 96 122z" fill="carne"/>
+<path d="M88 104C66 52 104 20 150 20C196 20 226 48 212 88C196 82 186 72 180 60C166 76 128 84 106 78C102 86 100 96 98 106z" fill="ocre" patron="pelo"/><path d="M136 24C126 10 134 8 144 14C146 6 158 6 160 16C170 10 176 16 166 26z" fill="ocre"/>
+<circle cx="118" cy="128" r="10" fill="rosa" stroke="none" sombra="0"/><circle cx="194" cy="124" r="9" fill="rosa" stroke="none" sombra="0"/>
+<ojo x="138" y="104" r="11" mira="0.9 -1"/><ojo x="182" y="101" r="10" mira="0.9 -1"/><path d="M120 86Q134 78 150 80M172 77Q186 74 198 82" stroke-width="5"/><path d="M162 102L170 122H160" stroke-width="3.4"/>
+<path d="M146 136C158 130 178 130 190 134C192 150 180 158 168 158C154 158 146 150 146 136z" fill="granate"/><path d="M150 136Q168 130 187 135L184 142H153z" fill="blanco" stroke-width="2"/>
+</g>
+<g mueve="5 -4 -4 170 180"><path d="M262 128C280 138 292 150 306 146L300 196C284 194 270 184 258 172z" fill="azul"/><path d="M178 158C200 160 222 150 246 134L262 156C236 182 206 196 176 194z" fill="rojo"/><path d="M244 134C252 122 266 118 274 124C282 126 284 134 278 138C286 142 284 150 278 152C282 158 276 164 270 162C264 168 254 164 250 158z" fill="carne"/><path d="M278 138l-12 0M278 152l-13-2" stroke-width="2.6"/>
+<path d="M130 164C156 188 196 196 234 184L242 210C200 226 146 212 118 188z" fill="rojo"/><path d="M232 184C242 172 256 170 264 176C272 180 272 188 266 190C274 194 272 202 266 204C268 212 260 216 254 213C248 218 240 214 236 208z" fill="carne"/><path d="M266 190l-12 0M266 204l-13-2" stroke-width="2.6"/></g>
+</g></svg>

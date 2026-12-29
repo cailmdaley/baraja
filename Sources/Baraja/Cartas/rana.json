@@ -1,0 +1,27 @@
+{
+ "lema": "rana",
+ "titulo": "Rana",
+ "numero": 98,
+ "clase": "nombre",
+ "tipo": "Criatura",
+ "subtipo": "animal",
+ "genero": "f",
+ "formas": [
+  "la rana",
+  "las ranas"
+ ],
+ "en": "frog",
+ "coste": "",
+ "regla": {
+  "es": "Era otra cosa.",
+  "en": "It used to be something else."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 5053,
+ "fuerza": 1,
+ "resistencia": 1,
+ "ficha": true
+}

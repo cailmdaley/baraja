@@ -1,6 +1,7 @@
 {
  "lema": "morder",
  "titulo": "Morder",
+ "numero": 68,
  "clase": "verbo",
  "tipo": "Verbo",
  "formas": [
@@ -12,10 +13,10 @@
   "muerden"
  ],
  "en": "to bite",
- "coste": 1,
+ "coste": "V",
  "regla": {
-  "es": "Alguien muerde a alguien: le hace tanto daño como su fuerza. Por 1 más, muerden dos.",
-  "en": "Someone bites someone, dealing damage equal to their strength. For 1 more, two bite."
+  "es": "Una criatura tuya muerde a otra con toda su fuerza. Por 1 más, muerden dos.",
+  "en": "One of your creatures bites another with all its strength. For 1 more, two of them bite."
  },
  "sabor": {
   "es": "No muerdas la mano que te da de comer.",
@@ -23,6 +24,13 @@
   "fuente": "Frase hecha",
   "contexto": "The o becomes ue when the stress falls on it: muerdo, but mordemos. French does it too: je meurs, nous mourons. Muerdas is the form for telling someone not to."
  },
- "numero": 7,
- "rango": 4617
+ "rango": 4617,
+ "persona": "criatura",
+ "efectos": [
+  {
+   "haz": "golpea"
+  }
+ ],
+ "objetivo": "rival",
+ "plural": 1
 }

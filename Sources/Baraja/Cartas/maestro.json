@@ -1,0 +1,33 @@
+{
+ "lema": "maestro",
+ "titulo": "Maestro",
+ "numero": 15,
+ "clase": "nombre",
+ "tipo": "Criatura",
+ "subtipo": "persona",
+ "genero": "m",
+ "formas": [
+  "el maestro",
+  "los maestros"
+ ],
+ "en": "teacher",
+ "coste": "2A",
+ "regla": {
+  "es": "Cuando viene, te enseña algo: robas una carta.",
+  "en": "When he comes, he teaches you something: you draw a card."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 881,
+ "fuerza": 1,
+ "resistencia": 3,
+ "efectos": [
+  {
+   "cuando": "viene",
+   "haz": "roba",
+   "n": 1
+  }
+ ]
+}

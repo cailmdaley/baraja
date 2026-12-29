@@ -25,10 +25,48 @@ func hoja(_ im: [CGImage], columnas: Int, ancho: Int) -> CGImage {
     return c.makeImage()!
 }
 
+func cuentaPartida(_ cat: Catalogo, _ semilla: UInt64) {
+    var p = Simulacion(cat).partida(semilla), k = 0
+    let r = Rival()
+    while true {
+        for s in p.sucesos[k...] {
+            switch s {
+            case .turno(let j): print("\n— Turno \(p.turno), jugador \(j + 1). Vida \(p.jugadores[0].vida) a \(p.jugadores[1].vida).")
+            case .ir(_, let c): print("  \(Lengua.voy(cat.fichas[c].carta))")
+            case .dice(_, let f), .ataca(_, let f), .bloquea(_, let f): print("  \(f)")
+            case .salta(_, let f): print("  ¡Ahora! \(f)")
+            case .noPasa: print("  (No pasa nada.)")
+            case .muere(let c, _): print("      † \(cat.fichas[c].carta.lema)")
+            case .daño(.jugador(let j), let n): print("      jugador \(j + 1): −\(n)")
+            case .vida(let j, let n) where n > 0: print("      jugador \(j + 1): +\(n)")
+            case .fin(let g): print("\nGana el jugador \((g ?? 0) + 1)."); return
+            default: break
+            }
+        }
+        k = p.sucesos.count; p.haz(r.decide(p))
+    }
+}
+func informe(_ r: Simulacion, _ cat: Catalogo, _ s: Double) {
+    func pc(_ x: Double) -> String { String(format: "%5.1f", x * 100) }
+    print("\(r.partidas) matches in \(String(format: "%.0f", s)) s · \(String(format: "%.1f", Double(r.turnos) / Double(r.partidas) / 2)) turns each · whoever starts wins \(pc(Double(r.primero) / Double(r.partidas)))%")
+    print("per match: \(String(format: "%.1f", Double(r.frases) / Double(r.partidas))) sentences, of them dos \(pc(Double(r.conDos) / Double(r.frases)))%, siempre \(pc(Double(r.conSiempre) / Double(r.frases)))%, si \(pc(Double(r.conSi) / Double(r.frases)))%, three words or more \(pc(Double(r.largas) / Double(r.frases)))%")
+    let L = Array("BANRV")
+    print("colors: " + r.pareja.sorted { Double($0.value.gana) / Double($0.value.n) > Double($1.value.gana) / Double($1.value.n) }.map { "\(L[$0.key / 5])\(L[$0.key % 5])\(pc(Double($0.value.gana) / Double($0.value.n)))" }.joined(separator: "  "))
+    for q in Rareza.allCases {
+        let f = cat.fichas.indices.filter { cat.fichas[$0].carta.rareza == q && r.cartas[$0].robada > 0 }.sorted { r.cartas[$0].mejora > r.cartas[$1].mejora }
+        print("\n\(q.nombre.uppercased())  mean \(pc(f.map { r.cartas[$0].mejora }.reduce(0, +) / Double(f.count)))")
+        for i in f { let c = r.cartas[i], k = cat.fichas[i].carta; print("  \(k.lema.padding(toLength: 11, withPad: " ", startingAt: 0)) \(k.coste.description.padding(toLength: 5, withPad: " ", startingAt: 0)) \(k.fuerza.map { "\($0)/\(k.resistencia!)" } ?? "   ")  drawn\(pc(c.mano))  adds\(pc(c.mejora)) ±\(String(format: "%.1f", c.error * 100))") }
+    }
+}
+
 let uso = """
 baraja arte  [lema…] [-o out/arte.png] [--dir Cartas]   the pictures alone, as one sheet (SVG files in --dir need no JSON)
 baraja cartas [lema…] [-o out/cartas.png]              the finished cards
 baraja revisa                                           checks every card: picture, text, forms, sources
+baraja partida [semilla]                                one match between two computer players, told in Spanish
+baraja simula [-n 20000] [-o medidas.tsv]               many matches; how much each card helps when drawn
+baraja memoria lema  [-o out/memoria.png]               one card from freshly restored to nearly forgotten
+baraja gramatica [-n 20000]                             what the small words are worth in matches won
 baraja fases lema    [-o out/fases.png]                 the motion loop of one picture, frame by frame
 """
 var args = Array(CommandLine.arguments.dropFirst()), op: [String: String] = [:], lemas: [String] = []
@@ -57,7 +95,13 @@ do {
             guard let i = r.cgImage else { throw Fallo("\(c.lema): no image") }
             return i
         } }
-        try guarda(hoja(im, columnas: im.count == 1 ? 1 : 4, ancho: im.count <= 4 ? 720 : 480), op["-o"] ?? "out/cartas.png")
+        try guarda(hoja(im, columnas: im.count == 1 ? 1 : im.count > 20 ? 7 : 4, ancho: im.count <= 4 ? 720 : im.count > 20 ? 330 : 480), op["-o"] ?? "out/cartas.png")
+    case "memoria":
+        let col = try Coleccion(dir), c = col.cartas.first { $0.lema == lemas[0] }!
+        let im: [CGImage] = try [0.0, 0.35, 0.7, 1.0].map { w in try MainActor.assumeIsolated {
+            let r = ImageRenderer(content: CartaView(c, try Pintura(col.arte(c), viva: false, desgaste: w))); r.scale = 2; return r.cgImage!
+        } }
+        try guarda(hoja(im, columnas: 4, ancho: 480), op["-o"] ?? "out/memoria.png")
     case "revisa":
         let col = try Coleccion(dir); var malas = 0
         for c in col.cartas {
@@ -65,11 +109,28 @@ do {
             do { _ = try col.arte(c).pinta(escala: 0.25) } catch { q.append("picture: \(error)") }
             if c.sabor.fuente == nil { q.append("flavor text has no source") }
             if ["nombre", "verbo", "adjetivo"].contains(c.clase), c.formas.count < 2 { q.append("no forms") }
+            if c.sabor.es.isEmpty { q.append("no flavor text") }
             if (c.tipo == "Criatura") != (c.fuerza != nil && c.resistencia != nil) { q.append("creatures, and only creatures, have strength") }
             malas += q.isEmpty ? 0 : 1; print(q.isEmpty ? "✓" : "✗", c.lema, q.joined(separator: "; "))
         }
         if Set(col.cartas.map(\.numero)).count != col.cartas.count { throw Fallo("two cards share a number") }
         if malas > 0 { exit(1) }
+    case "partida":
+        let col = try Coleccion(dir), cat = try Catalogo(col.cartas)
+        cuentaPartida(cat, UInt64(lemas.first ?? "1") ?? 1)
+    case "simula":
+        let col = try Coleccion(dir), cat = try Catalogo(col.cartas), t0 = Date()
+        let r = Simulacion.corre(cat, Int(op["-n"] ?? "20000")!, semilla: UInt64(op["-s"] ?? "1")!)
+        informe(r, cat, Date().timeIntervalSince(t0))
+        if let f = op["-o"] {
+            try cat.fichas.indices.filter { r.cartas[$0].robada > 0 }.map { "\(cat.fichas[$0].carta.lema)\t\(String(format: "%.1f", r.cartas[$0].mejora * 100))\t\(String(format: "%.1f", r.cartas[$0].error * 100))" }.joined(separator: "\n").write(toFile: f, atomically: true, encoding: .utf8)
+        }
+    case "gramatica":
+        let col = try Coleccion(dir), cat = try Catalogo(col.cartas), n = Int(op["-n"] ?? "20000")!
+        for (l, g) in [("everything", Gramatica.todas), ("no dos", [.siempre, .si]), ("no siempre", [.dos, .si]), ("no si", [.dos, .siempre]), ("none of them", [])] as [(String, Gramatica)] {
+            let r = Simulacion.corre(cat, n, gramatica: g)
+            print("against a rival who has \(l): \(String(format: "%.1f", 100 * Double(r.ganaA) / Double(r.partidas)))% ±\(String(format: "%.1f", 50 / Double(r.partidas).squareRoot()))")
+        }
     default: print(uso)
     }
 } catch { FileHandle.standardError.write("\(error)\n".data(using: .utf8)!); exit(1) }

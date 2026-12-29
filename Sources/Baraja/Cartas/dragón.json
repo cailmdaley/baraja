@@ -1,0 +1,36 @@
+{
+ "lema": "dragón",
+ "titulo": "Dragón",
+ "numero": 51,
+ "clase": "nombre",
+ "tipo": "Criatura",
+ "subtipo": "animal",
+ "genero": "m",
+ "formas": [
+  "el dragón",
+  "los dragones"
+ ],
+ "en": "dragon",
+ "coste": "5RR",
+ "regla": {
+  "es": "El dragón vuela. Cuando ataca, echa fuego: tu rival pierde una vida.",
+  "en": "The dragon flies. When it attacks, it breathes fire: your opponent loses one life."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 2768,
+ "fuerza": 5,
+ "resistencia": 4,
+ "rasgos": [
+  "vuela"
+ ],
+ "efectos": [
+  {
+   "cuando": "ataca",
+   "haz": "quema",
+   "n": 1
+  }
+ ]
+}

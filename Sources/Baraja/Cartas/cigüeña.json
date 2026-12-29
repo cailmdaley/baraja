@@ -1,0 +1,37 @@
+{
+ "lema": "cigüeña",
+ "titulo": "Cigüeña",
+ "numero": 14,
+ "clase": "nombre",
+ "tipo": "Criatura",
+ "subtipo": "animal",
+ "genero": "f",
+ "formas": [
+  "la cigüeña",
+  "las cigüeñas"
+ ],
+ "en": "stork",
+ "coste": "4B",
+ "regla": {
+  "es": "La cigüeña vuela. Cada turno trae una criatura 1/1.",
+  "en": "The stork flies. Every turn it brings a 1/1 creature."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 29060,
+ "fuerza": 2,
+ "resistencia": 3,
+ "rasgos": [
+  "vuela"
+ ],
+ "efectos": [
+  {
+   "cuando": "turno",
+   "haz": "trae",
+   "n": 1,
+   "que": "criatura"
+  }
+ ]
+}

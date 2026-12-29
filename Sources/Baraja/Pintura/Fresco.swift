@@ -207,7 +207,9 @@ final class Fresco {
 
     /// Uneven pigment, plaster grain, wear and hairline cracks. The same place on the wall
     /// ages the same way in every layer.
-    static func envejece(_ ctx: CGContext, escala: CGFloat, semilla: Int = 0, grietas: Double = 1) {
+    /// `desgaste` runs from 0 (just restored) to 1 (nearly lost); 0.3 is a well-kept church.
+    static func envejece(_ ctx: CGContext, escala: CGFloat, semilla: Int = 0, grietas: Double = 1, desgaste: Double = 0.3) {
+        let umbral = 0.86 - 0.2 * desgaste, pierde = 0.55 + 0.45 * max(0, desgaste - 0.3), apaga = 0.45 * max(0, desgaste - 0.3)
         let w = ctx.width, h = ctx.height, fila = ctx.bytesPerRow, d = ctx.data!.assumingMemoryBound(to: UInt8.self), e = Double(escala)
         nonisolated(unsafe) let px = d
         DispatchQueue.concurrentPerform(iterations: h) { y in
@@ -219,13 +221,13 @@ final class Fresco {
                 let grano = Ruido.valor(u * 1.1, v * 1.1, 31) - 0.5
                 let cerda = Ruido.valor(u / 22, v / 1.6, 35) - 0.5
                 let g = Ruido.fbm(u / 11, v / 11, 40 + semilla, 4), z = Ruido.valor(u / 75, v / 75, 44 + semilla)
-                let gasto = min(1, max(0, (g + z * 0.22 - 0.80) * 9)) * 0.55
+                let gasto = min(1, max(0, (g + z * 0.22 - umbral) * 9)) * pierde
                 let grieta = max(0, 1 - abs(Ruido.fbm(u / 95, v / 95, 60 + semilla, 5) - 0.5) * 260) * 0.35 * grietas
                 let k = 1 + nube * 0.34 + grano * 0.11 + cerda * 0.1
                 let gris = (0.3 * Double(px[i]) + 0.59 * Double(px[i + 1]) + 0.11 * Double(px[i + 2])) / 255 / alfa
                 for (c, yeso) in [(0, 0.90), (1, 0.84), (2, 0.71)] {
                     var q = (Double(px[i + c]) / 255 / alfa * 0.86 + gris * 0.14) * k
-                    q += (yeso - q) * gasto
+                    q += (yeso - q) * (gasto + (1 - gasto) * apaga)
                     q *= 1 - grieta
                     px[i + c] = UInt8(max(0, min(1, q)) * alfa * 255)
                 }

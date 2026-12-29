@@ -1,0 +1,24 @@
+{
+ "lema": "mar",
+ "titulo": "Mar",
+ "numero": 86,
+ "clase": "nombre",
+ "tipo": "Lugar",
+ "genero": "m",
+ "formas": [
+  "el mar",
+  "los mares"
+ ],
+ "en": "sea",
+ "coste": "",
+ "regla": {
+  "es": "Da un maná azul.",
+  "en": "Gives one blue mana."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 971,
+ "da": "A"
+}

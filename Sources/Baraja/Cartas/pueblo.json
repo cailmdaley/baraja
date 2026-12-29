@@ -1,0 +1,24 @@
+{
+ "lema": "pueblo",
+ "titulo": "Pueblo",
+ "numero": 84,
+ "clase": "nombre",
+ "tipo": "Lugar",
+ "genero": "m",
+ "formas": [
+  "el pueblo",
+  "los pueblos"
+ ],
+ "en": "village; people",
+ "coste": "",
+ "regla": {
+  "es": "Da un maná blanco.",
+  "en": "Gives one white mana."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 547,
+ "da": "B"
+}

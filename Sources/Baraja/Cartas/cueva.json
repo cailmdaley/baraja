@@ -1,0 +1,24 @@
+{
+ "lema": "cueva",
+ "titulo": "Cueva",
+ "numero": 88,
+ "clase": "nombre",
+ "tipo": "Lugar",
+ "genero": "f",
+ "formas": [
+  "la cueva",
+  "las cuevas"
+ ],
+ "en": "cave",
+ "coste": "",
+ "regla": {
+  "es": "Da un maná negro.",
+  "en": "Gives one black mana."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 3435,
+ "da": "N"
+}

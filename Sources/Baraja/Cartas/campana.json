@@ -1,0 +1,32 @@
+{
+ "lema": "campana",
+ "titulo": "Campana",
+ "numero": 82,
+ "clase": "nombre",
+ "tipo": "Objeto",
+ "genero": "f",
+ "formas": [
+  "la campana",
+  "las campanas"
+ ],
+ "en": "bell",
+ "coste": "3",
+ "regla": {
+  "es": "Cada turno suena la campana y viene un vecino 1/1.",
+  "en": "Every turn the bell rings and a 1/1 neighbor comes."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 3431,
+ "dice": "Suena la campana.",
+ "efectos": [
+  {
+   "cuando": "turno",
+   "haz": "trae",
+   "n": 1,
+   "que": "vecino"
+  }
+ ]
+}

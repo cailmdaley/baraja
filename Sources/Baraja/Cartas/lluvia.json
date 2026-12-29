@@ -1,0 +1,36 @@
+{
+ "lema": "lluvia",
+ "titulo": "Lluvia",
+ "numero": 67,
+ "clase": "nombre",
+ "tipo": "Idea",
+ "genero": "f",
+ "formas": [
+  "la lluvia",
+  "las lluvias"
+ ],
+ "en": "rain",
+ "coste": "2V",
+ "regla": {
+  "es": "Llueve: dos lugares de tu mazo vienen a la mesa, y robas una carta.",
+  "en": "It rains: two places from your deck come to the table, and you draw a card."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 2001,
+ "dice": "Llueve.",
+ "habito": true,
+ "efectos": [
+  {
+   "haz": "busca",
+   "que": "mesa",
+   "n": 2
+  },
+  {
+   "haz": "roba",
+   "n": 1
+  }
+ ]
+}

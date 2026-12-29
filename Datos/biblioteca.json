@@ -1,0 +1,884 @@
+[
+  {
+    "id": "sor-juana-obras",
+    "autor": "Sor Juana Inés de la Cruz",
+    "muerte": 1695,
+    "obra": "Obras selectas",
+    "año": 1689,
+    "pais": "México",
+    "url": "https://www.gutenberg.org/cache/epub/74087/pg74087.txt"
+  },
+  {
+    "id": "ruiz-alarcon-verdad",
+    "autor": "Juan Ruiz de Alarcón",
+    "muerte": 1639,
+    "obra": "La verdad sospechosa",
+    "año": 1630,
+    "pais": "México",
+    "url": "https://www.gutenberg.org/cache/epub/57590/pg57590.txt"
+  },
+  {
+    "id": "altamirano-navidad",
+    "autor": "Ignacio Manuel Altamirano",
+    "muerte": 1893,
+    "obra": "La Navidad en las montañas",
+    "año": 1871,
+    "pais": "México",
+    "url": "https://www.gutenberg.org/cache/epub/10825/pg10825.txt"
+  },
+  {
+    "id": "nervo-amada-inmovil",
+    "autor": "Amado Nervo",
+    "muerte": 1919,
+    "obra": "La amada inmóvil",
+    "año": 1920,
+    "pais": "México",
+    "url": "https://es.wikisource.org/wiki/La_amada_inm%C3%B3vil"
+  },
+  {
+    "id": "nervo-plenitud",
+    "autor": "Amado Nervo",
+    "muerte": 1919,
+    "obra": "Plenitud",
+    "año": 1918,
+    "pais": "México",
+    "url": "https://es.wikisource.org/wiki/Plenitud"
+  },
+  {
+    "id": "lopez-velarde-poemas",
+    "autor": "Ramón López Velarde",
+    "muerte": 1921,
+    "obra": "Poemas",
+    "año": 1919,
+    "pais": "México",
+    "url": "https://es.wikisource.org/wiki/Autor:Ram%C3%B3n_L%C3%B3pez_Velarde"
+  },
+  {
+    "id": "martin-fierro",
+    "autor": "José Hernández",
+    "muerte": 1886,
+    "obra": "El Gaucho Martín Fierro",
+    "año": 1872,
+    "pais": "Argentina",
+    "url": "https://www.gutenberg.org/cache/epub/14765/pg14765.txt"
+  },
+  {
+    "id": "vuelta-martin-fierro",
+    "autor": "José Hernández",
+    "muerte": 1886,
+    "obra": "La Vuelta de Martín Fierro",
+    "año": 1879,
+    "pais": "Argentina",
+    "url": "https://www.gutenberg.org/cache/epub/15066/pg15066.txt"
+  },
+  {
+    "id": "sarmiento-facundo",
+    "autor": "Domingo Faustino Sarmiento",
+    "muerte": 1888,
+    "obra": "Facundo",
+    "año": 1845,
+    "pais": "Argentina",
+    "url": "https://www.gutenberg.org/cache/epub/33267/pg33267.txt"
+  },
+  {
+    "id": "echeverria-matadero",
+    "autor": "Esteban Echeverría",
+    "muerte": 1851,
+    "obra": "El matadero",
+    "año": 1871,
+    "pais": "Argentina",
+    "url": "https://es.wikisource.org/wiki/El_Matadero"
+  },
+  {
+    "id": "gorriti-oasis",
+    "autor": "Juana Manuela Gorriti",
+    "muerte": 1892,
+    "obra": "Oasis en la vida",
+    "año": 1888,
+    "pais": "Argentina",
+    "url": "https://www.gutenberg.org/cache/epub/62564/pg62564.txt"
+  },
+  {
+    "id": "fray-mocho-cuentos",
+    "autor": "José S. Álvarez (Fray Mocho)",
+    "muerte": 1903,
+    "obra": "Cuentos de Fray Mocho",
+    "año": 1906,
+    "pais": "Argentina",
+    "url": "https://www.gutenberg.org/cache/epub/75613/pg75613.txt"
+  },
+  {
+    "id": "cane-juvenilia",
+    "autor": "Miguel Cané",
+    "muerte": 1905,
+    "obra": "Juvenilia",
+    "año": 1884,
+    "pais": "Argentina",
+    "url": "https://www.gutenberg.org/cache/epub/41575/pg41575.txt"
+  },
+  {
+    "id": "lugones-fuerzas-extranas",
+    "autor": "Leopoldo Lugones",
+    "muerte": 1938,
+    "obra": "Las fuerzas extrañas",
+    "año": 1906,
+    "pais": "Argentina",
+    "url": "https://www.gutenberg.org/cache/epub/65689/pg65689.txt"
+  },
+  {
+    "id": "storni-dulce-dano",
+    "autor": "Alfonsina Storni",
+    "muerte": 1938,
+    "obra": "El dulce daño",
+    "año": 1918,
+    "pais": "Argentina",
+    "url": "https://es.wikisource.org/wiki/El_dulce_da%C3%B1o_(libro)"
+  },
+  {
+    "id": "arlt-juguete-rabioso",
+    "autor": "Roberto Arlt",
+    "muerte": 1942,
+    "obra": "El juguete rabioso",
+    "año": 1926,
+    "pais": "Argentina",
+    "url": "https://es.wikisource.org/wiki/El_juguete_rabioso"
+  },
+  {
+    "id": "arlt-siete-locos",
+    "autor": "Roberto Arlt",
+    "muerte": 1942,
+    "obra": "Los siete locos",
+    "año": 1929,
+    "pais": "Argentina",
+    "url": "https://es.wikisource.org/wiki/Los_siete_locos"
+  },
+  {
+    "id": "refranes-argentinos",
+    "autor": "Tradicional",
+    "muerte": null,
+    "obra": "Refranes argentinos",
+    "año": null,
+    "pais": "Argentina",
+    "url": "https://es.wikiquote.org/wiki/Refranes_argentinos"
+  },
+  {
+    "id": "quiroga-amor-locura",
+    "autor": "Horacio Quiroga",
+    "muerte": 1937,
+    "obra": "Cuentos de amor de locura y de muerte",
+    "año": 1917,
+    "pais": "Uruguay",
+    "url": "https://www.gutenberg.org/cache/epub/13507/pg13507.txt"
+  },
+  {
+    "id": "quiroga-selva",
+    "autor": "Horacio Quiroga",
+    "muerte": 1937,
+    "obra": "Cuentos de la selva",
+    "año": 1918,
+    "pais": "Uruguay",
+    "url": "https://es.wikisource.org/wiki/Cuentos_de_la_selva"
+  },
+  {
+    "id": "agustini-poemas",
+    "autor": "Delmira Agustini",
+    "muerte": 1914,
+    "obra": "Poesías",
+    "año": 1913,
+    "pais": "Uruguay",
+    "url": "https://es.wikisource.org/wiki/Autor:Delmira_Agustini"
+  },
+  {
+    "id": "rodo-ariel",
+    "autor": "José Enrique Rodó",
+    "muerte": 1917,
+    "obra": "Ariel",
+    "año": 1900,
+    "pais": "Uruguay",
+    "url": "https://www.gutenberg.org/cache/epub/22899/pg22899.txt"
+  },
+  {
+    "id": "sanchez-mhijo-dotor",
+    "autor": "Florencio Sánchez",
+    "muerte": 1910,
+    "obra": "M'hijo el dotor",
+    "año": 1903,
+    "pais": "Uruguay",
+    "url": "https://es.wikisource.org/wiki/M%27hijo_el_dotor"
+  },
+  {
+    "id": "herrera-reissig-extasis",
+    "autor": "Julio Herrera y Reissig",
+    "muerte": 1910,
+    "obra": "Los éxtasis de la montaña",
+    "año": 1904,
+    "pais": "Uruguay",
+    "url": "https://es.wikisource.org/wiki/Los_%C3%A9xtasis_de_la_monta%C3%B1a"
+  },
+  {
+    "id": "palma-tradiciones",
+    "autor": "Ricardo Palma",
+    "muerte": 1919,
+    "obra": "Tradiciones peruanas",
+    "año": 1872,
+    "pais": "Perú",
+    "url": "https://www.gutenberg.org/cache/epub/21282/pg21282.txt"
+  },
+  {
+    "id": "vallejo-heraldos",
+    "autor": "César Vallejo",
+    "muerte": 1938,
+    "obra": "Los heraldos negros",
+    "año": 1919,
+    "pais": "Perú",
+    "url": "https://es.wikisource.org/wiki/Los_heraldos_negros_(1918)"
+  },
+  {
+    "id": "valdelomar-carmelo",
+    "autor": "Abraham Valdelomar",
+    "muerte": 1919,
+    "obra": "El caballero Carmelo",
+    "año": 1913,
+    "pais": "Perú",
+    "url": "https://es.wikisource.org/wiki/El_caballero_Carmelo"
+  },
+  {
+    "id": "matto-aves-sin-nido",
+    "autor": "Clorinda Matto de Turner",
+    "muerte": 1909,
+    "obra": "Aves sin nido",
+    "año": 1889,
+    "pais": "Perú",
+    "url": "https://es.wikisource.org/wiki/Aves_sin_nido_(Matto_de_Turner)"
+  },
+  {
+    "id": "garcilaso-inca-comentarios",
+    "autor": "Inca Garcilaso de la Vega",
+    "muerte": 1616,
+    "obra": "Comentarios reales de los incas",
+    "año": 1609,
+    "pais": "Perú",
+    "url": "https://es.wikisource.org/wiki/Historia_general_del_Per%C3%BA,_o_Comentarios_reales_de_los_incas_(Tomo_I)"
+  },
+  {
+    "id": "isaacs-maria",
+    "autor": "Jorge Isaacs",
+    "muerte": 1895,
+    "obra": "María",
+    "año": 1867,
+    "pais": "Colombia",
+    "url": "https://es.wikisource.org/wiki/Mar%C3%ADa_(Isaacs)"
+  },
+  {
+    "id": "silva-sobremesa",
+    "autor": "José Asunción Silva",
+    "muerte": 1896,
+    "obra": "De sobremesa",
+    "año": 1896,
+    "pais": "Colombia",
+    "url": "https://es.wikisource.org/wiki/De_sobremesa"
+  },
+  {
+    "id": "rivera-voragine",
+    "autor": "José Eustasio Rivera",
+    "muerte": 1928,
+    "obra": "La vorágine",
+    "año": 1924,
+    "pais": "Colombia",
+    "url": "https://es.wikisource.org/wiki/La_vor%C3%A1gine"
+  },
+  {
+    "id": "pombo-renacuajo",
+    "autor": "Rafael Pombo",
+    "muerte": 1912,
+    "obra": "El renacuajo paseador",
+    "año": 1867,
+    "pais": "Colombia",
+    "url": "https://es.wikisource.org/wiki/El_renacuajo_paseador"
+  },
+  {
+    "id": "pombo-viejecita",
+    "autor": "Rafael Pombo",
+    "muerte": 1912,
+    "obra": "La pobre viejecita",
+    "año": 1867,
+    "pais": "Colombia",
+    "url": "https://es.wikisource.org/wiki/La_pobre_viejecita"
+  },
+  {
+    "id": "marti-edad-oro",
+    "autor": "José Martí",
+    "muerte": 1895,
+    "obra": "La Edad de Oro",
+    "año": 1889,
+    "pais": "Cuba",
+    "url": "https://www.gutenberg.org/cache/epub/19898/pg19898.txt"
+  },
+  {
+    "id": "marti-versos-sencillos",
+    "autor": "José Martí",
+    "muerte": 1895,
+    "obra": "Versos sencillos",
+    "año": 1891,
+    "pais": "Cuba",
+    "url": "https://es.wikisource.org/wiki/Versos_sencillos"
+  },
+  {
+    "id": "avellaneda-sab",
+    "autor": "Gertrudis Gómez de Avellaneda",
+    "muerte": 1873,
+    "obra": "Sab",
+    "año": 1841,
+    "pais": "Cuba",
+    "url": "https://www.gutenberg.org/cache/epub/75126/pg75126.txt"
+  },
+  {
+    "id": "villaverde-cecilia-valdes",
+    "autor": "Cirilo Villaverde",
+    "muerte": 1894,
+    "obra": "Cecilia Valdés",
+    "año": 1882,
+    "pais": "Cuba",
+    "url": "https://www.gutenberg.org/cache/epub/28281/pg28281.txt"
+  },
+  {
+    "id": "dario-azul",
+    "autor": "Rubén Darío",
+    "muerte": 1916,
+    "obra": "Azul...",
+    "año": 1888,
+    "pais": "Nicaragua",
+    "url": "https://www.gutenberg.org/cache/epub/52894/pg52894.txt"
+  },
+  {
+    "id": "dario-prosas-profanas",
+    "autor": "Rubén Darío",
+    "muerte": 1916,
+    "obra": "Prosas profanas",
+    "año": 1896,
+    "pais": "Nicaragua",
+    "url": "https://www.gutenberg.org/cache/epub/47650/pg47650.txt"
+  },
+  {
+    "id": "dario-cantos-vida",
+    "autor": "Rubén Darío",
+    "muerte": 1916,
+    "obra": "Cantos de vida y esperanza",
+    "año": 1905,
+    "pais": "Nicaragua",
+    "url": "https://www.gutenberg.org/cache/epub/50341/pg50341.txt"
+  },
+  {
+    "id": "lillo-sub-terra",
+    "autor": "Baldomero Lillo",
+    "muerte": 1923,
+    "obra": "Sub terra",
+    "año": 1904,
+    "pais": "Chile",
+    "url": "https://es.wikisource.org/wiki/Sub_terra_(1904)"
+  },
+  {
+    "id": "laval-cuentos-chile",
+    "autor": "Ramón A. Laval",
+    "muerte": 1929,
+    "obra": "Cuentos populares en Chile",
+    "año": 1923,
+    "pais": "Chile",
+    "url": "https://www.gutenberg.org/cache/epub/63424/pg63424.txt"
+  },
+  {
+    "id": "adivinanzas-chile",
+    "autor": "Tradicional",
+    "muerte": null,
+    "obra": "Adivinanzas corrientes en Chile",
+    "año": 1911,
+    "pais": "Chile",
+    "url": "https://es.wikisource.org/wiki/Adivinanzas_corrientes_en_Chile"
+  },
+  {
+    "id": "bolivar-carta-jamaica",
+    "autor": "Simón Bolívar",
+    "muerte": 1830,
+    "obra": "Carta de Jamaica",
+    "año": 1815,
+    "pais": "Venezuela",
+    "url": "https://es.wikisource.org/wiki/Carta_de_Jamaica"
+  },
+  {
+    "id": "bello-silva-agricultura",
+    "autor": "Andrés Bello",
+    "muerte": 1865,
+    "obra": "Silva a la agricultura de la zona tórrida",
+    "año": 1826,
+    "pais": "Venezuela",
+    "url": "https://es.wikisource.org/wiki/Silva_a_la_agricultura_de_la_zona_t%C3%B3rrida"
+  },
+  {
+    "id": "blanco-fombona-cuentos",
+    "autor": "Rufino Blanco-Fombona",
+    "muerte": 1944,
+    "obra": "Cuentos de poeta",
+    "año": 1900,
+    "pais": "Venezuela",
+    "url": "https://www.gutenberg.org/cache/epub/60376/pg60376.txt"
+  },
+  {
+    "id": "montalvo-capitulos",
+    "autor": "Juan Montalvo",
+    "muerte": 1889,
+    "obra": "Capítulos que se le olvidaron a Cervantes",
+    "año": 1895,
+    "pais": "Ecuador",
+    "url": "https://es.wikisource.org/wiki/Cap%C3%ADtulos_que_se_le_olvidaron_a_Cervantes"
+  },
+  {
+    "id": "silva-medardo-arbol",
+    "autor": "Medardo Ángel Silva",
+    "muerte": 1919,
+    "obra": "El árbol del bien y del mal",
+    "año": 1918,
+    "pais": "Ecuador",
+    "url": "https://es.wikisource.org/wiki/El_%C3%A1rbol_del_bien_y_del_mal"
+  },
+  {
+    "id": "popol-vuh",
+    "autor": "Anónimo",
+    "muerte": null,
+    "obra": "Popol Vuh (trad. Francisco Ximénez)",
+    "año": 1701,
+    "pais": "Guatemala",
+    "url": "https://archive.org/download/lashistoriasdelo00xim/lashistoriasdelo00xim_djvu.txt"
+  },
+  {
+    "id": "zamudio-nacer-hombre",
+    "autor": "Adela Zamudio",
+    "muerte": 1928,
+    "obra": "Nacer hombre",
+    "año": 1887,
+    "pais": "Bolivia",
+    "url": "https://es.wikisource.org/wiki/Nacer_hombre"
+  },
+  {
+    "id": "hostos-moral-social",
+    "autor": "Eugenio María de Hostos",
+    "muerte": 1903,
+    "obra": "Moral social",
+    "año": 1888,
+    "pais": "Puerto Rico",
+    "url": "https://www.gutenberg.org/cache/epub/73064/pg73064.txt"
+  },
+  {
+    "id": "rodriguez-tio-cuba",
+    "autor": "Lola Rodríguez de Tió",
+    "muerte": 1924,
+    "obra": "Mi libro de Cuba",
+    "año": 1893,
+    "pais": "Puerto Rico",
+    "url": "https://es.wikisource.org/wiki/Mi_libro_de_Cuba"
+  },
+  {
+    "id": "barrett-epifonemas",
+    "autor": "Rafael Barrett",
+    "muerte": 1910,
+    "obra": "Epifonemas",
+    "año": 1910,
+    "pais": "Paraguay",
+    "url": "https://es.wikisource.org/wiki/Epifonemas"
+  },
+  {
+    "id": "refranes-salvadorenos",
+    "autor": "Tradicional",
+    "muerte": null,
+    "obra": "Refranes salvadoreños",
+    "año": null,
+    "pais": "El Salvador",
+    "url": "https://es.wikiquote.org/wiki/Refranes_salvadore%C3%B1os"
+  },
+  {
+    "id": "rizal-filibusterismo",
+    "autor": "José Rizal",
+    "muerte": 1896,
+    "obra": "El filibusterismo",
+    "año": 1891,
+    "pais": "Filipinas",
+    "url": "https://www.gutenberg.org/cache/epub/30903/pg30903.txt"
+  },
+  {
+    "id": "conde-lucanor",
+    "autor": "Don Juan Manuel",
+    "muerte": 1348,
+    "obra": "El conde Lucanor",
+    "año": 1335,
+    "pais": "España",
+    "url": "https://www.gutenberg.org/cache/epub/65738/pg65738.txt"
+  },
+  {
+    "id": "libro-buen-amor",
+    "autor": "Juan Ruiz, Arcipreste de Hita",
+    "muerte": 1351,
+    "obra": "Libro de buen amor",
+    "año": 1330,
+    "pais": "España",
+    "url": "https://www.gutenberg.org/cache/epub/16625/pg16625.txt"
+  },
+  {
+    "id": "manrique-coplas",
+    "autor": "Jorge Manrique",
+    "muerte": 1479,
+    "obra": "Coplas por la muerte de su padre",
+    "año": 1476,
+    "pais": "España",
+    "url": "https://www.gutenberg.org/cache/epub/49333/pg49333.txt"
+  },
+  {
+    "id": "celestina",
+    "autor": "Fernando de Rojas",
+    "muerte": 1541,
+    "obra": "La Celestina",
+    "año": 1499,
+    "pais": "España",
+    "url": "https://www.gutenberg.org/cache/epub/1619/pg1619.txt"
+  },
+  {
+    "id": "romancero-viejo",
+    "autor": "Anónimo",
+    "muerte": null,
+    "obra": "El romancero viejo",
+    "año": 1550,
+    "pais": "España",
+    "url": "https://es.wikisource.org/wiki/El_romancero_viejo"
+  },
+  {
+    "id": "cancionero-uppsala",
+    "autor": "Anónimo",
+    "muerte": null,
+    "obra": "Cancionero de Uppsala",
+    "año": 1556,
+    "pais": "España",
+    "url": "https://www.gutenberg.org/cache/epub/43950/pg43950.txt"
+  },
+  {
+    "id": "lazarillo",
+    "autor": "Anónimo",
+    "muerte": null,
+    "obra": "Lazarillo de Tormes",
+    "año": 1554,
+    "pais": "España",
+    "url": "https://www.gutenberg.org/cache/epub/320/pg320.txt"
+  },
+  {
+    "id": "cabeza-de-vaca-naufragios",
+    "autor": "Álvar Núñez Cabeza de Vaca",
+    "muerte": 1559,
+    "obra": "Naufragios",
+    "año": 1542,
+    "pais": "España",
+    "url": "https://www.gutenberg.org/cache/epub/11071/pg11071.txt"
+  },
+  {
+    "id": "las-casas-indias",
+    "autor": "Bartolomé de las Casas",
+    "muerte": 1566,
+    "obra": "Historia de las Indias",
+    "año": 1561,
+    "pais": "España",
+    "url": "https://www.gutenberg.org/cache/epub/49298/pg49298.txt"
+  },
+  {
+    "id": "diaz-castillo-conquista",
+    "autor": "Bernal Díaz del Castillo",
+    "muerte": 1584,
+    "obra": "Historia verdadera de la conquista de la Nueva España",
+    "año": 1568,
+    "pais": "España",
+    "url": "https://www.gutenberg.org/cache/epub/64945/pg64945.txt"
+  },
+  {
+    "id": "santa-teresa-vida",
+    "autor": "Santa Teresa de Jesús",
+    "muerte": 1582,
+    "obra": "Libro de la vida",
+    "año": 1565,
+    "pais": "España",
+    "url": "https://es.wikisource.org/wiki/Su_vida_(Santa_Teresa_de_Jes%C3%BAs)"
+  },
+  {
+    "id": "san-juan-cantico",
+    "autor": "San Juan de la Cruz",
+    "muerte": 1591,
+    "obra": "Cántico espiritual",
+    "año": 1584,
+    "pais": "España",
+    "url": "https://es.wikisource.org/wiki/C%C3%A1ntico_espiritual"
+  },
+  {
+    "id": "quijote",
+    "autor": "Miguel de Cervantes",
+    "muerte": 1616,
+    "obra": "Don Quijote de la Mancha",
+    "año": 1605,
+    "pais": "España",
+    "url": "https://www.gutenberg.org/cache/epub/2000/pg2000.txt"
+  },
+  {
+    "id": "gongora-polifemo",
+    "autor": "Luis de Góngora",
+    "muerte": 1627,
+    "obra": "Fábula de Polifemo y Galatea",
+    "año": 1612,
+    "pais": "España",
+    "url": "https://es.wikisource.org/wiki/F%C3%A1bula_de_Polifemo_y_Galatea"
+  },
+  {
+    "id": "lope-fuenteovejuna",
+    "autor": "Lope de Vega",
+    "muerte": 1635,
+    "obra": "Fuenteovejuna",
+    "año": 1619,
+    "pais": "España",
+    "url": "https://www.gutenberg.org/cache/epub/60198/pg60198.txt"
+  },
+  {
+    "id": "velez-diablo-cojuelo",
+    "autor": "Luis Vélez de Guevara",
+    "muerte": 1644,
+    "obra": "El diablo cojuelo",
+    "año": 1641,
+    "pais": "España",
+    "url": "https://www.gutenberg.org/cache/epub/12457/pg12457.txt"
+  },
+  {
+    "id": "quevedo-dinero",
+    "autor": "Francisco de Quevedo",
+    "muerte": 1645,
+    "obra": "Poderoso caballero es don Dinero",
+    "año": 1603,
+    "pais": "España",
+    "url": "https://es.wikisource.org/wiki/Poderoso_caballero_es_Don_Dinero_(Letrilla_sat%C3%ADrica)"
+  },
+  {
+    "id": "quevedo-buscon",
+    "autor": "Francisco de Quevedo",
+    "muerte": 1645,
+    "obra": "Historia de la vida del Buscón",
+    "año": 1626,
+    "pais": "España",
+    "url": "https://www.gutenberg.org/cache/epub/32315/pg32315.txt"
+  },
+  {
+    "id": "quevedo-suenos",
+    "autor": "Francisco de Quevedo",
+    "muerte": 1645,
+    "obra": "Los sueños",
+    "año": 1627,
+    "pais": "España",
+    "url": "https://www.gutenberg.org/cache/epub/65999/pg65999.txt"
+  },
+  {
+    "id": "gracian-oraculo",
+    "autor": "Baltasar Gracián",
+    "muerte": 1658,
+    "obra": "Oráculo manual y arte de prudencia",
+    "año": 1647,
+    "pais": "España",
+    "url": "https://es.wikisource.org/wiki/Or%C3%A1culo_manual_y_arte_de_prudencia"
+  },
+  {
+    "id": "calderon-teatro",
+    "autor": "Pedro Calderón de la Barca",
+    "muerte": 1681,
+    "obra": "Teatro selecto (La vida es sueño)",
+    "año": 1635,
+    "pais": "España",
+    "url": "https://www.gutenberg.org/cache/epub/54436/pg54436.txt"
+  },
+  {
+    "id": "iriarte-fabulas",
+    "autor": "Tomás de Iriarte",
+    "muerte": 1791,
+    "obra": "Fábulas literarias",
+    "año": 1782,
+    "pais": "España",
+    "url": "https://www.gutenberg.org/cache/epub/29497/pg29497.txt"
+  },
+  {
+    "id": "samaniego-fabulas",
+    "autor": "Félix María de Samaniego",
+    "muerte": 1801,
+    "obra": "Fábulas",
+    "año": 1781,
+    "pais": "España",
+    "url": "https://www.gutenberg.org/cache/epub/55206/pg55206.txt"
+  },
+  {
+    "id": "larra-articulos",
+    "autor": "Mariano José de Larra",
+    "muerte": 1837,
+    "obra": "Artículos de Fígaro",
+    "año": 1835,
+    "pais": "España",
+    "url": "https://www.gutenberg.org/cache/epub/31541/pg31541.txt"
+  },
+  {
+    "id": "espronceda-salamanca",
+    "autor": "José de Espronceda",
+    "muerte": 1842,
+    "obra": "El estudiante de Salamanca",
+    "año": 1840,
+    "pais": "España",
+    "url": "https://es.wikisource.org/wiki/El_estudiante_de_Salamanca"
+  },
+  {
+    "id": "becquer-obras",
+    "autor": "Gustavo Adolfo Bécquer",
+    "muerte": 1870,
+    "obra": "Obras escogidas (Rimas y leyendas)",
+    "año": 1871,
+    "pais": "España",
+    "url": "https://www.gutenberg.org/cache/epub/53552/pg53552.txt"
+  },
+  {
+    "id": "fernan-caballero-populares",
+    "autor": "Fernán Caballero",
+    "muerte": 1877,
+    "obra": "Cuentos, adivinanzas y refranes populares",
+    "año": 1877,
+    "pais": "España",
+    "url": "https://es.wikisource.org/wiki/Cuentos,_adivinanzas_y_refranes_populares"
+  },
+  {
+    "id": "castro-sar",
+    "autor": "Rosalía de Castro",
+    "muerte": 1885,
+    "obra": "En las orillas del Sar",
+    "año": 1884,
+    "pais": "España",
+    "url": "https://www.gutenberg.org/cache/epub/70984/pg70984.txt"
+  },
+  {
+    "id": "clarin-regenta",
+    "autor": "Leopoldo Alas (Clarín)",
+    "muerte": 1901,
+    "obra": "La Regenta",
+    "año": 1884,
+    "pais": "España",
+    "url": "https://www.gutenberg.org/cache/epub/17073/pg17073.txt"
+  },
+  {
+    "id": "galdos-fortunata",
+    "autor": "Benito Pérez Galdós",
+    "muerte": 1920,
+    "obra": "Fortunata y Jacinta",
+    "año": 1887,
+    "pais": "España",
+    "url": "https://www.gutenberg.org/cache/epub/17013/pg17013.txt"
+  },
+  {
+    "id": "pardo-bazan-ulloa",
+    "autor": "Emilia Pardo Bazán",
+    "muerte": 1921,
+    "obra": "Los pazos de Ulloa",
+    "año": 1886,
+    "pais": "España",
+    "url": "https://www.gutenberg.org/cache/epub/18005/pg18005.txt"
+  },
+  {
+    "id": "ramon-cajal-recuerdos",
+    "autor": "Santiago Ramón y Cajal",
+    "muerte": 1934,
+    "obra": "Recuerdos de mi vida",
+    "año": 1917,
+    "pais": "España",
+    "url": "https://www.gutenberg.org/cache/epub/58331/pg58331.txt"
+  },
+  {
+    "id": "valle-inclan-luces",
+    "autor": "Ramón María del Valle-Inclán",
+    "muerte": 1936,
+    "obra": "Luces de Bohemia",
+    "año": 1920,
+    "pais": "España",
+    "url": "https://www.gutenberg.org/cache/epub/68745/pg68745.txt"
+  },
+  {
+    "id": "unamuno-niebla",
+    "autor": "Miguel de Unamuno",
+    "muerte": 1936,
+    "obra": "Niebla",
+    "año": 1914,
+    "pais": "España",
+    "url": "https://www.gutenberg.org/cache/epub/49836/pg49836.txt"
+  },
+  {
+    "id": "lorca-romancero",
+    "autor": "Federico García Lorca",
+    "muerte": 1936,
+    "obra": "Romancero gitano",
+    "año": 1928,
+    "pais": "España",
+    "url": "https://www.gutenberg.org/cache/epub/72665/pg72665.txt"
+  },
+  {
+    "id": "lorca-poemas",
+    "autor": "Federico García Lorca",
+    "muerte": 1936,
+    "obra": "Libro de poemas",
+    "año": 1921,
+    "pais": "España",
+    "url": "https://www.gutenberg.org/cache/epub/75703/pg75703.txt"
+  },
+  {
+    "id": "machado-poesias",
+    "autor": "Antonio Machado",
+    "muerte": 1939,
+    "obra": "Poesías completas",
+    "año": 1917,
+    "pais": "España",
+    "url": "https://www.gutenberg.org/cache/epub/68525/pg68525.txt"
+  },
+  {
+    "id": "hernandez-rayo",
+    "autor": "Miguel Hernández",
+    "muerte": 1942,
+    "obra": "El rayo que no cesa",
+    "año": 1936,
+    "pais": "España",
+    "url": "https://es.wikisource.org/wiki/El_rayo_que_no_cesa"
+  },
+  {
+    "id": "canciones-infantiles",
+    "autor": "Tradicional",
+    "muerte": null,
+    "obra": "Canciones infantiles",
+    "año": 1880,
+    "pais": "España",
+    "url": "https://es.wikisource.org/wiki/Canciones_infantiles_(1880)"
+  },
+  {
+    "id": "zorrilla-traidor",
+    "autor": "José Zorrilla",
+    "muerte": 1893,
+    "obra": "Traidor, inconfeso y mártir",
+    "año": 1849,
+    "pais": "España",
+    "url": "https://www.gutenberg.org/cache/epub/76073/pg76073.txt"
+  },
+  {
+    "id": "refranes-espanol",
+    "autor": "Tradicional",
+    "muerte": null,
+    "obra": "Refranes en español",
+    "año": null,
+    "pais": "Tradicional",
+    "url": "https://es.wikiquote.org/wiki/Refranes_en_espa%C3%B1ol"
+  },
+  {
+    "id": "trabalenguas",
+    "autor": "Tradicional",
+    "muerte": null,
+    "obra": "Trabalenguas",
+    "año": null,
+    "pais": "Tradicional",
+    "url": "https://es.wikiquote.org/wiki/Trabalenguas"
+  }
+]

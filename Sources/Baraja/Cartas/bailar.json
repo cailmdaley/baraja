@@ -1,0 +1,36 @@
+{
+ "lema": "bailar",
+ "titulo": "Bailar",
+ "numero": 48,
+ "clase": "verbo",
+ "tipo": "Verbo",
+ "formas": [
+  "bailo",
+  "bailas",
+  "baila",
+  "bailamos",
+  "bailáis",
+  "bailan"
+ ],
+ "en": "to dance",
+ "coste": "R",
+ "regla": {
+  "es": "Dos criaturas tuyas bailan: tienen +2/+2 este turno.",
+  "en": "Two of your creatures dance: they have +2/+2 this turn."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 453,
+ "persona": "criatura",
+ "efectos": [
+  {
+   "haz": "hoy",
+   "a": "sujetos",
+   "p": 2,
+   "t": 2
+  }
+ ],
+ "rapida": true
+}

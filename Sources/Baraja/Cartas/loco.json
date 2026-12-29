@@ -1,0 +1,37 @@
+{
+ "lema": "loco",
+ "titulo": "Loco",
+ "numero": 46,
+ "clase": "adjetivo",
+ "tipo": "Adjetivo",
+ "subtipo": "estar",
+ "formas": [
+  "loco",
+  "loca",
+  "locos",
+  "locas"
+ ],
+ "en": "crazy",
+ "coste": "R",
+ "regla": {
+  "es": "Una criatura está loca: tiene +4/+1 y arrolla este turno.",
+  "en": "A creature is crazy: it has +4/+1 and tramples this turn."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 256,
+ "objetivo": "criatura",
+ "efectos": [
+  {
+   "haz": "hoy",
+   "p": 4,
+   "t": 1,
+   "r": [
+    "arrolla"
+   ]
+  }
+ ],
+ "rapida": true
+}

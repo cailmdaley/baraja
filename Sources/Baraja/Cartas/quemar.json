@@ -1,0 +1,34 @@
+{
+ "lema": "quemar",
+ "titulo": "Quemar",
+ "numero": 50,
+ "clase": "verbo",
+ "tipo": "Verbo",
+ "formas": [
+  "quemo",
+  "quemas",
+  "quema",
+  "quemamos",
+  "quemáis",
+  "queman"
+ ],
+ "en": "to burn",
+ "coste": "3R",
+ "regla": {
+  "es": "Quemas a una criatura: cuatro de daño.",
+  "en": "You burn a creature: four damage."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 1029,
+ "persona": "yo",
+ "efectos": [
+  {
+   "haz": "hiere",
+   "n": 4
+  }
+ ],
+ "objetivo": "rival"
+}

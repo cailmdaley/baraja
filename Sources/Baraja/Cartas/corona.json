@@ -1,0 +1,33 @@
+{
+ "lema": "corona",
+ "titulo": "Corona",
+ "numero": 81,
+ "clase": "nombre",
+ "tipo": "Objeto",
+ "genero": "f",
+ "formas": [
+  "la corona",
+  "las coronas"
+ ],
+ "en": "crown",
+ "coste": "2",
+ "regla": {
+  "es": "Robas dos cartas ahora, y una más cada turno. Pierdes la corona si una criatura te hiere.",
+  "en": "You draw two cards now, and one more every turn. You lose the crown if a creature wounds you."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 3168,
+ "dice": "Tengo la corona.",
+ "efectos": [
+  {
+   "haz": "corona"
+  },
+  {
+   "haz": "roba",
+   "n": 2
+  }
+ ]
+}

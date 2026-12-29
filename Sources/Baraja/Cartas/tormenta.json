@@ -1,0 +1,33 @@
+{
+ "lema": "tormenta",
+ "titulo": "Tormenta",
+ "numero": 24,
+ "clase": "nombre",
+ "tipo": "Idea",
+ "genero": "f",
+ "formas": [
+  "la tormenta",
+  "las tormentas"
+ ],
+ "en": "storm",
+ "coste": "2AA",
+ "regla": {
+  "es": "Todas las criaturas vuelven a la mano de su dueño. Robas una carta.",
+  "en": "All creatures go back to their owners’ hands. You draw a card."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 1881,
+ "dice": "Hay tormenta.",
+ "efectos": [
+  {
+   "haz": "todosVuelven"
+  },
+  {
+   "haz": "roba",
+   "n": 1
+  }
+ ]
+}

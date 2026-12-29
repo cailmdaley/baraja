@@ -1,0 +1,35 @@
+{
+ "lema": "caracol",
+ "titulo": "Caracol",
+ "numero": 70,
+ "clase": "nombre",
+ "tipo": "Criatura",
+ "subtipo": "animal",
+ "genero": "m",
+ "formas": [
+  "el caracol",
+  "los caracoles"
+ ],
+ "en": "snail",
+ "coste": "V",
+ "regla": {
+  "es": "Cada turno el caracol crece un poco: +1/+1.",
+  "en": "Every turn the snail grows a little: +1/+1."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 10156,
+ "fuerza": 1,
+ "resistencia": 1,
+ "efectos": [
+  {
+   "cuando": "turno",
+   "haz": "crece",
+   "a": "esta",
+   "p": 1,
+   "t": 1
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "lema": "milagro",
+ "titulo": "Milagro",
+ "numero": 11,
+ "clase": "nombre",
+ "tipo": "Idea",
+ "genero": "m",
+ "formas": [
+  "el milagro",
+  "los milagros"
+ ],
+ "en": "miracle",
+ "coste": "3BB",
+ "regla": {
+  "es": "Tus dos mejores criaturas muertas vuelven a la mesa.",
+  "en": "Your two best dead creatures come back to the table."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 1972,
+ "dice": "¡Milagro!",
+ "efectos": [
+  {
+   "haz": "revive",
+   "n": 2
+  }
+ ]
+}

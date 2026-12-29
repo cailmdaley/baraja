@@ -1,0 +1,32 @@
+{
+ "lema": "fiesta",
+ "titulo": "Fiesta",
+ "numero": 49,
+ "clase": "nombre",
+ "tipo": "Idea",
+ "genero": "f",
+ "formas": [
+  "la fiesta",
+  "las fiestas"
+ ],
+ "en": "party",
+ "coste": "2R",
+ "regla": {
+  "es": "Mientras hay fiesta, tus criaturas tienen +1/+0.",
+  "en": "As long as there’s a party, your creatures have +1/+0."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 393,
+ "efectos": [
+  {
+   "cuando": "mientras",
+   "haz": "crece",
+   "a": "mias",
+   "p": 1,
+   "t": 0
+  }
+ ]
+}

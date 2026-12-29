@@ -1,20 +1,20 @@
 {
  "lema": "perro",
  "titulo": "Perro",
+ "numero": 57,
  "clase": "nombre",
  "tipo": "Criatura",
  "subtipo": "animal",
+ "genero": "m",
  "formas": [
   "el perro",
   "los perros"
  ],
  "en": "dog",
- "coste": 2,
- "fuerza": 2,
- "resistencia": 2,
+ "coste": "1V",
  "regla": {
-  "es": "Al entrar, ladra: una criatura rival no ataca este turno.",
-  "en": "When it enters, it barks: one enemy creature doesn’t attack this turn."
+  "es": "Cuando viene, ladra: una criatura rival no bloquea este turno.",
+  "en": "When it comes, it barks: an enemy creature doesn’t block this turn."
  },
  "sabor": {
   "es": "Perro ladrador, poco mordedor.",
@@ -22,6 +22,14 @@
   "fuente": "Refrán",
   "contexto": "Literally “barker dog, little biter”. French has the same proverb: chien qui aboie ne mord pas. Ladrar is to bark, morder to bite."
  },
- "numero": 1,
- "rango": 487
+ "rango": 487,
+ "fuerza": 2,
+ "resistencia": 2,
+ "objetivo": "rival",
+ "efectos": [
+  {
+   "cuando": "viene",
+   "haz": "calla"
+  }
+ ]
 }

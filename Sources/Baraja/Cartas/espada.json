@@ -1,0 +1,33 @@
+{
+ "lema": "espada",
+ "titulo": "Espada",
+ "numero": 77,
+ "clase": "nombre",
+ "tipo": "Objeto",
+ "genero": "f",
+ "formas": [
+  "la espada",
+  "las espadas"
+ ],
+ "en": "sword",
+ "coste": "2",
+ "regla": {
+  "es": "Quien tiene la espada tiene +2/+1. Si muere, la espada queda en la mesa.",
+  "en": "Whoever has the sword has +2/+1. If they die, the sword stays on the table."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 1591,
+ "objetivo": "mia",
+ "efectos": [
+  {
+   "cuando": "mientras",
+   "haz": "crece",
+   "a": "portador",
+   "p": 2,
+   "t": 1
+  }
+ ]
+}

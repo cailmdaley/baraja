@@ -1,0 +1,29 @@
+{
+ "lema": "asesino",
+ "titulo": "Asesino",
+ "numero": 30,
+ "clase": "nombre",
+ "tipo": "Criatura",
+ "subtipo": "persona",
+ "genero": "m",
+ "formas": [
+  "el asesino",
+  "los asesinos"
+ ],
+ "en": "murderer",
+ "coste": "1N",
+ "regla": {
+  "es": "El asesino mata a toda criatura que hiere.",
+  "en": "The murderer kills every creature he wounds."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 569,
+ "fuerza": 1,
+ "resistencia": 1,
+ "rasgos": [
+  "envenena"
+ ]
+}

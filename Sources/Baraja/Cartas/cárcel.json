@@ -1,0 +1,24 @@
+{
+ "lema": "cárcel",
+ "titulo": "Cárcel",
+ "numero": 89,
+ "clase": "nombre",
+ "tipo": "Lugar",
+ "genero": "f",
+ "formas": [
+  "la cárcel",
+  "las cárceles"
+ ],
+ "en": "prison",
+ "coste": "",
+ "regla": {
+  "es": "Da un maná negro.",
+  "en": "Gives one black mana."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 877,
+ "da": "N"
+}

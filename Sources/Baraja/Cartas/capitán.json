@@ -1,0 +1,33 @@
+{
+ "lema": "capitán",
+ "titulo": "Capitán",
+ "numero": 16,
+ "clase": "nombre",
+ "tipo": "Criatura",
+ "subtipo": "persona",
+ "genero": "m",
+ "formas": [
+  "el capitán",
+  "los capitanes"
+ ],
+ "en": "captain",
+ "coste": "2A",
+ "regla": {
+  "es": "Cuando hiere a tu rival, trae noticias: robas una carta.",
+  "en": "When he wounds your opponent, he brings news: you draw a card."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 470,
+ "fuerza": 2,
+ "resistencia": 3,
+ "efectos": [
+  {
+   "cuando": "hiere",
+   "haz": "roba",
+   "n": 1
+  }
+ ]
+}

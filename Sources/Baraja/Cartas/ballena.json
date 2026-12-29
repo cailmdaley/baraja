@@ -1,0 +1,33 @@
+{
+ "lema": "ballena",
+ "titulo": "Ballena",
+ "numero": 25,
+ "clase": "nombre",
+ "tipo": "Criatura",
+ "subtipo": "animal",
+ "genero": "f",
+ "formas": [
+  "la ballena",
+  "las ballenas"
+ ],
+ "en": "whale",
+ "coste": "5AA",
+ "regla": {
+  "es": "Cuando viene, se traga a una criatura rival. Si la ballena muere, sale.",
+  "en": "When it comes, it swallows an enemy creature. If the whale dies, out it comes."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 4785,
+ "fuerza": 4,
+ "resistencia": 5,
+ "objetivo": "rival",
+ "efectos": [
+  {
+   "cuando": "viene",
+   "haz": "traga"
+  }
+ ]
+}

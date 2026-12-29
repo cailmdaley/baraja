@@ -1,0 +1,30 @@
+{
+ "lema": "perdón",
+ "titulo": "¡Perdón!",
+ "numero": 9,
+ "clase": "interjección",
+ "tipo": "Interjección",
+ "formas": [],
+ "en": "sorry, excuse me",
+ "coste": "1B",
+ "regla": {
+  "es": "Una criatura no hace daño este turno. Robas una carta.",
+  "en": "A creature deals no damage this turn. You draw a card."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 586,
+ "objetivo": "criatura",
+ "rapida": true,
+ "efectos": [
+  {
+   "haz": "protege"
+  },
+  {
+   "haz": "roba",
+   "n": 1
+  }
+ ]
+}

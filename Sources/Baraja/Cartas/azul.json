@@ -1,0 +1,34 @@
+{
+ "lema": "azul",
+ "titulo": "Azul",
+ "numero": 22,
+ "clase": "adjetivo",
+ "tipo": "Adjetivo",
+ "subtipo": "ser",
+ "formas": [
+  "azul",
+  "azules"
+ ],
+ "en": "blue",
+ "coste": "1A",
+ "regla": {
+  "es": "La criatura es azul: tiene +1/+1 y vuela.",
+  "en": "The creature is blue: it has +1/+1 and flies."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 1023,
+ "objetivo": "criatura",
+ "efectos": [
+  {
+   "haz": "crece",
+   "p": 1,
+   "t": 1,
+   "r": [
+    "vuela"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,27 @@
+{
+ "lema": "adiós",
+ "titulo": "¡Adiós!",
+ "numero": 17,
+ "clase": "interjección",
+ "tipo": "Interjección",
+ "formas": [],
+ "en": "goodbye",
+ "coste": "A",
+ "regla": {
+  "es": "Una criatura vuelve a la mano de su dueño.",
+  "en": "A creature goes back to its owner’s hand."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 297,
+ "objetivo": "criatura",
+ "rapida": true,
+ "efectos": [
+  {
+   "haz": "vuelve"
+  }
+ ],
+ "dice": "¡Adiós, {n}!"
+}

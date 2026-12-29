@@ -1,0 +1,32 @@
+{
+ "lema": "fuerte",
+ "titulo": "Fuerte",
+ "numero": 62,
+ "clase": "adjetivo",
+ "tipo": "Adjetivo",
+ "subtipo": "estar",
+ "formas": [
+  "fuerte",
+  "fuertes"
+ ],
+ "en": "strong",
+ "coste": "V",
+ "regla": {
+  "es": "Una criatura está fuerte: tiene +4/+4 este turno.",
+  "en": "A creature is strong: it has +4/+4 this turn."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 401,
+ "objetivo": "criatura",
+ "efectos": [
+  {
+   "haz": "hoy",
+   "p": 4,
+   "t": 4
+  }
+ ],
+ "rapida": true
+}

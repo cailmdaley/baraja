@@ -1,0 +1,33 @@
+{
+ "lema": "bruja",
+ "titulo": "Bruja",
+ "numero": 38,
+ "clase": "nombre",
+ "tipo": "Criatura",
+ "subtipo": "persona",
+ "genero": "f",
+ "formas": [
+  "la bruja",
+  "las brujas"
+ ],
+ "en": "witch",
+ "coste": "4NN",
+ "regla": {
+  "es": "Cuando viene, convierte a una criatura rival en una rana 1/1.",
+  "en": "When she comes, she turns an enemy creature into a 1/1 frog."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 1741,
+ "fuerza": 2,
+ "resistencia": 3,
+ "objetivo": "rival",
+ "efectos": [
+  {
+   "cuando": "viene",
+   "haz": "rana"
+  }
+ ]
+}

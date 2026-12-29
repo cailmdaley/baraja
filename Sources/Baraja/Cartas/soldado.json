@@ -1,0 +1,29 @@
+{
+ "lema": "soldado",
+ "titulo": "Soldado",
+ "numero": 42,
+ "clase": "nombre",
+ "tipo": "Criatura",
+ "subtipo": "persona",
+ "genero": "m",
+ "formas": [
+  "el soldado",
+  "los soldados"
+ ],
+ "en": "soldier",
+ "coste": "1R",
+ "regla": {
+  "es": "El soldado es rápido: ataca el turno en que viene.",
+  "en": "The soldier is fast: he attacks the turn he comes."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 792,
+ "fuerza": 2,
+ "resistencia": 1,
+ "rasgos": [
+  "rapido"
+ ]
+}

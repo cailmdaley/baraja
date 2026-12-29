@@ -1,0 +1,31 @@
+{
+ "lema": "fuego",
+ "titulo": "¡Fuego!",
+ "numero": 44,
+ "clase": "interjección",
+ "tipo": "Interjección",
+ "genero": "m",
+ "formas": [
+  "el fuego",
+  "los fuegos"
+ ],
+ "en": "fire",
+ "coste": "R",
+ "regla": {
+  "es": "Quemas a una criatura o a tu rival: dos de daño.",
+  "en": "You burn a creature or your opponent: two damage."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 576,
+ "objetivo": "cualquiera",
+ "rapida": true,
+ "efectos": [
+  {
+   "haz": "hiere",
+   "n": 2
+  }
+ ]
+}

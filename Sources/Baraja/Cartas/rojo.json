@@ -1,0 +1,36 @@
+{
+ "lema": "rojo",
+ "titulo": "Rojo",
+ "numero": 45,
+ "clase": "adjetivo",
+ "tipo": "Adjetivo",
+ "subtipo": "ser",
+ "formas": [
+  "rojo",
+  "roja",
+  "rojos",
+  "rojas"
+ ],
+ "en": "red",
+ "coste": "1R",
+ "regla": {
+  "es": "La criatura es roja: tiene +1/+1 y golpea primero.",
+  "en": "The creature is red: it has +1/+1 and strikes first."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 708,
+ "objetivo": "criatura",
+ "efectos": [
+  {
+   "haz": "crece",
+   "p": 1,
+   "t": 1,
+   "r": [
+    "primero"
+   ]
+  }
+ ]
+}

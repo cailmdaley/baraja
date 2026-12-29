@@ -1,8 +1,10 @@
 {
  "lema": "negro",
  "titulo": "Negro",
+ "numero": 31,
  "clase": "adjetivo",
  "tipo": "Adjetivo",
+ "subtipo": "ser",
  "formas": [
   "negro",
   "negra",
@@ -10,10 +12,10 @@
   "negras"
  ],
  "en": "black",
- "coste": 1,
+ "coste": "1N",
  "regla": {
-  "es": "Una criatura se vuelve negra: tiene +1/+1 para siempre.",
-  "en": "A creature turns black: it has +1/+1 forever."
+  "es": "La criatura es negra: tiene +1/+1 y da miedo (solo la bloquean criaturas negras).",
+  "en": "The creature is black: it has +1/+1 and is frightening (only black creatures can block it)."
  },
  "sabor": {
   "es": "De noche todos los gatos son pardos.",
@@ -21,6 +23,16 @@
   "fuente": "Sancho Panza, en Don Quijote II, 33",
   "contexto": "French again: la nuit, tous les chats sont gris. Pardo is a dull brownish gray."
  },
- "numero": 9,
- "rango": 471
+ "rango": 471,
+ "objetivo": "criatura",
+ "efectos": [
+  {
+   "haz": "crece",
+   "p": 1,
+   "t": 1,
+   "r": [
+    "miedo"
+   ]
+  }
+ ]
 }

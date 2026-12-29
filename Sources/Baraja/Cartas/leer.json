@@ -1,0 +1,34 @@
+{
+ "lema": "leer",
+ "titulo": "Leer",
+ "numero": 20,
+ "clase": "verbo",
+ "tipo": "Verbo",
+ "formas": [
+  "leo",
+  "lees",
+  "lee",
+  "leemos",
+  "leéis",
+  "leen"
+ ],
+ "en": "to read",
+ "coste": "2A",
+ "regla": {
+  "es": "Lees un libro y robas dos cartas.",
+  "en": "You read a book and draw two cards."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 379,
+ "persona": "yo",
+ "efectos": [
+  {
+   "haz": "roba",
+   "n": 2
+  }
+ ],
+ "dice": "Leo un libro."
+}

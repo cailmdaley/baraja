@@ -1,17 +1,17 @@
 {
  "lema": "caballero",
  "titulo": "Caballero",
+ "numero": 4,
  "clase": "nombre",
  "tipo": "Criatura",
  "subtipo": "persona",
+ "genero": "m",
  "formas": [
   "el caballero",
   "los caballeros"
  ],
  "en": "knight, gentleman",
- "coste": 3,
- "fuerza": 3,
- "resistencia": 3,
+ "coste": "2B",
  "regla": {
   "es": "El caballero golpea primero.",
   "en": "The knight strikes first."
@@ -22,6 +22,10 @@
   "fuente": "Cervantes, Don Quijote I, 5",
   "contexto": "A neighbor finds him beaten up on the road and tells him he is just Alonso Quijano. This is his reply. It’s also the word on the men’s room door: Caballeros."
  },
- "numero": 3,
- "rango": 582
+ "rango": 582,
+ "fuerza": 2,
+ "resistencia": 3,
+ "rasgos": [
+  "primero"
+ ]
 }

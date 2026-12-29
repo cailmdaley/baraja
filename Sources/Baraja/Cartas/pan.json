@@ -1,0 +1,34 @@
+{
+ "lema": "pan",
+ "titulo": "Pan",
+ "numero": 78,
+ "clase": "nombre",
+ "tipo": "Objeto",
+ "genero": "m",
+ "formas": [
+  "el pan",
+  "los panes"
+ ],
+ "en": "bread",
+ "coste": "1",
+ "regla": {
+  "es": "Comes pan: ganas tres vidas y robas una carta.",
+  "en": "You eat bread: you gain three lives and draw a card."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 1516,
+ "dice": "Como pan.",
+ "efectos": [
+  {
+   "haz": "vida",
+   "n": 3
+  },
+  {
+   "haz": "roba",
+   "n": 1
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "lema": "gallo",
+ "titulo": "Gallo",
+ "numero": 54,
+ "clase": "nombre",
+ "tipo": "Criatura",
+ "subtipo": "animal",
+ "genero": "m",
+ "formas": [
+  "el gallo",
+  "los gallos"
+ ],
+ "en": "rooster",
+ "coste": "2R",
+ "regla": {
+  "es": "El gallo despierta a todos: tus otras criaturas son rápidas y tienen +1/+0.",
+  "en": "The rooster wakes everyone: your other creatures are fast and have +1/+0."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 6242,
+ "fuerza": 2,
+ "resistencia": 2,
+ "efectos": [
+  {
+   "cuando": "mientras",
+   "haz": "crece",
+   "a": "mias",
+   "p": 1,
+   "t": 0,
+   "r": [
+    "rapido"
+   ]
+  }
+ ]
+}

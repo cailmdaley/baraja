@@ -1,0 +1,30 @@
+{
+ "lema": "murciélago",
+ "titulo": "Murciélago",
+ "numero": 39,
+ "clase": "nombre",
+ "tipo": "Criatura",
+ "subtipo": "animal",
+ "genero": "m",
+ "formas": [
+  "el murciélago",
+  "los murciélagos"
+ ],
+ "en": "bat",
+ "coste": "3N",
+ "regla": {
+  "es": "El murciélago vuela y bebe sangre: ganas la vida que quita.",
+  "en": "The bat flies and drinks blood: you gain the life it takes."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 7380,
+ "fuerza": 2,
+ "resistencia": 2,
+ "rasgos": [
+  "vuela",
+  "bebe"
+ ]
+}

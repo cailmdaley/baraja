@@ -6,10 +6,10 @@ public struct Pintura: Sendable {
     public var fondo: [CGImage], figura: [CGImage]
     public static let fotogramas = 12, periodo = 2.4
 
-    public init(_ arte: Arte, viva: Bool, escala: CGFloat = 2) throws {
+    public init(_ arte: Arte, viva: Bool, escala: CGFloat = 2, desgaste: Double = 0.3) throws {
         func bucle(_ capa: Arte.Capa) throws -> [CGImage] {
             let n = viva && arte.seMueve(capa) ? Self.fotogramas : 1
-            return try (0..<n).map { try arte.pinta(capa, escala: escala, t: Double($0) / Double(n)) }
+            return try (0..<n).map { try arte.pinta(capa, escala: escala, t: Double($0) / Double(n), desgaste: desgaste) }
         }
         fondo = try bucle(.fondo); figura = try bucle(.figura)
     }
@@ -24,20 +24,13 @@ public extension Color {
 
 public enum Marco {
     public static let ancho: CGFloat = 360, alto: CGFloat = 520
-    /// The wall color that says what kind of word this is.
+    /// The wall is the color of the mana: whose part of the world the word comes from.
     public static func color(_ c: Carta) -> String {
-        switch c.tipo {
-        case "Criatura": "ocre"
-        case "Lugar": "verde"
-        case "Objeto": "piedra"
-        case "Idea": "granate"
-        case "Verbo": "rojo"
-        case "Adjetivo": "azul"
-        case "Adverbio": "celeste"
-        case "Pregunta": "noche"
-        default: "pardo"
-        }
+        if c.tipo == "Gramática" { return "granate" }
+        guard let m = c.colores.first else { return c.esLugar ? "ocre" : "piedra" }
+        return pigmento(m)
     }
+    public static func pigmento(_ m: Mana) -> String { ["blanco", "azul", "negro", "rojo", "verde"][m.rawValue] }
     static func rareza(_ r: Rareza) -> Color {
         switch r {
         case .comun: Color(pigmento: "tinta")
@@ -76,12 +69,9 @@ public struct CartaView: View {
             HStack(alignment: .center) {
                 Text(c.titulo).font(.custom("Luminari", size: 27)).foregroundStyle(tinta).lineLimit(1).minimumScaleFactor(0.6)
                 Spacer()
-                ZStack {
-                    Circle().fill(Color(pigmento: "amarillo")).overlay(Circle().stroke(tinta, lineWidth: 2.2)).frame(width: 29, height: 29)
-                    Text("\(c.coste)").font(.custom("Luminari", size: 19)).foregroundStyle(tinta)
-                }
+                if let d = c.da, c.esLugar { SimboloView(d == "*" ? nil : Mana(d.first!), 27) } else { CosteView(c.coste, 26) }
             }
-            .padding(.leading, 13).padding(.trailing, 6).frame(height: 40).background(cinta)
+            .padding(.leading, 13).padding(.trailing, 7).frame(height: 40).background(cinta)
 
             cuadro.frame(width: 328, height: 246)
                 .clipShape(RoundedRectangle(cornerRadius: 5)).overlay(RoundedRectangle(cornerRadius: 5).stroke(tinta, lineWidth: 3))
@@ -96,7 +86,7 @@ public struct CartaView: View {
             VStack(spacing: 8) {
                 Spacer(minLength: 0)
                 texto(c.regla, regla, .custom("Hoefler Text", size: 19)).onTapGesture { if interactiva { withAnimation(.snappy) { regla.toggle() } } }
-                Rectangle().fill(tinta.opacity(0.3)).frame(width: 90, height: 1)
+                if !c.sabor.es.isEmpty { Rectangle().fill(tinta.opacity(0.3)).frame(width: 90, height: 1) }
                 texto(c.sabor, sabor, .custom("HoeflerText-Italic", size: 17)).onTapGesture { if interactiva { withAnimation(.snappy) { sabor.toggle() } } }
                 if let f = c.sabor.fuente { Text(f).font(.custom("Hoefler Text", size: 12)).foregroundStyle(tinta.opacity(0.65)).lineLimit(1).minimumScaleFactor(0.7) }
                 Spacer(minLength: 0)
@@ -109,13 +99,13 @@ public struct CartaView: View {
                         .background(RoundedRectangle(cornerRadius: 6).fill(Color(pigmento: "amarillo"))).overlay(RoundedRectangle(cornerRadius: 6).stroke(tinta, lineWidth: 2.4)).offset(x: 6, y: 7)
                 }
             }
-            HStack { Text("ROM · \(String(format: "%03d", c.numero)) · \(c.rareza.rawValue)"); Spacer() }
-                .font(.custom("Hoefler Text", size: 10)).foregroundStyle(Color(pigmento: "blanco").opacity(0.9)).padding(.horizontal, 6).frame(height: 9)
+            HStack { Text("ROM · \(String(format: "%03d", c.numero)) · \(c.esLugar || c.ficha == true ? c.tipo.lowercased() : c.rareza.nombre)"); Spacer() }
+                .font(.custom("Hoefler Text", size: 10)).foregroundStyle(Color(pigmento: ["blanco", "piedra"].contains(Marco.color(c)) ? "tinta" : "blanco").opacity(0.9)).padding(.horizontal, 6).frame(height: 9)
         }
         .padding(.horizontal, 16).padding(.top, 15).padding(.bottom, 10)
         .frame(width: Marco.ancho, height: Marco.alto)
         .background { Image(decorative: Marco.muro(Marco.color(c)), scale: 2).resizable() }
-        .overlay(Perlas(radio: 12).padding(7).allowsHitTesting(false))
+        .overlay(Perlas(color: Color(pigmento: Marco.color(c) == "blanco" ? "ocre" : "blanco"), radio: 12).padding(7).allowsHitTesting(false))
         .overlay(brillo.allowsHitTesting(false))
         .clipShape(RoundedRectangle(cornerRadius: 17))
         .overlay(RoundedRectangle(cornerRadius: 17).strokeBorder(Color(red: 0.09, green: 0.065, blue: 0.055), lineWidth: 5))

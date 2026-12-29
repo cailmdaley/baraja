@@ -34,7 +34,7 @@ public struct Arte: Sendable {
     }
 
     /// Paints one layer, or both. `t` in [0, 1) is the phase of the motion loop.
-    public func pinta(_ capa: Capa? = nil, escala: CGFloat = 2, t: Double = 0) throws -> CGImage {
+    public func pinta(_ capa: Capa? = nil, escala: CGFloat = 2, t: Double = 0, desgaste: Double = 0.3) throws -> CGImage {
         let w = Int(Self.ancho * escala), h = Int(Self.alto * escala)
         guard let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!,
                                   bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { throw Fallo("no bitmap") }
@@ -42,7 +42,7 @@ public struct Arte: Sendable {
         ctx.setLineCap(.round); ctx.setLineJoin(.round)
         let pintor = Fresco(ctx: ctx, t: t)
         for n in raiz.hijos where capa == nil || n.a["id"] == capa!.rawValue { try pintor.nodo(n, .identity, [:]) }
-        Fresco.envejece(ctx, escala: escala)
+        Fresco.envejece(ctx, escala: escala, desgaste: desgaste)
         return ctx.makeImage()!
     }
 }

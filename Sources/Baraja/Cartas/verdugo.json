@@ -1,0 +1,33 @@
+{
+ "lema": "verdugo",
+ "titulo": "Verdugo",
+ "numero": 41,
+ "clase": "nombre",
+ "tipo": "Criatura",
+ "subtipo": "persona",
+ "genero": "m",
+ "formas": [
+  "el verdugo",
+  "los verdugos"
+ ],
+ "en": "executioner",
+ "coste": "4NN",
+ "regla": {
+  "es": "Cuando viene, una criatura rival pierde la cabeza.",
+  "en": "When he comes, an enemy creature loses its head."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 11034,
+ "fuerza": 3,
+ "resistencia": 3,
+ "objetivo": "rival",
+ "efectos": [
+  {
+   "cuando": "viene",
+   "haz": "mata"
+  }
+ ]
+}

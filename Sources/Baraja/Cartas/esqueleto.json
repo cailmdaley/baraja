@@ -1,0 +1,32 @@
+{
+ "lema": "esqueleto",
+ "titulo": "Esqueleto",
+ "numero": 40,
+ "clase": "nombre",
+ "tipo": "Criatura",
+ "subtipo": "espíritu",
+ "genero": "m",
+ "formas": [
+  "el esqueleto",
+  "los esqueletos"
+ ],
+ "en": "skeleton",
+ "coste": "1N",
+ "regla": {
+  "es": "Cuando muere, el esqueleto vuelve a tu mano.",
+  "en": "When it dies, the skeleton comes back to your hand."
+ },
+ "sabor": {
+  "es": "",
+  "en": ""
+ },
+ "rango": 8078,
+ "fuerza": 2,
+ "resistencia": 2,
+ "efectos": [
+  {
+   "cuando": "muere",
+   "haz": "vuelve"
+  }
+ ]
+}
