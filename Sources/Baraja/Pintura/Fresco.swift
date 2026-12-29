@@ -10,7 +10,8 @@ final class Fresco {
         "ocre": 0xcf9436, "amarillo": 0xe8c05c, "pardo": 0x8b5a34, "tierra": 0x5f3d28,
         "azul": 0x3d6488, "celeste": 0x93b4b8, "noche": 0x22344f, "verde": 0x5f7e58, "oliva": 0x8c8a48,
     ]
-    let ctx: CGContext, t: Double
+    private(set) var ctx: CGContext
+    let t: Double
     private var n = 0
     init(ctx: CGContext, t: Double) { self.ctx = ctx; self.t = t }
 
@@ -27,23 +28,26 @@ final class Fresco {
     /// Attributes a group hands down to what it holds.
     private static let hereda = ["fill", "stroke", "stroke-width", "patron", "tono", "sombra", "paso"]
 
-    func nodo(_ nd: Arte.Nodo, _ m0: CGAffineTransform, _ h0: [String: String]) throws {
+    /// When set, nothing is moved: each run of shapes that swing together goes to its own sheet, asked for here.
+    var hoja: (([Vaiven]) -> CGContext)?
+    private var enHoja: [Vaiven]?
+
+    func nodo(_ nd: Arte.Nodo, _ m0: CGAffineTransform, _ h0: [String: String], _ v0: [Vaiven] = []) throws {
         let a = h0.merging(nd.a.filter { Self.hereda.contains($0.key) }) { $1 }
-        var m = m0
+        var m = m0, vs = v0
         if let s = nd.a["transform"] { m = try transforma(s).concatenating(m) }
         if let s = nd.a["mueve"] {
             // mueve="dx dy giro cx cy [fase]": swings once per loop about its drawn position.
             let v = Trazo.numeros(s)
             guard v.count >= 5 else { throw Fallo("mueve wants \"dx dy giro cx cy [fase]\", got \"\(s)\"") }
-            let k = CGFloat(sin(2 * .pi * (t + Double(v.count > 5 ? v[5] : 0))))
-            let giro = CGAffineTransform(translationX: -v[3], y: -v[4]).concatenating(.init(rotationAngle: k * v[2] * .pi / 180))
-                .concatenating(.init(translationX: v[3] + k * v[0], y: v[4] + k * v[1]))
-            m = giro.concatenating(m)
+            let local = Vaiven(dx: v[0], dy: v[1], giro: v[2], cx: v[3], cy: v[4], fase: v.count > 5 ? v[5] : 0)
+            if hoja != nil { vs.append(local.en(m)) } else { m = local.transforma(t).concatenating(m) }
         }
+        if let hoja, nd.tag != "g", enHoja != vs { ctx = hoja(vs); enHoja = vs }
         func x(_ k: String) -> CGFloat { nd.a[k].flatMap(Double.init).map { CGFloat($0) } ?? 0 }
         switch nd.tag {
         case "g":
-            for h in nd.hijos { try nodo(h, m, a) }
+            for h in nd.hijos { try nodo(h, m, a, vs) }
         case "path":
             try forma(Trazo.camino(nd.a["d"] ?? ""), m, a, nd.a)
         case "circle":
