@@ -25,11 +25,11 @@ import Testing
 func aSentenceStartsWithinAThirdOfASecond() async throws {
     let l = Locutorio(); try l.altavoz.enMemoria()
     while !l.lista { try await Task.sleep(for: .milliseconds(20)) }
-    for s in ["La mujer y la rana bloquean al diablo.", "Voy a la cárcel."] {
+    for (s, quien) in [("La mujer y la rana bloquean al diablo.", Papel.rival), ("Voy a la cárcel.", .jugador), ("La cárcel", .palabra), ("Lo bueno, si breve, dos veces bueno.", .dicho), ("Vienen dos esqueletos.", .regla)] {
         let t = ContinuousClock.now
-        #expect(l.di(s))
+        #expect(l.di(s, quien))
         while l.altavoz.queda < 0.05 { try await Task.sleep(for: .milliseconds(2)) }
         let d = ContinuousClock.now - t
-        print(s, d); #expect(d < .milliseconds(333))
+        print(quien, s, d); #expect(d < .milliseconds(333))
     }
 }

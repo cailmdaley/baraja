@@ -60,12 +60,12 @@ public struct Rasgos: OptionSet, Sendable, Hashable {
 }
 
 /// The small words. They are never drawn: each player has them beside the deck, and any sentence can use them for mana.
-public struct Gramatica: OptionSet, Sendable, Hashable {
+public struct Gramatica: OptionSet, Sendable, Hashable, Codable {
     public let rawValue: UInt8
     public init(rawValue: UInt8) { self.rawValue = rawValue }
     public static let dos = Gramatica(rawValue: 1), siempre = Gramatica(rawValue: 2), si = Gramatica(rawValue: 4)
     public static let todas: Gramatica = [.dos, .siempre, .si]
-    var palabra: String { self == .dos ? "dos" : self == .siempre ? "siempre" : "si" }
+    public var palabra: String { self == .dos ? "dos" : self == .siempre ? "siempre" : "si" }
 }
 
 /// A card compiled for play.
@@ -124,6 +124,6 @@ public final class Catalogo: Sendable {
             guard indice[e.que ?? "rana"] != nil else { throw Fallo("\(f.carta.lema): no card for \(e.que ?? "rana")") }
         } }
     }
-    @inline(__always) subscript(_ i: Int) -> Ficha { fichas[i] }
-    func coste(_ g: Gramatica) -> Coste { fichas[indice[g.palabra]!].coste }
+    @inline(__always) public subscript(_ i: Int) -> Ficha { fichas[i] }
+    public func coste(_ g: Gramatica) -> Coste { fichas[indice[g.palabra]!].coste }
 }

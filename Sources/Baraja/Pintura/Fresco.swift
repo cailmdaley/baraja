@@ -10,7 +10,8 @@ final class Fresco {
         "ocre": 0xcf9436, "amarillo": 0xe8c05c, "pardo": 0x8b5a34, "tierra": 0x5f3d28,
         "azul": 0x3d6488, "celeste": 0x93b4b8, "noche": 0x22344f, "verde": 0x5f7e58, "oliva": 0x8c8a48,
     ]
-    let ctx: CGContext, t: Double
+    private(set) var ctx: CGContext
+    let t: Double
     private var n = 0
     init(ctx: CGContext, t: Double) { self.ctx = ctx; self.t = t }
 
@@ -27,23 +28,26 @@ final class Fresco {
     /// Attributes a group hands down to what it holds.
     private static let hereda = ["fill", "stroke", "stroke-width", "patron", "tono", "sombra", "paso"]
 
-    func nodo(_ nd: Arte.Nodo, _ m0: CGAffineTransform, _ h0: [String: String]) throws {
+    /// When set, nothing is moved: each run of shapes that swing together goes to its own sheet, asked for here.
+    var hoja: (([Vaiven]) -> CGContext)?
+    private var enHoja: [Vaiven]?
+
+    func nodo(_ nd: Arte.Nodo, _ m0: CGAffineTransform, _ h0: [String: String], _ v0: [Vaiven] = []) throws {
         let a = h0.merging(nd.a.filter { Self.hereda.contains($0.key) }) { $1 }
-        var m = m0
+        var m = m0, vs = v0
         if let s = nd.a["transform"] { m = try transforma(s).concatenating(m) }
         if let s = nd.a["mueve"] {
             // mueve="dx dy giro cx cy [fase]": swings once per loop about its drawn position.
             let v = Trazo.numeros(s)
             guard v.count >= 5 else { throw Fallo("mueve wants \"dx dy giro cx cy [fase]\", got \"\(s)\"") }
-            let k = CGFloat(sin(2 * .pi * (t + Double(v.count > 5 ? v[5] : 0))))
-            let giro = CGAffineTransform(translationX: -v[3], y: -v[4]).concatenating(.init(rotationAngle: k * v[2] * .pi / 180))
-                .concatenating(.init(translationX: v[3] + k * v[0], y: v[4] + k * v[1]))
-            m = giro.concatenating(m)
+            let local = Vaiven(dx: v[0], dy: v[1], giro: v[2], cx: v[3], cy: v[4], fase: v.count > 5 ? v[5] : 0)
+            if hoja != nil { vs.append(local.en(m)) } else { m = local.transforma(t).concatenating(m) }
         }
+        if let hoja, nd.tag != "g", enHoja != vs { ctx = hoja(vs); enHoja = vs }
         func x(_ k: String) -> CGFloat { nd.a[k].flatMap(Double.init).map { CGFloat($0) } ?? 0 }
         switch nd.tag {
         case "g":
-            for h in nd.hijos { try nodo(h, m, a) }
+            for h in nd.hijos { try nodo(h, m, a, vs) }
         case "path":
             try forma(Trazo.camino(nd.a["d"] ?? ""), m, a, nd.a)
         case "circle":
@@ -236,17 +240,38 @@ final class Fresco {
     }
 
     /// A blank stretch of painted wall, for frames and tables.
-    static func muro(_ color: String, _ w: Int, _ h: Int, escala: CGFloat, semilla: Int) throws -> CGImage {
+    static func muro(_ color: String, _ w: Int, _ h: Int, escala: CGFloat, semilla: Int, desgaste: Double) throws -> CGImage {
         let ctx = CGContext(data: nil, width: Int(CGFloat(w) * escala), height: Int(CGFloat(h) * escala), bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
         ctx.setFillColor(try Self.color(color)); ctx.fill(CGRect(x: 0, y: 0, width: ctx.width, height: ctx.height))
-        envejece(ctx, escala: escala, semilla: semilla, grietas: color == "yeso" ? 0.2 : 1)
+        envejece(ctx, escala: escala, semilla: semilla, grietas: color == "yeso" ? 0.2 : 1, desgaste: desgaste)
         return ctx.makeImage()!
     }
 }
 
 public enum Muro {
-    public static func pinta(_ color: String, ancho: Int, alto: Int, escala: CGFloat = 2, semilla: Int = 0) throws -> CGImage {
-        try Fresco.muro(color, ancho, alto, escala: escala, semilla: semilla)
+    public static func pinta(_ color: String, ancho: Int, alto: Int, escala: CGFloat = 2, semilla: Int = 0, desgaste: Double = 0.3) throws -> CGImage {
+        try Fresco.muro(color, ancho, alto, escala: escala, semilla: semilla, desgaste: desgaste)
+    }
+    /// A place where the plaster has come off, with a ragged edge and crumbs around it: the bare wall in `color` shows through.
+    public static func desconchado(_ color: String, ancho: Int, alto: Int, escala: CGFloat = 2, semilla: Int = 0) -> CGImage {
+        let w = Int(CGFloat(ancho) * escala), h = Int(CGFloat(alto) * escala), e = Double(escala)
+        let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        let px = ctx.data!.assumingMemoryBound(to: UInt8.self), c = (try? Fresco.rgb(color)) ?? (0, 0, 0)
+        /// How far inside the hole a point is; below zero the plaster still holds.
+        func hondo(_ u: Double, _ v: Double) -> Double {
+            let borde = min(min(u, Double(ancho) - u) / min(9, Double(ancho) / 7), min(v, Double(alto) - v) / min(7, Double(alto) / 7))
+            return min(borde, 1.6) - 0.35 - 1.9 * (Ruido.fbm(u / 9, v / 9, 70 + semilla, 4) - 0.38)
+        }
+        for y in 0..<h { for x in 0..<w {
+            let u = Double(x) / e, v = Double(y) / e, d = hondo(u, v), alfa = min(1, max(0, d * 5))
+            guard alfa > 0 else { continue }
+            // The broken edge catches the light below and throws a shadow above.
+            let canto = hondo(u, v - 1.6) < 0 ? -0.3 : hondo(u, v + 1.6) < 0 ? 0.22 : 0
+            let k = 1 + 0.3 * (Ruido.fbm(u / 14, v / 14, 80 + semilla, 3) - 0.5) + 0.16 * (Ruido.valor(u * 1.1, v * 1.1, 31) - 0.5) + canto
+            for (i, q) in [c.0, c.1, c.2].enumerated() { px[(y * w + x) * 4 + i] = UInt8(max(0, min(1, Double(q) * k)) * alfa * 255) }
+            px[(y * w + x) * 4 + 3] = UInt8(alfa * 255)
+        } }
+        return ctx.makeImage()!
     }
     public static func color(_ s: String) -> CGColor { (try? Fresco.color(s)) ?? CGColor(gray: 0, alpha: 1) }
 }

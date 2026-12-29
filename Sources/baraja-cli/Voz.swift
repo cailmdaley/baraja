@@ -13,11 +13,12 @@ func ordenVoz(_ que: [String], _ op: [String: String]) throws {
         try Locutora(modelo: modelo).guardaVoz(Data(contentsOf: URL(fileURLWithPath: que[1])), en: URL(fileURLWithPath: op["-o"]!))
     case "lineas":
         // One sentence per line of a file, each to its own WAV.
-        let t0 = Date(), l = try Locutora(modelo: modelo, voz: URL(fileURLWithPath: op["--voz"]!), unidades: unidades)
-        print(String(format: "load %.2f s", Date().timeIntervalSince(t0)))
+        let t0 = Date(), l = try Locutora(modelo: modelo, unidades: unidades)
+        let t1 = Date(); l.pon(try Data(contentsOf: URL(fileURLWithPath: op["--voz"]!)))
+        print(String(format: "load %.2f s, voice %.1f ms", t1.timeIntervalSince(t0), Date().timeIntervalSince(t1) * 1000))
         for (i, s) in try String(contentsOfFile: que[1], encoding: .utf8).split(separator: "\n").enumerated() {
             let t = Date(); var x: [Float] = [], primero = 0.0
-            let bien = try l.di(Lengua.hablado(String(s)), semilla: UInt64(op["--semilla"] ?? "1")!, temperatura: Float(op["--temperatura"] ?? "0.7")!) { if x.isEmpty { primero = Date().timeIntervalSince(t) }; x += $0; return true }
+            let bien = try l.di(Lengua.hablado(String(s)), semilla: op["--semilla"].flatMap(UInt64.init), temperatura: Float(op["--temperatura"] ?? "0.7")!) { if x.isEmpty { primero = Date().timeIntervalSince(t) }; x += $0; return true }
             let d = Date().timeIntervalSince(t), largo = Double(x.count) / Locutora.frecuencia
             print(String(format: "%2d first %3.0f ms  %.2f s of sound, %.1f times faster than speech%@  ", i, primero * 1000, largo, largo / d, bien ? "" : "  NO END") + s)
             try escribe(x, URL(fileURLWithPath: op["-o"]!).appendingPathComponent(String(format: "%02d.wav", i)))

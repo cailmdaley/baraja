@@ -1,17 +1,31 @@
-# The voice
+# The voices
 
-`Taller.di` says any text. `Sources/BarajaVista/Voz/` does it: a recording if `Voces/dichos/` has one, otherwise a sentence made on the spot by Kyutai's pocket-tts on Core ML (`Locutora`), otherwise, while the model loads or is missing, the system's best voice from Spain.
+`Taller.di(text, who)` says any text. `who` is a `Papel`, the job of what is being said, and each job has its reader:
 
-`make voz` puts the model and a voice in `Sources/BarajaVista/Voces/`, which Git ignores and the build copies into the app. `make voz VOZ=redondo2` or `VOZ=tux2` changes the voice; the default is `lu1`. They come from `~/Library/Application Support/Baraja/voz/`, on Cail's Mac.
+| `Papel` | What | Reader | File |
+|---|---|---|---|
+| `.palabra`, when nothing is given | a word or one of its forms | Lu | `lu1` |
+| `.rival` | everything the rival says in a match, and its clues | Tux | `tux2` |
+| `.dicho` | the proverb or quotation on a card | Antonio Redondo | `redondo2` |
+| `.jugador` | the player's own sentences | Lola | `lola` |
+| `.regla` | what a card does, and how a match ended | Lola | `lola` |
+
+To give a job to another reader, change `Papel.lector` and the list in `make voz`.
+
+`Sources/BarajaVista/Voz/` does the talking: a recording if `Voces/dichos/` has one, otherwise a sentence made on the spot by Kyutai's pocket-tts on Core ML (`Locutora`), otherwise, while the model loads or is missing, the system's best voice from Spain. One model speaks for all four. A reader is three megabytes in the model's memory, copied in before each sentence, which takes about a millisecond. The text is the seed, so the same sentence always sounds the same.
+
+Sound is an extra. Everything slow happens on the voice's own queue, nothing waits for it, and what fails is silent. `Taller.sonido` turns it on and off and is remembered; turning it off cuts off whatever is being said. `Taller.callado` silences one run without touching that choice, as `BARAJA_CALLADO=1` does. When either is silent at launch, the model isn't loaded.
+
+`make voz` puts the model and the four readers in `Sources/BarajaVista/Voces/`, which Git ignores and the build copies into both apps, 117 MB in all. They come from `~/Library/Application Support/Baraja/voz/`, on Cail's Mac. Without them everything builds, and the system's voice does all the jobs.
 
 - `modelo/` (106 MB) is `lang/es` and `mimi_decoder` of [singgihnn/pocket-tts-coreml](https://huggingface.co/singgihnn/pocket-tts-coreml), plus `silencio.f32`, one frame of coded silence taken from the model's own output.
-- `voces/*.voz` (3 MB each) is what a voice leaves in the model's memory. `baraja-cli voz vectores ref.f16 --modelo … -o x.voz` makes one from the vectors `herramientas/voz/ref.py` writes.
-- `dichos/indice.json` maps a card's exact text to its file. Without it, cards are spoken by the model too.
+- `voces/*.voz` (3 MB each) is what a reader leaves in the model's memory. `baraja-cli voz vectores ref.f16 --modelo … -o x.voz` makes one from the vectors `herramientas/voz/ref.py` writes, and `herramientas/voz/kv.py` makes one from a voice of Kyutai's own.
+- `dichos/indice.json` maps a text, letter for letter, to its recording, whoever would have said it.
 
-`baraja-cli voz lineas file --modelo … --voz … -o folder` writes one WAV per line and never plays sound. `herramientas/voz/` measures them: `mide.py` counts wrong words with Whisper, `acento.py` how far apart *s* and *z* are, with `lineas.txt` and `pares.txt`. They run from `~/.cache/baraja`, with a Python that has `mlx_audio`, `onnxruntime` and `soundfile`.
+`baraja-cli voz lineas file --modelo … --voz … -o folder` writes one WAV per line, exactly as the game would say it, and never plays sound. `herramientas/voz/` measures them: `mide.py` counts wrong words with Whisper, `acento.py` how far apart *s* and *z* are, with `lineas.txt` and `pares.txt`. They run from `~/.cache/baraja`, with a Python that has `mlx_audio`, `onnxruntime` and `soundfile`.
 
 Recordings of one's own go in `~/Library/Application Support/Baraja/voces-propias/`. Nothing reads that folder or copies from it.
 
 ## Whose it is
 
-Pocket TTS and its Core ML conversion are CC BY 4.0: credit Kyutai and say it was converted. Kyutai forbids imitating a person's voice without consent. The voices come from LibriVox recordings, given to the public domain: `lu1` from Lu's *A la sombra de un roble*, `redondo2` from Antonio Redondo's *El aprendiz de conspirador*, `tux2` from Tux's *El capitán Veneno*. Kyutai keeps its own voice encoder behind a form; `ref.py` uses the copy published with the conversion.
+Pocket TTS and its Core ML conversion are CC BY 4.0: credit Kyutai and say it was converted. Kyutai forbids imitating a person's voice without consent. Lola is the voice Kyutai publishes with the Spanish model. The other three come from LibriVox recordings, given to the public domain: `lu1` from Lu's *A la sombra de un roble*, `redondo2` from Antonio Redondo's *El aprendiz de conspirador*, `tux2` from Tux's *El capitán Veneno*. Kyutai keeps its own voice encoder behind a form; `ref.py` uses the copy published with the conversion.

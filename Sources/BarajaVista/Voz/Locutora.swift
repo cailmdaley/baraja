@@ -17,7 +17,7 @@ public final class Locutora {
     static let aliento = 1440
 
     private let paso: MLModel, cabeza: MLModel, decodifica: MLModel
-    private let fichas: Fichas
+    private let retazos: Retazos
     private let tabla: Data, inicio: [Float], silencio: [Float]
     private let estado: MLState
     /// Steps of memory the voice takes. The text and the sound come after it and are overwritten by the next sentence.
@@ -26,18 +26,17 @@ public final class Locutora {
     private let ruido = try! MLMultiArray(shape: [1, 32], dataType: .float32), cuatro = try! MLMultiArray(shape: [1, 4, 32], dataType: .float32)
     private let usa = try! MLMultiArray(shape: [1], dataType: .float32), lugar = try! MLMultiArray(shape: [1], dataType: .int32)
 
-    /// `modelo` holds the Core ML files, `voz` is a file made by `guardaVoz`.
-    public init(modelo: URL, voz: URL? = nil, unidades: MLComputeUnits = .cpuOnly) throws {
+    /// `modelo` holds the Core ML files. Before it can speak it needs a voice: `pon`.
+    public init(modelo: URL, unidades: MLComputeUnits = .cpuOnly) throws {
         let c = MLModelConfiguration(); c.computeUnits = unidades
         paso = try MLModel(contentsOf: modelo.appendingPathComponent("flow_lm_step.mlmodelc"), configuration: c)
         cabeza = try MLModel(contentsOf: modelo.appendingPathComponent("flow_head.mlmodelc"), configuration: c)
         decodifica = try MLModel(contentsOf: modelo.appendingPathComponent("mimi_decoder.mlmodelc"), configuration: c)
-        fichas = try Fichas(modelo.appendingPathComponent("tokenizer.json"))
+        retazos = try Retazos(modelo.appendingPathComponent("tokenizer.json"))
         tabla = try Data(contentsOf: modelo.appendingPathComponent("text_table.f16"), options: .alwaysMapped)
         inicio = try Data(contentsOf: modelo.appendingPathComponent("bos_emb.f32")).withUnsafeBytes { Array($0.bindMemory(to: Float.self)) }
         silencio = try Data(contentsOf: modelo.appendingPathComponent("silencio.f32")).withUnsafeBytes { Array($0.bindMemory(to: Float.self)) }
         estado = paso.makeState()
-        if let voz { try ponVoz(Data(contentsOf: voz)) }
     }
 
     // MARK: voices
@@ -50,7 +49,8 @@ public final class Locutora {
             }
         } }
     }
-    private func ponVoz(_ d: Data) throws {
+    /// Gives it a voice made by `guardaVoz`: three megabytes copied over the voice it had.
+    public func pon(_ d: Data) {
         voz = d.count / (Self.capas * 2 * Self.cabezas * Self.ancho * 2)
         let n = voz
         d.withUnsafeBytes { b in
@@ -87,11 +87,12 @@ public final class Locutora {
         return try corre(paso, ["latent": latente, "cond": condicion, "use_cond": usa, "pos": lugar], estado)
     }
 
-    /// Says it, handing over the sound as it is made. `sigue` returns false to stop. The same seed says it the same way.
+    /// Says it, handing over the sound as it is made. `sigue` returns false to stop. The same seed says it the same way, and without one
+    /// the text is the seed, so the same sentence always sounds the same.
     /// Returns whether it came to an end by itself.
-    @discardableResult public func di(_ texto: String, semilla: UInt64 = 1, temperatura: Float = 0.7, sigue: ([Float]) -> Bool) throws -> Bool {
-        var azar = Azar(s: semilla), entera = true
-        for frase in fichas.frases(texto) {
+    @discardableResult public func di(_ texto: String, semilla: UInt64? = nil, temperatura: Float = 0.7, sigue: ([Float]) -> Bool) throws -> Bool {
+        var azar = Azar(s: semilla ?? texto.utf8.reduce(0xcbf2_9ce4_8422_2325) { ($0 ^ UInt64($1)) &* 0x100_0000_01b3 }), entera = true
+        for frase in retazos.frases(texto) {
             let r = try dice(frase, &azar, temperatura.squareRoot(), sigue)
             if r == nil { return false }
             entera = entera && r!
@@ -100,18 +101,18 @@ public final class Locutora {
     }
 
     /// nil when it was told to stop.
-    private func dice(_ f: Fichas.Frase, _ azar: inout Azar, _ desvio: Float, _ sigue: ([Float]) -> Bool) throws -> Bool? {
+    private func dice(_ f: Retazos.Frase, _ azar: inout Azar, _ desvio: Float, _ sigue: ([Float]) -> Bool) throws -> Bool? {
         var t = voz
         try tabla.withUnsafeBytes { b in
             let filas = b.bindMemory(to: Float16.self)
-            for i in f.fichas { _ = try avanza(t) { c in for k in 0..<1024 { c[k] = Float(filas[i * 1024 + k]) } }; t += 1 }
+            for i in f.retazos { _ = try avanza(t) { c in for k in 0..<1024 { c[k] = Float(filas[i * 1024 + k]) } }; t += 1 }
         }
         let boca = decodifica.makeState(), l = latente.dataPointer.assumingMemoryBound(to: Float.self), r = ruido.dataPointer.assumingMemoryBound(to: Float.self)
         let q = cuatro.dataPointer.assumingMemoryBound(to: Float.self)
         for i in 0..<32 { l[i] = inicio[i] }
         usa[0] = 0
         // The text sets the most it can last; past that something has gone wrong.
-        let tope = min(Self.memoria - t, Int((Double(f.fichas.count) / 3 + 2) * 12.5))
+        let tope = min(Self.memoria - t, Int((Double(f.retazos.count) / 3 + 2) * 12.5))
         // `fin` is the frame where it stops, `marca` where the model says the text is over, `voz0` where the voice is first heard.
         var fin = Int.max, marca = [Int](), voz0 = Int.max, n = 0, antes = [Float]()
         while n < min(fin, tope) || n % Self.trozo != 0 {
@@ -158,8 +159,8 @@ struct Azar {
 }
 
 /// Text into the numbered pieces of words the model reads (SentencePiece's unigram model: the likeliest way to cut the text).
-struct Fichas {
-    struct Frase { var fichas: [Int]; /* frames of sound after the end, so the last word isn't cut */ var cola: Int }
+struct Retazos {
+    struct Frase { var retazos: [Int]; /* frames of sound after the end, so the last word isn't cut */ var cola: Int }
     private var piezas: [String: (Int, Float)] = [:]
     private let larga: Int
 
@@ -201,7 +202,7 @@ struct Fichas {
         return juntas.map { f in
             var f = f.prefix(1).uppercased() + f.dropFirst()
             if f.last!.isLetter || f.last!.isNumber { f += "." }
-            return Frase(fichas: corta(f), cola: f.split(separator: " ").count <= 4 ? 5 : 3)
+            return Frase(retazos: corta(f), cola: f.split(separator: " ").count <= 4 ? 5 : 3)
         }
     }
 }

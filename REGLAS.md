@@ -17,7 +17,7 @@ You have 20 lives and a deck of 40 cards, 17 of them places. You draw seven. On 
 | adjective with *estar* | Adjetivo | *El caballero está muerto.* | an instant: this turn's state, though death lasts |
 | adverb | Adverbio | *El toro nunca ataca ni bloquea.* | an aura |
 | interjection | Interjección | *¡Adiós, caballero!* | an instant |
-| question | Pregunta | *¿Dónde está la playa?* | a search |
+| question | Pregunta | *¿Dónde está la playa? ¿Qué tienes? ¿Quién ataca?* | a search, a discard, a creature put to sleep |
 
 A verb needs an actor: a creature of yours that is awake (*muerde*), or you (*leo un libro*).
 
@@ -32,6 +32,18 @@ Nouns, verbs and adjectives have no end, so they are cards. The small words are 
 Your rival hears a sentence with *si*, but its nouns are worn away: *Si ▒▒▒ ataca, ▒▒▒ lo muerde.* The *lo* still says the creature is masculine.
 
 A sentence with three words of yours in it (cards and small words both count) draws a card.
+
+## Questions
+
+A question is answered in clues, and the answer is only worth something if you understand it. The rival describes one card among a few, truthfully and so that it can be no other: *Es un animal. Está entre el árbol y la niña. No vuela. Es más fuerte que la loba.* You tap the one it means.
+
+| You ask | Cost | If you understand | In any case |
+|---|---|---|---|
+| *¿Dónde está la playa?* | 2 and blue | the card you asked for comes from your deck to your hand | you keep the card you tapped |
+| *¿Qué tienes?* | 1 and black | the rival discards that card | you draw a card |
+| *¿Quién ataca?* | 1 and white | that creature sleeps through its next turn | you draw a card |
+
+Clues begin with one plain fact. Three understood in a row bring in comparisons, *la* and *el*, and clues that need each other; three more bring in *no*. Two missed in a row take a step back.
 
 ## Mana
 

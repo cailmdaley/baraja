@@ -5,3 +5,4 @@ out/
 .cache/
 Sources/BarajaVista/Voces/*
 !Sources/BarajaVista/Voces/LEEME.md
+__pycache__/

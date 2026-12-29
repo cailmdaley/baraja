@@ -1,0 +1,33 @@
+{
+ "lema": "qué",
+ "titulo": "¿Qué?",
+ "numero": 99,
+ "clase": "pregunta",
+ "tipo": "Pregunta",
+ "formas": [
+  "¿Qué…?"
+ ],
+ "en": "what?",
+ "coste": "1N",
+ "regla": {
+  "es": "Preguntas qué tiene tu rival en la mano. Si entiendes la respuesta, tira esa carta. Robas una carta.",
+  "en": "You ask what your opponent has in hand. If you understand the answer, they discard that card. You draw a card."
+ },
+ "sabor": {
+  "es": "¿Qué hay de nuevo, viejo?",
+  "en": "What’s up, Doc?",
+  "fuente": "Bugs Bunny, doblado al español",
+  "contexto": "Bugs Bunny’s greeting as Spanish-speaking children know it: “what’s new, old man?” The accent on qué marks a question. Without it, que is “that”, the most common word in the language after de."
+ },
+ "rango": 13,
+ "dice": "¿Qué tienes?",
+ "efectos": [
+  {
+   "haz": "tira"
+  },
+  {
+   "haz": "roba",
+   "n": 1
+  }
+ ]
+}

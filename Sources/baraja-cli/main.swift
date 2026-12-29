@@ -28,12 +28,15 @@ func hoja(_ im: [CGImage], columnas: Int, ancho: Int) -> CGImage {
 func cuentaPartida(_ cat: Catalogo, _ semilla: UInt64) {
     var p = Simulacion(cat).partida(semilla), k = 0
     let r = Rival()
+    var antes = p
     while true {
         for s in p.sucesos[k...] {
             switch s {
             case .turno(let j): print("\n— Turno \(p.turno), jugador \(j + 1). Vida \(p.jugadores[0].vida) a \(p.jugadores[1].vida).")
             case .ir(_, let c): print("  \(Lengua.voy(cat.fichas[c].carta))")
-            case .dice(_, let f), .ataca(_, let f), .bloquea(_, let f): print("  \(f)")
+            case .dice(let d, let f): print("  \(f)   · \(Lengua.english(d, antes))")
+            case .repite(_, let f): print("  Otra vez: \(f)")
+            case .ataca(_, let f), .bloquea(_, let f): print("  \(f)")
             case .salta(_, let f): print("  ¡Ahora! \(f)")
             case .noPasa: print("  (No pasa nada.)")
             case .muere(let c, _): print("      † \(cat.fichas[c].carta.lema)")
@@ -43,7 +46,7 @@ func cuentaPartida(_ cat: Catalogo, _ semilla: UInt64) {
             default: break
             }
         }
-        k = p.sucesos.count; p.haz(r.decide(p))
+        k = p.sucesos.count; antes = p; p.haz(r.decide(p))
     }
 }
 func informe(_ r: Simulacion, _ cat: Catalogo, _ s: Double) {
@@ -67,7 +70,10 @@ baraja partida [semilla]                                one match between two co
 baraja simula [-n 20000] [-o medidas.tsv]               many matches; how much each card helps when drawn
 baraja memoria lema  [-o out/memoria.png]               one card from freshly restored to nearly forgotten
 baraja gramatica [-n 20000]                             what the small words are worth in matches won
+baraja ensayo [-n 20]                                   matches played through the screen's own controls; what got stuck
 baraja fases lema    [-o out/fases.png]                 the motion loop of one picture, frame by frame
+baraja web           [-o out/web]                       the site's pictures, data and pages (needs avifenc)
+baraja icono dibujo.svg [-o out/icono.png]              the app's icon, from a picture
 """
 var args = Array(CommandLine.arguments.dropFirst()), op: [String: String] = [:], lemas: [String] = []
 let orden = args.isEmpty ? "" : args.removeFirst()
@@ -90,16 +96,22 @@ do {
     case "cartas":
         let col = try Coleccion(dir), cs = lemas.isEmpty ? col.cartas : col.cartas.filter { lemas.contains($0.lema) }
         let im: [CGImage] = try cs.map { c in try MainActor.assumeIsolated {
-            let p = try Pintura(col.arte(c), viva: false)
+            let p = try Pintura(col.arte(c))
             let r = ImageRenderer(content: CartaView(c, p)); r.scale = 2
             guard let i = r.cgImage else { throw Fallo("\(c.lema): no image") }
             return i
         } }
         try guarda(hoja(im, columnas: im.count == 1 ? 1 : im.count > 20 ? 7 : 4, ancho: im.count <= 4 ? 720 : im.count > 20 ? 330 : 480), op["-o"] ?? "out/cartas.png")
+    case "icono":
+        // The middle square of the picture, 1024 pixels wide, with no transparency.
+        let a = try Arte(Data(contentsOf: URL(fileURLWithPath: lemas[0]))), e = 1024 / Arte.alto
+        let c = CGContext(data: nil, width: 1024, height: 1024, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+        c.draw(try a.pinta(escala: e, desgaste: 0.12), in: CGRect(x: (1024 - Arte.ancho * e) / 2, y: 0, width: Arte.ancho * e, height: 1024))
+        try guarda(c.makeImage()!, op["-o"] ?? "out/icono.png")
     case "memoria":
         let col = try Coleccion(dir), c = col.cartas.first { $0.lema == lemas[0] }!
         let im: [CGImage] = try [0.0, 0.35, 0.7, 1.0].map { w in try MainActor.assumeIsolated {
-            let r = ImageRenderer(content: CartaView(c, try Pintura(col.arte(c), viva: false, desgaste: w))); r.scale = 2; return r.cgImage!
+            let r = ImageRenderer(content: CartaView(c, try Pintura(col.arte(c), desgaste: w))); r.scale = 2; return r.cgImage!
         } }
         try guarda(hoja(im, columnas: 4, ancho: 480), op["-o"] ?? "out/memoria.png")
     case "revisa":
@@ -125,6 +137,13 @@ do {
         if let f = op["-o"] {
             try cat.fichas.indices.filter { r.cartas[$0].robada > 0 }.map { "\(cat.fichas[$0].carta.lema)\t\(String(format: "%.1f", r.cartas[$0].mejora * 100))\t\(String(format: "%.1f", r.cartas[$0].error * 100))" }.joined(separator: "\n").write(toFile: f, atomically: true, encoding: .utf8)
         }
+    case "ensayo":
+        // Its answers are not the player's: they go to a folder of their own.
+        setenv("BARAJA_DIARIO", NSTemporaryDirectory() + "baraja-ensayo-\(getpid())", 1)
+        let r = await ensaya(Int(op["-n"] ?? "20")!), m = await ensaya(Int(op["-n"] ?? "20")! / 4, deMemoria: true)
+        for q in r.quejas + m.quejas { print(q) }
+        print("\(r.ganadas) won, \(m.ganadas) by heart, \(r.quejas.count + m.quejas.count) complaints")
+        if !r.quejas.isEmpty || !m.quejas.isEmpty { exit(1) }
     case "gramatica":
         let col = try Coleccion(dir), cat = try Catalogo(col.cartas), n = Int(op["-n"] ?? "20000")!
         for (l, g) in [("everything", Gramatica.todas), ("no dos", [.siempre, .si]), ("no siempre", [.dos, .si]), ("no si", [.dos, .siempre]), ("none of them", [])] as [(String, Gramatica)] {
@@ -132,6 +151,7 @@ do {
             print("against a rival who has \(l): \(String(format: "%.1f", 100 * Double(r.ganaA) / Double(r.partidas)))% ±\(String(format: "%.1f", 50 / Double(r.partidas).squareRoot()))")
         }
     case "voz": try ordenVoz(lemas, op)
+    case "web": try Web(Coleccion(dir), dibujos: dir, sale: op["-o"] ?? "out/web").hazTodo()
     default: print(uso)
     }
 } catch { FileHandle.standardError.write("\(error)\n".data(using: .utf8)!); exit(1) }
