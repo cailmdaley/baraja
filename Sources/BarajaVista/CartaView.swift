@@ -90,7 +90,7 @@ public struct CartaView: View {
                 texto(c.regla, regla, Letra.texto(19)).onTapGesture { if interactiva { withAnimation(.snappy) { regla.toggle() } } }
                 if !c.sabor.es.isEmpty { Rectangle().fill(tinta.opacity(0.3)).frame(width: 90, height: 1) }
                 texto(c.sabor, sabor, Letra.cursiva(17)).onTapGesture { if interactiva { withAnimation(.snappy) { sabor.toggle() } } }
-                if let f = c.sabor.fuente { Text(f).font(Letra.texto(12)).foregroundStyle(tinta.opacity(0.65)).lineLimit(1).minimumScaleFactor(0.7) }
+                if let f = c.sabor.fuente { Text(f).font(Letra.texto(12)).foregroundStyle(tinta.opacity(0.65)).lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, c.fuerza == nil ? 0 : 30) }
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 14).padding(.bottom, c.fuerza == nil ? 0 : 6).frame(width: 328).frame(maxHeight: .infinity)

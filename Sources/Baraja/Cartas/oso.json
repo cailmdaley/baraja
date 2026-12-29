@@ -17,8 +17,11 @@
   "en": "The bear comes asleep. It wakes up on your next turn."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "El hombre es como el oso, mientras más feo más hermoso.",
+  "en": "A man is like a bear: the uglier he is, the more handsome.",
+  "fuente": "Refrán",
+  "contexto": "A teasing traditional proverb that rhymes oso (“bear”) with hermoso (“handsome”) to console homely men—or poke fun at them. Mientras más… más… works like “the more… the more…” (also cuanto más… más…). Oso matches French ours, both from Latin ursus.",
+  "obra": "refranes-espanol"
  },
  "rango": 2076,
  "fuerza": 4,

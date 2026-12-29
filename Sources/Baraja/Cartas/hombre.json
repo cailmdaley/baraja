@@ -17,8 +17,11 @@
   "en": "If you have a woman, the man has +1/+1."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Con tal que aprenda a firmar / puede votar un idiota, / ¡porque es hombre!",
+  "en": "So long as he learns to sign his name, an idiot can vote—because he’s a man!",
+  "fuente": "Adela Zamudio, Nacer hombre (Bolivia, 1887)",
+  "contexto": "Zamudio’s blistering feminist satire catalogs all the absurd privileges granted by birth alone in 19th-century Bolivia, from voting to taking credit for a woman’s poetry. Bolivia still celebrates Women’s Day on her birthday, October 11. Con tal que (“provided that”) always triggers the subjunctive (aprenda).",
+  "obra": "zamudio-nacer-hombre"
  },
  "rango": 87,
  "fuerza": 2,

@@ -17,8 +17,11 @@
   "en": "When he comes, he steps on an enemy creature: two damage."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Aquellos que allí se parecen no son gigantes, sino molinos de viento.",
+  "en": "Those things appearing over there are not giants, but windmills.",
+  "fuente": "Miguel de Cervantes, Don Quijote de la Mancha (España, 1605)",
+  "contexto": "Sancho Panza’s futile sanity check in Part I, chapter 8, seconds before Don Quixote lowers his lance and charges the windmills of La Mancha anyway. Gigante matches French géant; Spanish kept the Latin -g- intact. Notice sino (“but rather”), always used after a negation when the second thing replaces the first.",
+  "obra": "quijote"
  },
  "rango": 2129,
  "fuerza": 4,

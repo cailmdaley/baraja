@@ -13,12 +13,15 @@
  "en": "spider",
  "coste": "2V",
  "regla": {
-  "es": "La araña atrapa a las que vuelan y mata a toda criatura que hiere.",
+  "es": "La araña atrapa a las que vuelan y mata a toda criatura a la que hiere.",
   "en": "The spider catches the ones that fly and kills every creature it wounds."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Y he pensado en sus ojos invisibles, / los pilotos fatales de la araña.",
+  "en": "And I have thought of its invisible eyes, the fatal pilots of the spider.",
+  "fuente": "César Vallejo, Los heraldos negros (Perú, 1919)",
+  "contexto": "From the poem “La araña,” where Vallejo watches a huge, wounded spider trembling on a stone edge, unable to move despite its many legs. Its cognates jump right off the page from French araignée. Pilotos fatales captures how the creature’s hidden eyes steer it toward an inescapable fate.",
+  "obra": "vallejo-heraldos"
  },
  "rango": 4124,
  "fuerza": 1,

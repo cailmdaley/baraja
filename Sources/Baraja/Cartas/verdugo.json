@@ -17,8 +17,11 @@
   "en": "When he comes, an enemy creature loses its head."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "La selva se defiende de sus verdugos, y al fin el hombre resulta vencido.",
+  "en": "The jungle defends itself from its executioners, and in the end man is defeated.",
+  "fuente": "José Eustasio Rivera, La vorágine (Colombia, 1924)",
+  "contexto": "A seasoned guide sums up the Amazon rubber boom: as tappers bleed the rubber trees, leeches bleed the tappers, until the forest swallows everyone whole. Verdugo originally meant a green shoot or rod used for whipping before it came to mean “executioner” or “tormentor.” Al fin works like French enfin (“in the end”).",
+  "obra": "rivera-voragine"
  },
  "rango": 11034,
  "fuerza": 3,

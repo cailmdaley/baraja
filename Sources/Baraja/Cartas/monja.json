@@ -17,8 +17,11 @@
   "en": "When you gain life, the nun grows: +1/+1."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Yo no estudio para escribir... sino solo por ver si con estudiar ignoro menos.",
+  "en": "I do not study in order to write… but only to see whether by studying I can be less ignorant.",
+  "fuente": "Sor Juana Inés de la Cruz, Respuesta a Sor Filotea (México, 1691)",
+  "contexto": "In her 1691 Respuesta a Sor Filotea, the self-taught Mexican Hieronymite nun explains why she entered a convent: she wanted “the quiet silence of my books” and no obligations to interrupt her studies. Her cell held one of the largest private libraries in the Americas, plus telescopes and musical instruments. Monja shares the same Greek root (monachos, “solitary”) as English “monk” and French moine.",
+  "obra": "sor-juana-obras"
  },
  "rango": 5429,
  "fuerza": 2,

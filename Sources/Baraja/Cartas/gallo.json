@@ -17,8 +17,11 @@
   "en": "The rooster wakes everyone: your other creatures are fast and have +1/+0."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Nació entonces, en medio del dolor de la caída, todo el coraje de los gallos de Caucato.",
+  "en": "Then, amid the pain of the fall, all the courage of the roosters of Caucato awakened.",
+  "fuente": "Abraham Valdelomar, El caballero Carmelo (Perú, 1913)",
+  "contexto": "Valdelomar’s beloved coming-of-age story turns an aging family fighting cock in coastal Pisco into a chivalric hero worthy of an epic poem. Knocked down in his last bout against a younger rival, Carmelo rallies for one final strike. Gallo comes from Latin gallus—the same word that gave France its Gallic rooster emblem.",
+  "obra": "valdelomar-carmelo"
  },
  "rango": 6242,
  "fuerza": 2,

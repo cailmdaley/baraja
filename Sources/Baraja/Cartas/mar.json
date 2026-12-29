@@ -16,8 +16,11 @@
   "en": "Gives one blue mana."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Nuestras vidas son los ríos / que van a dar en la mar, / que es el morir.",
+  "en": "Our lives are the rivers that flow into the sea, which is dying.",
+  "fuente": "Jorge Manrique, Coplas por la muerte de su padre (España, 1476)",
+  "contexto": "Perhaps the most famous lines in all medieval Spanish poetry, from the elegy Manrique wrote for his warrior father. Mar is usually masculine (el mar), but poets and sailors traditionally make it feminine (la mar), just like French la mer. Notice el morir: Spanish can put el in front of any infinitive to turn a verb into a noun.",
+  "obra": "manrique-coplas"
  },
  "rango": 971,
  "da": "A"

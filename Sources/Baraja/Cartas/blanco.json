@@ -18,8 +18,11 @@
   "en": "The creature is white: it has +2/+2 and keeps watch (attacks without tiring)."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Todos le llevan al Niño, / yo también le llevaré / una torta de manteca / y un jarro de blanca miel.",
+  "en": "Everyone brings gifts to the Child, and I will bring him too: a lard cake and a jug of white honey.",
+  "fuente": "Ignacio Manuel Altamirano, La Navidad en las montañas (México, 1871)",
+  "contexto": "A traditional Mexican Christmas villancico sung by villagers in the sierra as they walk to midnight mass in Altamirano’s beloved novella. Placing blanca before miel instead of after gives it a poetic, affectionate ring, just like French blanche in verse. Both blanco and French blanc come from a Germanic word meaning “shining.”",
+  "obra": "altamirano-navidad"
  },
  "rango": 490,
  "objetivo": "criatura",

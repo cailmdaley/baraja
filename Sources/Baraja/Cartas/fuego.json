@@ -16,8 +16,11 @@
   "en": "You burn a creature or your opponent: two damage."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Tu fuego es, en resumen, una fuente de frío.",
+  "en": "Your fire is, in short, a fountain of cold.",
+  "fuente": "Alfonsina Storni, El dulce daño (Argentina, 1918)",
+  "contexto": "From “El poema de la risa,” in which Storni tells a dazzling artist that his passion is cold underneath. One of the boldest voices in Buenos Aires, she cut through sentimental clichés with dry precision. Fuego is French feu; both come from Latin focus, the hearth.",
+  "obra": "storni-dulce-dano"
  },
  "rango": 576,
  "objetivo": "cualquiera",

@@ -12,8 +12,11 @@
   "en": "A creature goes back to its owner’s hand."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "La mano helada de la muerte siento... / Adiós: ni amor ni compasión te pido...",
+  "en": "I feel the icy hand of death… Goodbye: I ask you for neither love nor pity…",
+  "fuente": "José de Espronceda, El estudiante de Salamanca (España, 1840)",
+  "contexto": "Elvira writes this farewell letter as she dies of heartbreak over the reckless rake don Félix de Montemar, who will soon follow her ghost to his own funeral. Like French adieu, adiós literally contracts a Dios, “to God.” Ni… ni… works just like French ni… ni… for “neither… nor…”.",
+  "obra": "espronceda-salamanca"
  },
  "rango": 297,
  "objetivo": "criatura",

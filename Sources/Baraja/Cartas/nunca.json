@@ -12,8 +12,11 @@
   "en": "A creature never attacks or blocks."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Cuando las ranas críen pelos y los sapos orejas.",
+  "en": "When frogs grow hair and toads grow ears.",
+  "fuente": "Refrán",
+  "contexto": "The Spanish equivalent of “when pigs fly,” meaning nunca—never! It is usually shortened to cuando las ranas críen pelo, though the full proverb throws in toads with ears for good measure. Cuando triggers the subjunctive (críen, from criar, “to raise” or “grow”) whenever it points to an imagined future.",
+  "obra": "refranes-espanol"
  },
  "rango": 98,
  "objetivo": "criatura",

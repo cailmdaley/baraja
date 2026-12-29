@@ -19,8 +19,11 @@
   "en": "You call the neighbors and two come, 1/1."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Mi madre se llama Clara / y mi hermana Claridá; / yo me llamo Francamente...",
+  "en": "My mother’s name is Clara and my sister’s is Clarity; my name is Frankly…",
+  "fuente": "José S. Álvarez (Fray Mocho), Cuentos de Fray Mocho (Argentina, 1906)",
+  "contexto": "A cheeky Buenos Aires milonga quoted by Fray Mocho, playing on the Spanish idiom llamarse (“to be called,” literally “to call oneself”) and dropping the final -d of Claridad in colloquial River Plate speech. French uses the exact same reflexive trick: je m’appelle.",
+  "obra": "fray-mocho-cuentos"
  },
  "rango": 87,
  "persona": "yo",

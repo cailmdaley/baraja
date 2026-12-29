@@ -13,12 +13,15 @@
  "en": "mermaid, siren",
  "coste": "3A",
  "regla": {
-  "es": "Cuando ataca, canta, y una criatura rival se duerme.",
-  "en": "When she attacks, she sings, and an enemy creature falls asleep."
+  "es": "Cuando ataca, canta, y una criatura rival duerme durante su próximo turno.",
+  "en": "When she attacks, she sings, and an enemy creature sleeps through its next turn."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "¡Sirena, cómo turba tu voz engañadora!",
+  "en": "Siren, how your deceiving voice unsettles me!",
+  "fuente": "Medardo Ángel Silva, El árbol del bien y del mal (Ecuador, 1918)",
+  "contexto": "Written by Ecuador’s prodigy of symbolist verse, who published his sole book at twenty and died a year later. Sirena matches French sirène—and in modern Spanish means both a mythological mermaid and an ambulance siren. Cómo with an accent in an exclamation means “how!” rather than “like.”",
+  "obra": "silva-medardo-arbol"
  },
  "rango": 5196,
  "fuerza": 2,

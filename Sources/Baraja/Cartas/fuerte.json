@@ -16,8 +16,11 @@
   "en": "A creature is strong: it has +4/+4 this turn."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "No es justo que usted me coma porque es más fuerte que yo.",
+  "en": "It isn’t fair for you to eat me just because you’re stronger than I am.",
+  "fuente": "Horacio Quiroga, Cuentos de la selva (Uruguay, 1918)",
+  "contexto": "In “La abeja haragana,” a lazy little bee locked out of her hive for the night tries lecturing a coiled green snake on ethics—only for the snake to laugh and challenge her to a contest of tricks instead. Quiroga wrote these jungle fables for his own children in Misiones. Coma is the subjunctive of comer, triggered by No es justo que.",
+  "obra": "quiroga-selva"
  },
  "rango": 401,
  "objetivo": "criatura",

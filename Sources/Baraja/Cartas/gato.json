@@ -17,8 +17,11 @@
   "en": "The cat has seven lives: you have to kill it seven times."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Yo pienso que aquí hay gato encerrado.",
+  "en": "I think there’s a cat locked up in here—something fishy is going on.",
+  "fuente": "Juan Montalvo, Capítulos que se le olvidaron a Cervantes (Ecuador, 1895)",
+  "contexto": "In exile, the Ecuadorian essayist boldly wrote a sequel to Don Quijote; here Sancho Panza spots a shady hermit whose beard comes off and mutters this classic Spanish idiom. Haber gato encerrado (“to have a cat shut inside”) means “there’s a hidden catch,” originally from thieves’ slang where gato meant a money purse.",
+  "obra": "montalvo-capitulos"
  },
  "rango": 1155,
  "fuerza": 1,

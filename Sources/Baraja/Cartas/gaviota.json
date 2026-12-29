@@ -17,8 +17,11 @@
   "en": "The seagull flies. When it wounds your opponent, it steals their sandwich: you draw a card."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Posa el vuelo la blanca gaviota / mientras graznan los cuervos.",
+  "en": "The white gull folds its flight while the crows caw.",
+  "fuente": "Rosalía de Castro, En las orillas del Sar (España, 1884)",
+  "contexto": "Watching a rain-swept Galician meadow from her window, Rosalía contrasts the solitary seabird with noisy crows—an image of quiet grace amid gossip and storms. She pioneered modern Galician poetry before turning to Spanish in her final collection along the river Sar. Mientras (“while”) pairs smoothly with the present indicative graznan.",
+  "obra": "castro-sar"
  },
  "rango": 13642,
  "fuerza": 2,

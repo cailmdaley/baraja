@@ -12,8 +12,11 @@
   "en": "You pay double and 3 more, and it happens twice: two come, it bites twice…"
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Lo bueno, si breve, dos veces bueno.",
+  "en": "What is good, if brief, is twice as good.",
+  "fuente": "Baltasar Gracián, Oráculo manual y arte de prudencia (España, 1647)",
+  "contexto": "Aphorism 105 of the Jesuit Baltasar Gracián’s pocket guide to worldly wisdom, which Schopenhauer translated into German. Lo turns an adjective into a thing: lo bueno is “what is good.” Two of something needs a plural, but twice, dos veces, is “two times.”",
+  "obra": "gracian-oraculo"
  },
  "rango": 96
 }

@@ -16,8 +16,11 @@
   "en": "All creatures go back to their owners’ hands. You draw a card."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Voy bajo tempestades y tormentas / ciego de ensueño y loco de armonía.",
+  "en": "I walk beneath tempests and storms, blind with dreaming and mad with harmony.",
+  "fuente": "Rubén Darío, Cantos de vida y esperanza (Nicaragua, 1905)",
+  "contexto": "From “Melancolía,” where Darío confesses to a friend that poetry feels like “an iron shirt of a thousand bloody spikes” as he gropes forward through life’s storms. Tormenta matches French tourmente (with Latin tormentum originally meaning a twisting torture rack). Voy is the irregular “I go” of ir.",
+  "obra": "dario-cantos-vida"
  },
  "rango": 1881,
  "dice": "Hay tormenta.",

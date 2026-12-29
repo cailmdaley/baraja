@@ -12,12 +12,15 @@
  "en": "sword",
  "coste": "2",
  "regla": {
-  "es": "Quien tiene la espada tiene +2/+1. Si muere, la espada queda en la mesa.",
+  "es": "Quien tiene la espada tiene +2/+1. Si muere, la espada se queda en la mesa.",
   "en": "Whoever has the sword has +2/+1. If they die, the sword stays on the table."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "¡Oh, mal haya el hombre loco, / que se desciñe la espada!",
+  "en": "Oh, cursed be the madman who unbuckles his sword!",
+  "fuente": "Lope de Vega, Fuenteovejuna (España, 1619)",
+  "contexto": "The speaker is Fernán Gómez, the brutal Commander, held at crossbow point by a peasant whose girl he was attacking. In the end the whole village kills him, and under torture gives the judge a single name: “Fuenteovejuna did it.” Espada is French épée: Spanish kept the s that French turned into an accent.",
+  "obra": "lope-fuenteovejuna"
  },
  "rango": 1591,
  "objetivo": "mia",

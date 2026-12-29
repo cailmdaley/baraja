@@ -17,8 +17,11 @@
   "en": "When he wounds your opponent, he brings news: you draw a card."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Íbamos a Europa, y el capitán nos contaba su historia marina, perfectamente cierta, por otro lado.",
+  "en": "We were bound for Europe, and the captain was telling us his sea yarn—perfectly true, mind you.",
+  "fuente": "Horacio Quiroga, Cuentos de amor de locura y de muerte (Uruguay, 1917)",
+  "contexto": "The opening frame of Quiroga’s tale “Los buques suicidantes,” in which passengers on an Atlantic crossing swap eerie stories about ghost ships that sailors inexplicably abandon. Both íbamos and contaba are in the imperfect tense, painting the cozy shipboard mood before the horror begins. Capitán matches French capitaine straight from Latin caput (“head”).",
+  "obra": "quiroga-amor-locura"
  },
  "rango": 470,
  "fuerza": 2,

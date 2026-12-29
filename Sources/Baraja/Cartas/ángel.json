@@ -17,8 +17,11 @@
   "en": "The angel flies and keeps watch (attacks without tiring)."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "En tanto que la carne adormécese ahíta / el ángel interior gime sus desconsuelos.",
+  "en": "While the sated flesh drifts off to sleep, the inner angel groans its sorrows.",
+  "fuente": "Medardo Ángel Silva, El árbol del bien y del mal (Ecuador, 1918)",
+  "contexto": "From “Estancias,” by an Ecuadorian poet who died at 21. He splits himself into a drowsy body and a restless inner angel. Ángel, like French ange, comes from Greek angelos, “messenger.” En tanto que is a literary “while.”",
+  "obra": "silva-medardo-arbol"
  },
  "rango": 1000,
  "fuerza": 2,

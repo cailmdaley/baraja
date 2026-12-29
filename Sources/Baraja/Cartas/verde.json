@@ -16,8 +16,11 @@
   "en": "The creature is green: it has +2/+2 and tramples."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Verde que te quiero verde.",
+  "en": "Green, how I want you green.",
+  "fuente": "Federico García Lorca, Romancero gitano (España, 1928)",
+  "contexto": "The hypnotic opening line of “Romance sonámbulo,” one of the most quoted verses in modern Spanish, where green evokes moonlight, Andalusian olive trees, longing, and death all at once. Verde matches French vert. Querer means both “to want” and “to love,” so te quiero is everyday Spanish for “I love you.”",
+  "obra": "lorca-romancero"
  },
  "rango": 1300,
  "objetivo": "criatura",

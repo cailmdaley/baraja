@@ -16,8 +16,11 @@
   "en": "As long as there’s a party, your creatures have +1/+0."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "A fe que es más tragedia que no fiesta.",
+  "en": "Upon my word, it is more tragedy than festival.",
+  "fuente": "Lope de Vega, Fuenteovejuna (España, 1619)",
+  "contexto": "Fernán Gómez, the brutal Commander, watches the siege he led end in defeat. He goes home to Fuenteovejuna and breaks up a wedding, and the village turns on him. Fiesta is French fête: Spanish kept the s that French turned into a circumflex. A fe is “by my faith.”",
+  "obra": "lope-fuenteovejuna"
  },
  "rango": 393,
  "efectos": [

@@ -17,8 +17,11 @@
   "en": "When she comes, she turns an enemy creature into a 1/1 frog."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "No creo en brujas, pero que las hay las hay.",
+  "en": "I don’t believe in witches, yet exist they do.",
+  "fuente": "Refrán",
+  "contexto": "One of the most famous sayings in the Spanish-speaking world, originally Galician (eu non creo nas meigas, mais habelas, hainas). It is the quintessential shrug at anything uncanny you cannot quite explain away. Notice las hay: hay (“there is/are”) takes a direct object pronoun, literally “them there-are.”",
+  "obra": "refranes-espanol"
  },
  "rango": 1741,
  "fuerza": 2,

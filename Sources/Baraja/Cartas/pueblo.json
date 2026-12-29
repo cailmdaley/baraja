@@ -16,8 +16,11 @@
   "en": "Gives one white mana."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "Sin rey vivía libre, independiente, / el pueblo de las Ranas felizmente.",
+  "en": "Without a king, free and independent, the people of the Frogs lived happily.",
+  "fuente": "Félix María de Samaniego, Fábulas (España, 1781)",
+  "contexto": "The opening of Samaniego’s fable of the frogs who asked for a king. Bored with freedom, they beg Jupiter for a ruler, and he ends up sending one that eats them. Pueblo means both a village and a people, like French peuple. After sin, Spanish drops the article: sin rey, “without a king.”",
+  "obra": "samaniego-fabulas"
  },
  "rango": 547,
  "da": "B"

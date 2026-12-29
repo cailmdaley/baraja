@@ -16,8 +16,11 @@
   "en": "Gives one white mana."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "En la iglesia la oración, y en la cama la función.",
+  "en": "In church the prayer, and in bed the show.",
+  "fuente": "Refrán",
+  "contexto": "A time and a place for everything. A función is a performance at the theater, among other things. Iglesia, like French église, comes from the Greek for “assembly”.",
+  "obra": "refranes-espanol"
  },
  "rango": 947,
  "da": "B"

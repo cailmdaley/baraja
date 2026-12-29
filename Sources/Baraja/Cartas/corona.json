@@ -12,12 +12,15 @@
  "en": "crown",
  "coste": "2",
  "regla": {
-  "es": "Robas dos cartas ahora, y una más cada turno. Pierdes la corona si una criatura te hiere.",
-  "en": "You draw two cards now, and one more every turn. You lose the crown if a creature wounds you."
+  "es": "Robas dos cartas ahora, y una más cada turno. Si una criatura te hiere, la corona pasa a tu rival.",
+  "en": "You draw two cards now, and one more every turn. If a creature wounds you, the crown passes to your opponent."
  },
  "sabor": {
-  "es": "",
-  "en": ""
+  "es": "¿Es que temes perder la corona?",
+  "en": "Are you afraid of losing your crown?",
+  "fuente": "Ramón María del Valle-Inclán, Luces de Bohemia (España, 1920)",
+  "contexto": "From the play that invented the esperpento, in which a blind poet walks through Madrid on the last night of his life. Temer is to fear, as in “timid”.",
+  "obra": "valle-inclan-luces"
  },
  "rango": 3168,
  "dice": "Tengo la corona.",
