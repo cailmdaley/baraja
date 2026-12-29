@@ -189,7 +189,8 @@ struct Retazos {
     /// Sentences, joined while they stay short enough to be said in one go.
     func frases(_ s: String) -> [Frase] {
         var r: [String] = [], x = ""
-        for c in s { x.append(c); if ".!?…".contains(c) { r.append(x); x = "" } }
+        // The model reads an opening ¡ as a syllable: "¡Milagro!" comes out as "va milagro".
+        for c in s where c != "¡" { x.append(c); if ".!?…".contains(c) { r.append(x); x = "" } }
         r.append(x)
         r = r.map { $0.trimmingCharacters(in: .whitespaces) }.filter { $0.contains(where: \.isLetter) }
         // A sentence too long for one go is cut at its commas.
