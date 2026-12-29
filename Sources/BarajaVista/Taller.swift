@@ -22,7 +22,7 @@ import UniformTypeIdentifiers
 
     #if os(iOS)
     // A still picture is 1.5 MB, a moving one 23 to 46 MB, a small finished card 1.7 MB.
-    static let cabenQuietas = 30, cabenVivas = 3, cabenEstampas = 36
+    static let cabenQuietas = 30, cabenVivas = 3, cabenEstampas = 24
     #else
     static let cabenQuietas = 200, cabenVivas = 4, cabenEstampas = 0
     #endif
@@ -79,8 +79,8 @@ import UniformTypeIdentifiers
             let u = Self.archivo(c)
             if let i = await Task.detached(operation: { Self.lee(u) }).value { return i }
             guard let col = coleccion, let p = try? await Task.detached(operation: { try Pintura(col.arte(c), viva: false, escala: 1.25) }).value else { return nil }
-            let r = ImageRenderer(content: CartaView(c, p).background(Marco.mesa)); r.scale = 1.5; r.isOpaque = true
-            guard let i = r.cgImage else { return nil }
+            let i = autoreleasepool { let r = ImageRenderer(content: CartaView(c, p).background(Marco.mesa)); r.scale = 1.5; r.isOpaque = true; return r.cgImage }
+            guard let i else { return nil }
             Task.detached(priority: .utility) { Self.escribe(i, u) }
             return i
         }
