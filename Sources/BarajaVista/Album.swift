@@ -44,7 +44,7 @@ struct Detalle: View {
                 HStack(spacing: 10) {
                     boton("La palabra") { taller.di(c.lema) }
                     boton("La regla") { taller.di(c.regla.es) }
-                    boton("El dicho") { taller.di(c.sabor.es) }
+                    if !c.sabor.es.isEmpty { boton("El dicho") { taller.di(c.sabor.es) } }
                 }
                 if let x = c.sabor.contexto { Text(x).font(Letra.texto(16.5)).lineSpacing(3).opacity(0.88).fixedSize(horizontal: false, vertical: true) }
                 VStack(alignment: .leading, spacing: 4) {
