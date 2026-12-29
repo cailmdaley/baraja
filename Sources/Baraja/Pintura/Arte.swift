@@ -78,8 +78,14 @@ public struct Arte: Sendable {
         return hojas.compactMap { ctx, v in
             Fresco.envejece(ctx, escala: escala, desgaste: desgaste)
             guard let r = Self.ocupado(ctx) else { return nil }
-            return Figurilla(imagen: ctx.makeImage()!.cropping(to: r)!, marco: CGRect(x: r.minX / escala, y: r.minY / escala, width: r.width / escala, height: r.height / escala), vaivenes: v)
+            return Figurilla(imagen: Self.recorta(ctx, r), marco: CGRect(x: r.minX / escala, y: r.minY / escala, width: r.width / escala, height: r.height / escala), vaivenes: v)
         }
+    }
+    /// A copy of part of a sheet. `CGImage.cropping` would keep the whole sheet in memory.
+    private static func recorta(_ ctx: CGContext, _ r: CGRect) -> CGImage {
+        let c = CGContext(data: nil, width: Int(r.width), height: Int(r.height), bitsPerComponent: 8, bytesPerRow: 0, space: ctx.colorSpace!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        c.draw(ctx.makeImage()!.cropping(to: r)!, in: CGRect(origin: .zero, size: r.size))
+        return c.makeImage()!
     }
     /// The smallest rectangle of pixels that holds everything painted.
     private static func ocupado(_ ctx: CGContext) -> CGRect? {

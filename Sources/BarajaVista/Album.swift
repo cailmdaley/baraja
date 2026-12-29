@@ -7,9 +7,10 @@ struct CartaInclinada: View {
     let c: Carta, taller: Taller, escala: CGFloat, interactiva: Bool
     @State private var i = CGSize.zero
     @State private var encima = false
+    @State private var saluda = false
 
     var body: some View {
-        CartaView(c, encima || interactiva ? taller.viva(c) ?? taller.quieta(c) : taller.quieta(c), inclina: i, interactiva: interactiva)
+        CartaView(c, taller.pintura(c, grande: interactiva), inclina: i, interactiva: interactiva, agitada: encima || saluda)
             .scaleEffect(escala).frame(width: Marco.ancho * escala, height: Marco.alto * escala)
             .rotation3DEffect(.degrees(i.width * 11), axis: (0, 1, 0), perspective: 0.5)
             .rotation3DEffect(.degrees(-i.height * 11), axis: (1, 0, 0), perspective: 0.5)
@@ -22,6 +23,7 @@ struct CartaInclinada: View {
                 case .ended: withAnimation(.spring(duration: 0.6, bounce: 0.35)) { encima = false; i = .zero }
                 }
             }
+            .task { if interactiva { saluda = true; try? await Task.sleep(for: .seconds(c.saludo)); saluda = false } }
     }
 }
 
