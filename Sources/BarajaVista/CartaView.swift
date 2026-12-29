@@ -67,7 +67,7 @@ public struct CartaView: View {
     public var body: some View {
         VStack(spacing: 7) {
             HStack(alignment: .center) {
-                Text(c.titulo).font(.custom("Luminari", size: 27)).foregroundStyle(tinta).lineLimit(1).minimumScaleFactor(0.6)
+                Text(c.titulo).font(Letra.titulo(27)).foregroundStyle(tinta).lineLimit(1).minimumScaleFactor(0.6)
                 Spacer()
                 if let d = c.da, c.esLugar { SimboloView(d == "*" ? nil : Mana(d.first!), 27) } else { CosteView(c.coste, 26) }
             }
@@ -77,7 +77,7 @@ public struct CartaView: View {
                 .clipShape(RoundedRectangle(cornerRadius: 5)).overlay(RoundedRectangle(cornerRadius: 5).stroke(tinta, lineWidth: 3))
 
             HStack {
-                Text(c.subtipo.map { "\(c.tipo) · \($0)" } ?? c.tipo).font(.custom("Luminari", size: 15)).foregroundStyle(tinta)
+                Text(c.subtipo.map { "\(c.tipo) · \($0)" } ?? c.tipo).font(Letra.titulo(15)).foregroundStyle(tinta)
                 Spacer()
                 Rectangle().fill(Marco.rareza(c.rareza)).overlay(Rectangle().stroke(tinta, lineWidth: 1.6)).frame(width: 11, height: 11).rotationEffect(.degrees(45))
             }
@@ -85,22 +85,22 @@ public struct CartaView: View {
 
             VStack(spacing: 8) {
                 Spacer(minLength: 0)
-                texto(c.regla, regla, .custom("Hoefler Text", size: 19)).onTapGesture { if interactiva { withAnimation(.snappy) { regla.toggle() } } }
+                texto(c.regla, regla, Letra.texto(19)).onTapGesture { if interactiva { withAnimation(.snappy) { regla.toggle() } } }
                 if !c.sabor.es.isEmpty { Rectangle().fill(tinta.opacity(0.3)).frame(width: 90, height: 1) }
-                texto(c.sabor, sabor, .custom("HoeflerText-Italic", size: 17)).onTapGesture { if interactiva { withAnimation(.snappy) { sabor.toggle() } } }
-                if let f = c.sabor.fuente { Text(f).font(.custom("Hoefler Text", size: 12)).foregroundStyle(tinta.opacity(0.65)).lineLimit(1).minimumScaleFactor(0.7) }
+                texto(c.sabor, sabor, Letra.cursiva(17)).onTapGesture { if interactiva { withAnimation(.snappy) { sabor.toggle() } } }
+                if let f = c.sabor.fuente { Text(f).font(Letra.texto(12)).foregroundStyle(tinta.opacity(0.65)).lineLimit(1).minimumScaleFactor(0.7) }
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 14).padding(.bottom, c.fuerza == nil ? 0 : 6).frame(width: 328).frame(maxHeight: .infinity)
             .background(cinta)
             .overlay(alignment: .bottomTrailing) {
                 if let f = c.fuerza, let r = c.resistencia {
-                    Text("\(f)/\(r)").font(.custom("Luminari", size: 21)).foregroundStyle(tinta).padding(.horizontal, 11).padding(.vertical, 1)
+                    Text("\(f)/\(r)").font(Letra.titulo(21)).foregroundStyle(tinta).padding(.horizontal, 11).padding(.vertical, 1)
                         .background(RoundedRectangle(cornerRadius: 6).fill(Color(pigmento: "amarillo"))).overlay(RoundedRectangle(cornerRadius: 6).stroke(tinta, lineWidth: 2.4)).offset(x: 6, y: 7)
                 }
             }
             HStack { Text("ROM · \(String(format: "%03d", c.numero)) · \(c.esLugar || c.ficha == true ? c.tipo.lowercased() : c.rareza.nombre)"); Spacer() }
-                .font(.custom("Hoefler Text", size: 10)).foregroundStyle(Color(pigmento: ["blanco", "piedra"].contains(Marco.color(c)) ? "tinta" : "blanco").opacity(0.9)).padding(.horizontal, 6).frame(height: 9)
+                .font(Letra.texto(10)).foregroundStyle(Color(pigmento: ["blanco", "piedra"].contains(Marco.color(c)) ? "tinta" : "blanco").opacity(0.9)).padding(.horizontal, 6).frame(height: 9)
         }
         .padding(.horizontal, 16).padding(.top, 15).padding(.bottom, 10)
         .frame(width: Marco.ancho, height: Marco.alto)

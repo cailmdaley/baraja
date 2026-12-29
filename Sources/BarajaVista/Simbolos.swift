@@ -62,7 +62,7 @@ public struct CosteView: View {
     public var body: some View {
         HStack(spacing: lado * 0.1) {
             if c.generico > 0 {
-                Text("\(c.generico)").font(.custom("Luminari", size: lado * 0.68)).foregroundStyle(Color(pigmento: "tinta")).frame(width: lado, height: lado)
+                Text("\(c.generico)").font(Letra.titulo(lado * 0.68)).foregroundStyle(Color(pigmento: "tinta")).frame(width: lado, height: lado)
                     .background(Circle().fill(Color(pigmento: "piedra")).padding(lado * 0.05)).overlay(Circle().stroke(Color(pigmento: "tinta"), lineWidth: lado * 0.08).padding(lado * 0.05))
             }
             ForEach(Mana.allCases, id: \.self) { m in ForEach(0..<c[m], id: \.self) { _ in SimboloView(m, lado) } }

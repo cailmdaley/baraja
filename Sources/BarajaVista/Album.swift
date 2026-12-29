@@ -78,12 +78,12 @@ struct Detalle: View {
             CartaInclinada(c: c, taller: taller, escala: 1.28, interactiva: true)
             VStack(alignment: .leading, spacing: 20) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(c.titulo).font(.custom("Luminari", size: 46))
-                    Text(c.en).font(.custom("HoeflerText-Italic", size: 23)).opacity(0.75)
+                    Text(c.titulo).font(Letra.titulo(46))
+                    Text(c.en).font(Letra.cursiva(23)).opacity(0.75)
                 }
                 if !c.formas.isEmpty {
                     LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)], alignment: .leading, spacing: 7) {
-                        ForEach(c.formas, id: \.self) { f in Button(f) { taller.di(f.replacingOccurrences(of: "…", with: "")) }.buttonStyle(.plain).font(.custom("Hoefler Text", size: 20)) }
+                        ForEach(c.formas, id: \.self) { f in Button(f) { taller.di(f.replacingOccurrences(of: "…", with: "")) }.buttonStyle(.plain).font(Letra.texto(20)) }
                     }
                 }
                 HStack(spacing: 10) {
@@ -91,18 +91,18 @@ struct Detalle: View {
                     boton("La regla") { taller.di(c.regla.es) }
                     boton("El dicho") { taller.di(c.sabor.es) }
                 }
-                if let x = c.sabor.contexto { Text(x).font(.custom("Hoefler Text", size: 16.5)).lineSpacing(3).opacity(0.88).fixedSize(horizontal: false, vertical: true) }
+                if let x = c.sabor.contexto { Text(x).font(Letra.texto(16.5)).lineSpacing(3).opacity(0.88).fixedSize(horizontal: false, vertical: true) }
                 VStack(alignment: .leading, spacing: 4) {
                     Text(c.rango > 50000 ? "Not among the 50,000 most common words in Spanish" : "Word no. \(c.rango.formatted()) in Spanish by frequency")
                     if let m = taller.medidas[c.lema] { Text("Drawing it changes your chance of winning by \(m >= 0 ? "+" : "−")\(String(format: "%.1f", abs(m))) points, over thousands of simulated matches") }
-                }.font(.custom("Hoefler Text", size: 13)).opacity(0.6)
+                }.font(Letra.texto(13)).opacity(0.6)
             }
             .foregroundStyle(claro).frame(width: 350, alignment: .leading)
         }
     }
     func boton(_ t: String, _ f: @escaping () -> Void) -> some View {
         Button(action: f) {
-            Label(t, systemImage: "speaker.wave.2.fill").font(.custom("Hoefler Text", size: 14)).padding(.horizontal, 10).padding(.vertical, 6)
+            Label(t, systemImage: "speaker.wave.2.fill").font(Letra.texto(14)).padding(.horizontal, 10).padding(.vertical, 6)
                 .background(Capsule().fill(Color(pigmento: "rojo"))).overlay(Capsule().stroke(claro.opacity(0.5), lineWidth: 1))
         }.buttonStyle(.plain)
     }
@@ -136,7 +136,7 @@ public struct Album: View {
                         Button { withAnimation(.snappy) { filtro = filtro == e.0 ? nil : e.0 } } label: {
                             HStack(spacing: 6) {
                                 if let m = Mana.allCases.first(where: { $0.nombre == e.0 }) { SimboloView(m, 20) }
-                                Text(e.1).font(.custom("Luminari", size: 15))
+                                Text(e.1).font(Letra.titulo(15))
                             }
                             .padding(.horizontal, 12).padding(.vertical, 6).foregroundStyle(Color(pigmento: "blanco"))
                             .background(Capsule().fill(Color(pigmento: "granate").opacity(filtro == e.0 ? 1 : 0.35)))
