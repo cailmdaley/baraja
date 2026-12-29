@@ -1,0 +1,217 @@
+import Baraja
+import SwiftUI
+
+/// Painted wall for the parts of the table, each stretch made once.
+@MainActor enum Pared {
+    private static var hechas: [String: CGImage] = [:]
+    static func imagen(_ c: String, _ w: Int = 480, _ h: Int = 300, semilla: Int = 3) -> CGImage {
+        let k = "\(c)\(w)x\(h)-\(semilla)"
+        if let i = hechas[k] { return i }
+        let i = try! Muro.pinta(c, ancho: w, alto: h, semilla: semilla); hechas[k] = i; return i
+    }
+    /// Missing plaster, in a few shapes and in steps of width.
+    static func hueco(_ c: String, _ ancho: CGFloat, _ alto: CGFloat, _ semilla: Int) -> CGImage {
+        let w = max(28, Int(ancho / 8) * 8), h = max(14, Int(alto / 4) * 4), k = "h\(c)\(w)x\(h)-\(semilla % 5)"
+        if let i = hechas[k] { return i }
+        let i = Muro.desconchado(c, ancho: w, alto: h, semilla: semilla % 5 * 13); hechas[k] = i; return i
+    }
+}
+
+/// A stretch of wall that fills whatever it is behind.
+struct Muralla: View {
+    let color: String; var semilla = 3
+    var body: some View { Color.clear.overlay { Image(decorative: Pared.imagen(color, semilla: semilla), scale: 2).resizable().scaledToFill() }.clipped() }
+}
+
+/// A label in simple Spanish, with its English underneath when the player wants it.
+struct Rotulo: View {
+    let es: String, en: String, glosa: Bool; var letra: CGFloat = 17
+    var body: some View {
+        VStack(spacing: 0) {
+            Text(es).font(Letra.titulo(letra))
+            if glosa { Text(en).font(Letra.cursiva(letra * 0.68)).opacity(0.75) }
+        }.multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
+    }
+}
+
+/// A painted tile to press.
+struct Tablilla: ButtonStyle {
+    var color = "yeso", activa = false, letra: Color?
+    func makeBody(configuration c: Configuration) -> some View {
+        c.label.foregroundStyle(letra ?? Color(pigmento: ["yeso", "blanco", "amarillo", "piedra"].contains(color) ? "tinta" : "blanco"))
+            .background { Muralla(color: color).clipShape(RoundedRectangle(cornerRadius: 8)) }
+            .overlay { RoundedRectangle(cornerRadius: 8).strokeBorder(Color(pigmento: "tinta"), lineWidth: 2.4) }
+            .overlay { if activa { RoundedRectangle(cornerRadius: 6).strokeBorder(Color(pigmento: "amarillo"), lineWidth: 2).padding(3) } }
+            .scaleEffect(c.isPressed ? 0.95 : 1).brightness(c.isPressed ? -0.06 : 0).contentShape(Rectangle())
+            .animation(.snappy(duration: 0.12), value: c.isPressed)
+    }
+}
+
+/// Words in lines, centered, as on a painted scroll.
+struct Renglones: Layout {
+    var espacio: CGFloat = 8, entre: CGFloat = 4
+    /// Each line: its views, its width, how far it reaches above and below the line the words sit on.
+    private func lineas(_ ancho: CGFloat, _ s: Subviews) -> [(ids: [Int], w: CGFloat, sube: CGFloat, baja: CGFloat)] {
+        var r: [(ids: [Int], w: CGFloat, sube: CGFloat, baja: CGFloat)] = []
+        for (i, v) in s.enumerated() {
+            let t = v.dimensions(in: .unspecified), b = t[VerticalAlignment.firstTextBaseline]
+            if let u = r.last, u.w + espacio + t.width <= ancho { r[r.count - 1] = (u.ids + [i], u.w + espacio + t.width, max(u.sube, b), max(u.baja, t.height - b)) } else { r.append(([i], t.width, b, t.height - b)) }
+        }
+        return r
+    }
+    func sizeThatFits(proposal p: ProposedViewSize, subviews s: Subviews, cache: inout ()) -> CGSize {
+        let l = lineas(p.width ?? .infinity, s)
+        return CGSize(width: l.map(\.w).max() ?? 0, height: l.map { $0.sube + $0.baja }.reduce(0, +) + entre * CGFloat(max(0, l.count - 1)))
+    }
+    func placeSubviews(in b: CGRect, proposal p: ProposedViewSize, subviews s: Subviews, cache: inout ()) {
+        let ls = lineas(b.width, s)
+        var y = b.minY + max(0, (b.height - ls.map { $0.sube + $0.baja }.reduce(0, +) - entre * CGFloat(max(0, ls.count - 1))) / 2)
+        for l in ls {
+            var x = b.midX - l.w / 2
+            for i in l.ids { let t = s[i].dimensions(in: .unspecified); s[i].place(at: CGPoint(x: x, y: y + l.sube - t[VerticalAlignment.firstTextBaseline]), proposal: .unspecified); x += t.width + espacio }
+            y += l.sube + l.baja + entre
+        }
+    }
+}
+
+/// The picture of a card, cut to fill its frame.
+struct Cuadro: View {
+    let c: Carta, taller: Taller
+    /// When its pieces began to swing; they come to rest by themselves.
+    var gesto: Date?
+    static let dura = 1.5
+    var body: some View {
+        let p = taller.pintura(c)
+        TimelineView(.animation(paused: gesto == nil)) { t in
+            Canvas { g, s in
+                guard let p else { return }
+                let k = gesto.map { min(1, max(0, t.date.timeIntervalSince($0) / Self.dura)) } ?? 0, fuerza = 1.7 * sin(.pi * k)
+                let z = max(s.width / Arte.ancho, s.height / Arte.alto)
+                g.translateBy(x: (s.width - Arte.ancho * z) / 2, y: (s.height - Arte.alto * z) / 2); g.scaleBy(x: z, y: z)
+                for x in p.fondo + p.figura { var h = g; h.concatenate(x.transforma(k * 2, fuerza: fuerza)); h.draw(Image(decorative: x.imagen, scale: 1), in: x.marco) }
+            }
+        }.background(Color(pigmento: "yeso")).clipped()
+    }
+}
+
+/// Something on the table: mostly its picture.
+struct CosaView: View {
+    let e: Encuentro, c: Cosa, lado: CGFloat
+    var body: some View {
+        let k = e.carta(c.carta), (p, t, r) = e.p.cuerpo(c), es = e.p.esCriatura(c), o = Objetivo.criatura(c.id)
+        let viva = e.vivas.contains(o), elegida = e.borrador.map { $0.sujetos.contains(c.id) || $0.objeto == o } ?? (e.atacan.contains(c.id) || e.bloqueador == c.id || e.recoge == c.id || e.bloqueos.contains { $0.quien == c.id })
+        let nombrada = e.habla?.señala.contains(c.id) ?? false, letra = lado * 0.155
+        VStack(spacing: 0) {
+            Cuadro(c: k, taller: e.taller, gesto: e.efectos.gestos[c.id]).frame(width: lado, height: lado * 0.78)
+                .overlay(alignment: .topLeading) { lleva }
+                .overlay(alignment: .topTrailing) { if c.vidas > 1 { sello("×\(c.vidas)") } }
+                .overlay(alignment: .bottomLeading) { encima(k) }
+                .saturation(c.girada ? 0.45 : 1).brightness(c.girada ? -0.13 : 0)
+            Text(k.titulo).font(Letra.titulo(letra)).lineLimit(1).minimumScaleFactor(0.6).foregroundStyle(Color(pigmento: "tinta"))
+                .padding(.leading, 4).padding(.trailing, es ? lado * 0.34 : 4).frame(width: lado, height: lado * 0.21, alignment: .leading)
+                .background { Color(pigmento: c.girada ? "piedra" : "yeso") }
+                .overlay(alignment: .top) { Rectangle().fill(Color(pigmento: "tinta")).frame(height: 1.6) }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 7))
+        .overlay { RoundedRectangle(cornerRadius: 7).strokeBorder(Color(pigmento: "tinta"), lineWidth: 2.4) }
+        .padding(3).background { RoundedRectangle(cornerRadius: 10).fill(Color(pigmento: Marco.color(k))) }
+        .overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(Color(red: 0.09, green: 0.065, blue: 0.055), lineWidth: 1.4) }
+        .overlay(alignment: .bottomTrailing) {
+            if es {
+                (Text("\(p)/") + Text("\(max(0, t - c.daño))").foregroundStyle(Color(pigmento: c.daño > 0 ? "rojo" : "tinta"))).font(Letra.titulo(letra * 1.1)).foregroundStyle(Color(pigmento: "tinta"))
+                    .padding(.horizontal, 5).background(RoundedRectangle(cornerRadius: 5).fill(Color(pigmento: "amarillo"))).overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(Color(pigmento: "tinta"), lineWidth: 1.8)).offset(x: 4, y: 3)
+            }
+        }
+        .overlay { if c.sueño > 0 || (c.girada && r.contains(.dormido) && c.nueva) { Sueño(lado: lado) } }
+        .overlay {
+            if elegida { RoundedRectangle(cornerRadius: 12).strokeBorder(Color(pigmento: "amarillo"), lineWidth: 4).padding(-4) }
+            else if nombrada { RoundedRectangle(cornerRadius: 12).strokeBorder(Color(pigmento: "blanco"), lineWidth: 3).padding(-3) }
+            else if viva { Perlas(color: Color(pigmento: "amarillo"), r: 2, radio: 13).padding(-4) }
+        }
+        .rotationEffect(.degrees(c.girada ? 5 : 0))
+        .shadow(color: .black.opacity(0.45), radius: 5, y: 3)
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("mesa")) } action: { e.efectos.marcos[o] = $0 }
+        .offset(e.efectos.empuje[c.id] ?? (e.p.ataque.contains(c.id) || e.atacan.contains(c.id) ? CGSize(width: 0, height: c.de == 0 ? -7 : 7) : .zero))
+        .zIndex(e.efectos.empuje[c.id] == nil ? 0 : 10)
+        .animation(.spring(duration: 0.3), value: e.atacan).animation(.spring(duration: 0.3), value: c.girada)
+        .accessibilityElement(children: .ignore).accessibilityLabel("\(k.titulo) \(p)/\(t)").accessibilityAddTraits(.isButton)
+    }
+    private func sello(_ s: String) -> some View { Text(s).font(Letra.titulo(lado * 0.14)).foregroundStyle(Color(pigmento: "blanco")).padding(.horizontal, 4).background(Color(pigmento: "tinta").opacity(0.8)) }
+    /// What it carries, as small pictures.
+    private var lleva: some View {
+        HStack(spacing: 2) {
+            ForEach(e.p.mesa.filter { $0.lleva == c.id }) { o in
+                Cuadro(c: e.carta(o.carta), taller: e.taller).frame(width: lado * 0.3, height: lado * 0.3).clipShape(Circle()).overlay(Circle().strokeBorder(Color(pigmento: "tinta"), lineWidth: 1.8))
+            }
+        }.padding(3)
+    }
+    /// The adjectives and ideas on it, as they are said of it.
+    private func encima(_ k: Carta) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            ForEach(Array(c.encima.enumerated()), id: \.offset) { _, x in
+                Text(Lengua.dicho(e.carta(x.carta), de: k)).font(Letra.titulo(lado * 0.125)).foregroundStyle(Color(pigmento: ["blanco", "amarillo"].contains(Marco.color(e.carta(x.carta))) ? "tinta" : "blanco"))
+                    .padding(.horizontal, 5).background(Color(pigmento: Marco.color(e.carta(x.carta))).opacity(0.95)).overlay(Rectangle().strokeBorder(Color(pigmento: "tinta"), lineWidth: 1))
+            }
+        }.padding(.bottom, 3)
+    }
+}
+
+/// "Zzz" rising from a sleeper.
+struct Sueño: View {
+    let lado: CGFloat
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 1 / 20)) { t in
+            Canvas { g, s in
+                for i in 0..<3 {
+                    let k = (t.date.timeIntervalSinceReferenceDate * 0.35 + Double(i) / 3).truncatingRemainder(dividingBy: 1)
+                    g.opacity = sin(k * .pi)
+                    let x = Text("z").font(Letra.titulo(lado * (0.16 + 0.12 * k))), en = CGPoint(x: s.width * (0.55 + 0.25 * k + 0.03 * sin(k * 9)), y: s.height * (0.5 - 0.45 * k))
+                    g.draw(x.foregroundStyle(Color(pigmento: "tinta")), at: CGPoint(x: en.x + 1.5, y: en.y + 1.5)); g.draw(x.foregroundStyle(Color(pigmento: "blanco")), at: en)
+                }
+            }
+        }.allowsHitTesting(false)
+    }
+}
+
+/// A player: life, cards, mana and ink.
+struct JugadorView: View {
+    let e: Encuentro, j: Int, k: CGFloat
+    var body: some View {
+        let g = e.p.jugadores[j], fuentes = e.p.fuentes(j), m = min(20 * k, 178 * k / CGFloat(max(1, fuentes.count)) - 1)
+        HStack(spacing: 8 * k) {
+            ZStack {
+                Circle().fill(Color(pigmento: "amarillo")); Circle().fill(Color(pigmento: "rojo")).padding(4 * k); Circle().strokeBorder(Color(pigmento: "tinta"), lineWidth: 2.2)
+                Text("\(g.vida)").font(Letra.titulo(20 * k)).foregroundStyle(Color(pigmento: "blanco")).contentTransition(.numericText())
+            }
+            .frame(width: 42 * k, height: 42 * k)
+            .overlay { if e.vivas.contains(.jugador(j)) { Perlas(color: Color(pigmento: "amarillo"), r: 2, radio: 30 * k).padding(-5) } else if e.borrador?.objeto == .jugador(j) { Circle().strokeBorder(Color(pigmento: "amarillo"), lineWidth: 4).padding(-5) } }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("mesa")) } action: { e.efectos.marcos[.jugador(j)] = $0 }
+            VStack(alignment: .leading, spacing: 3 * k) {
+                HStack(spacing: 1) {
+                    ForEach(Array(fuentes.enumerated()), id: \.offset) { _, f in SimboloView(f.mana, m).opacity(f.libre ? 1 : 0.3).saturation(f.libre ? 1 : 0.3) }
+                    ForEach(0..<g.tinta, id: \.self) { _ in Gota().fill(Color(pigmento: "celeste")).overlay(Gota().stroke(Color(pigmento: "tinta"), lineWidth: 1.5)).frame(width: 12 * k, height: 17 * k) }
+                }.frame(height: 20 * k)
+                HStack(spacing: 5 * k) {
+                    if j == 1 { cuenta(g.mano.count, "rectangle.portrait.on.rectangle.portrait.fill") }
+                    cuenta(g.mazo.count, "square.stack.3d.up.fill")
+                    if e.p.corona == j { medalla("corona") }
+                    if e.p.siesta == j { medalla("siesta") }
+                }.frame(height: 14 * k)
+            }
+        }
+    }
+    private func cuenta(_ n: Int, _ s: String) -> some View { HStack(spacing: 2) { Image(systemName: s).font(.system(size: 9.5 * k)); Text("\(n)").font(Letra.titulo(13 * k)) }.foregroundStyle(Color(pigmento: "blanco").opacity(0.85)) }
+    private func medalla(_ l: String) -> some View {
+        Cuadro(c: e.carta(e.cat.indice[l]!), taller: e.taller).frame(width: 24 * k, height: 18 * k).clipShape(RoundedRectangle(cornerRadius: 3)).overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Color(pigmento: "tinta"), lineWidth: 1.2))
+    }
+}
+/// A drop of ink.
+struct Gota: Shape {
+    func path(in r: CGRect) -> Path {
+        Path { p in
+            p.move(to: CGPoint(x: r.midX, y: r.minY))
+            p.addCurve(to: CGPoint(x: r.midX, y: r.maxY), control1: CGPoint(x: r.maxX + r.width * 0.35, y: r.midY + r.height * 0.1), control2: CGPoint(x: r.maxX, y: r.maxY))
+            p.addCurve(to: CGPoint(x: r.midX, y: r.minY), control1: CGPoint(x: r.minX, y: r.maxY), control2: CGPoint(x: r.minX - r.width * 0.35, y: r.midY + r.height * 0.1))
+        }
+    }
+}

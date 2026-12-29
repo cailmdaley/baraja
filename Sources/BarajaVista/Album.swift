@@ -71,9 +71,13 @@ public struct Album: View {
     public init(_ taller: Taller) { self.taller = taller }
     @State var abierta: Carta?
     @State var filtro: Estante?
+    @State var jugando = false
     let escala: CGFloat = 0.72
 
     public var body: some View {
+        if jugando { PartidaView(taller) { withAnimation { jugando = false } } } else { estantería }
+    }
+    private var estantería: some View {
         ZStack {
             Marco.mesa.ignoresSafeArea()
             ScrollView {
@@ -85,6 +89,7 @@ public struct Album: View {
             }
             .overlay(alignment: .top) {
                 HStack(spacing: 8) {
+                    Button { withAnimation { jugando = true } } label: { Text("Jugar").font(Letra.titulo(18)).padding(.horizontal, 16).padding(.vertical, 5) }.buttonStyle(Tablilla(color: "rojo"))
                     ForEach(Estante.allCases, id: \.self) { e in
                         Button { withAnimation(.snappy) { filtro = filtro == e ? nil : e } } label: {
                             HStack(spacing: 6) {
@@ -109,7 +114,7 @@ public struct Album: View {
         .onKeyPress(.escape) { abre(nil); return .handled }
         .onKeyPress(.rightArrow) { mueve(1) }
         .onKeyPress(.leftArrow) { mueve(-1) }
-        .onAppear { if let l = ProcessInfo.processInfo.environment["BARAJA_ABRE"] { abierta = taller.cartas.first { $0.lema == l } } }
+        .onAppear { if PartidaView.pendiente(taller) { jugando = true }; if let l = ProcessInfo.processInfo.environment["BARAJA_ABRE"] { abierta = taller.cartas.first { $0.lema == l } } }
     }
     func abre(_ c: Carta?) { withAnimation(.spring(duration: 0.35, bounce: 0.2)) { abierta = c } }
     func mueve(_ d: Int) -> KeyPress.Result {

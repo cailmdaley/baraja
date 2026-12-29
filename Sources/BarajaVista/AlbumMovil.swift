@@ -7,6 +7,7 @@ import SwiftUI
 public struct Album: View {
     let taller: Taller
     @State private var abierta: Carta?
+    @State private var jugando = false
     @State private var estante = Estante.blanco
     @AppStorage("cartasPorFila") private var porFila = 2
     @Namespace private var sitio
@@ -41,21 +42,25 @@ public struct Album: View {
                 if !v.isEmpty, let c = taller.cartas.first(where: { $0.lema == v[v.count / 2] }) { estante = Estante(c) }
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
+                VStack(spacing: 6) {
+                Button { jugando = true } label: { Text("Jugar").font(Letra.titulo(22)).frame(maxWidth: .infinity, minHeight: 50) }.buttonStyle(Tablilla(color: "rojo")).padding(.horizontal, 8)
                 HStack(spacing: 0) {
                     ForEach(Estante.allCases, id: \.self) { e in
                         Button { withAnimation(.snappy) { lector.scrollTo(e, anchor: .top) } } label: {
                             MarcaView(e, 31).scaleEffect(estante == e ? 1.22 : 1).opacity(estante == e ? 1 : 0.7).frame(maxWidth: .infinity, minHeight: 50).contentShape(.rect)
                         }.accessibilityLabel(e.nombre)
                     }
-                }.buttonStyle(.plain).padding(.horizontal, 8).padding(.top, 6).background(alignment: .top) { Orilla() }.animation(.snappy, value: estante)
+                }.buttonStyle(.plain)
+                }.padding(.horizontal, 8).padding(.top, 6).background(alignment: .top) { Orilla() }.animation(.snappy, value: estante)
             }
         }
         .background(Marco.mesa)
         .simultaneousGesture(MagnifyGesture().onEnded { g in withAnimation(.snappy) { porFila = g.magnification > 1 ? 2 : 3 } })
         .fullScreenCover(item: $abierta) { c in Fichas(cartas: estantes.flatMap(\.cartas), taller: taller, lema: c.lema, sitio: sitio) }
+        .fullScreenCover(isPresented: $jugando) { PartidaView(taller) { jugando = false } }
         .overlay { if let f = taller.fallo { Text(f).padding().background(.red).foregroundStyle(.white) } }
         .preferredColorScheme(.dark)
-        .onAppear { if let l = ProcessInfo.processInfo.environment["BARAJA_ABRE"] { abierta = taller.cartas.first { $0.lema == l } } }
+        .onAppear { if PartidaView.pendiente(taller) { jugando = true }; if let l = ProcessInfo.processInfo.environment["BARAJA_ABRE"] { abierta = taller.cartas.first { $0.lema == l } } }
     }
 
     private func letrero(_ e: Estante, _ n: Int) -> some View {
@@ -177,7 +182,7 @@ private struct Ficha: View {
 }
 
 /// The card, leaning as the phone does, or under the finger that holds it.
-private struct CartaEnMano: View {
+struct CartaEnMano: View {
     let c: Carta, taller: Taller, inclinacion: Inclinacion?
     @State private var dedo: CGSize?
     @State private var saluda = false

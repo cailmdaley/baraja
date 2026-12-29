@@ -25,7 +25,13 @@ public struct Simulacion: Sendable {
     /// A forty-card deck as a draft might leave it: two colors, seventeen places, fifteen creatures or so,
     /// and each card as likely as its rarity makes it in a pack.
     func mazo(_ azar: inout Azar) -> (cartas: [Int], colores: Int) {
-        let a = Int.random(in: 0..<5, using: &azar), b = (a + Int.random(in: 1..<5, using: &azar)) % 5, m = UInt8(1 << a | 1 << b)
+        let a = Int.random(in: 0..<5, using: &azar), b = (a + Int.random(in: 1..<5, using: &azar)) % 5
+        return mazo(a, b, &azar)
+    }
+    /// A deck of two colors, for a match someone is going to play.
+    public func mazo(_ a: Mana, _ b: Mana, semilla: UInt64) -> [Int] { var azar = Azar(s: semilla); return mazo(a.rawValue, b.rawValue, &azar).cartas }
+    private func mazo(_ a: Int, _ b: Int, _ azar: inout Azar) -> (cartas: [Int], colores: Int) {
+        let m = UInt8(1 << a | 1 << b)
         let peso = [10.0, 3, 1, 0.3]
         func baraja(_ criatura: Bool, _ n: Int) -> [Int] {
             let sirven = cat.fichas.indices.filter { let f = cat[$0]; return f.carta.ficha != true && f.tipo != .Lugar && f.tipo != .Gramática && (f.tipo == .Criatura) == criatura && f.colores & ~m == 0 }

@@ -28,12 +28,15 @@ func hoja(_ im: [CGImage], columnas: Int, ancho: Int) -> CGImage {
 func cuentaPartida(_ cat: Catalogo, _ semilla: UInt64) {
     var p = Simulacion(cat).partida(semilla), k = 0
     let r = Rival()
+    var antes = p
     while true {
         for s in p.sucesos[k...] {
             switch s {
             case .turno(let j): print("\n— Turno \(p.turno), jugador \(j + 1). Vida \(p.jugadores[0].vida) a \(p.jugadores[1].vida).")
             case .ir(_, let c): print("  \(Lengua.voy(cat.fichas[c].carta))")
-            case .dice(_, let f), .ataca(_, let f), .bloquea(_, let f): print("  \(f)")
+            case .dice(let d, let f): print("  \(f)   · \(Lengua.english(d, antes))")
+            case .repite(_, let f): print("  Otra vez: \(f)")
+            case .ataca(_, let f), .bloquea(_, let f): print("  \(f)")
             case .salta(_, let f): print("  ¡Ahora! \(f)")
             case .noPasa: print("  (No pasa nada.)")
             case .muere(let c, _): print("      † \(cat.fichas[c].carta.lema)")
@@ -43,7 +46,7 @@ func cuentaPartida(_ cat: Catalogo, _ semilla: UInt64) {
             default: break
             }
         }
-        k = p.sucesos.count; p.haz(r.decide(p))
+        k = p.sucesos.count; antes = p; p.haz(r.decide(p))
     }
 }
 func informe(_ r: Simulacion, _ cat: Catalogo, _ s: Double) {
@@ -67,6 +70,7 @@ baraja partida [semilla]                                one match between two co
 baraja simula [-n 20000] [-o medidas.tsv]               many matches; how much each card helps when drawn
 baraja memoria lema  [-o out/memoria.png]               one card from freshly restored to nearly forgotten
 baraja gramatica [-n 20000]                             what the small words are worth in matches won
+baraja ensayo [-n 20]                                   matches played through the screen's own controls; what got stuck
 baraja fases lema    [-o out/fases.png]                 the motion loop of one picture, frame by frame
 baraja icono dibujo.svg [-o out/icono.png]              the app's icon, from a picture
 """
@@ -132,6 +136,13 @@ do {
         if let f = op["-o"] {
             try cat.fichas.indices.filter { r.cartas[$0].robada > 0 }.map { "\(cat.fichas[$0].carta.lema)\t\(String(format: "%.1f", r.cartas[$0].mejora * 100))\t\(String(format: "%.1f", r.cartas[$0].error * 100))" }.joined(separator: "\n").write(toFile: f, atomically: true, encoding: .utf8)
         }
+    case "ensayo":
+        // Its answers are not the player's: they go to a folder of their own.
+        setenv("BARAJA_DIARIO", NSTemporaryDirectory() + "baraja-ensayo-\(getpid())", 1)
+        let r = await ensaya(Int(op["-n"] ?? "20")!), m = await ensaya(Int(op["-n"] ?? "20")! / 4, deMemoria: true)
+        for q in r.quejas + m.quejas { print(q) }
+        print("\(r.ganadas) won, \(m.ganadas) by heart, \(r.quejas.count + m.quejas.count) complaints")
+        if !r.quejas.isEmpty || !m.quejas.isEmpty { exit(1) }
     case "gramatica":
         let col = try Coleccion(dir), cat = try Catalogo(col.cartas), n = Int(op["-n"] ?? "20000")!
         for (l, g) in [("everything", Gramatica.todas), ("no dos", [.siempre, .si]), ("no siempre", [.dos, .si]), ("no si", [.dos, .siempre]), ("none of them", [])] as [(String, Gramatica)] {

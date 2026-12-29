@@ -10,10 +10,10 @@ struct Azar: RandomNumberGenerator, Sendable {
 }
 
 /// What a sentence acts on.
-public enum Objetivo: Hashable, Sendable { case nada, criatura(Int), jugador(Int) }
+public enum Objetivo: Hashable, Sendable, Codable { case nada, criatura(Int), jugador(Int) }
 
 /// A play: one sentence, made of cards from the hand and creatures on the table.
-public struct Frase: Hashable, Sendable {
+public struct Frase: Hashable, Sendable, Codable {
     /// Position in the hand of the card the sentence is built on.
     public var carta: Int
     /// The small word in it, if any: dos, siempre or si.
@@ -28,15 +28,16 @@ public struct Frase: Hashable, Sendable {
     var mano: [Int] { [carta] + adjetivos }
 }
 
-public enum Accion: Hashable, Sendable {
+public enum Accion: Hashable, Sendable, Codable {
     case ir(Int)                                // go to a place: position in the hand
     case decir(Frase)
     case coger(objeto: Int, criatura: Int)      // a creature picks up an object from the table
     case atacar([Int])
     case bloquear([Bloqueo])
     case pasar
+    case tinta                                  // a sentence said by heart earns a drop of ink, once a turn
 }
-public struct Bloqueo: Hashable, Sendable {
+public struct Bloqueo: Hashable, Sendable, Codable {
     public var quien: Int, a: Int
     public init(quien: Int, a: Int) { self.quien = quien; self.a = a }
 }
@@ -85,6 +86,8 @@ public struct Jugador: Sendable {
     /// Ink: each drop pays for one mana of any color, once.
     public var tinta = 0
     public var haIdo = false
+    /// Has earned this turn's drop of ink.
+    public var haEscrito = false
     /// The small words this player can use.
     public var gramatica = Gramatica.todas
 }
@@ -117,7 +120,7 @@ public struct Partida: Sendable {
 
     public enum Suceso: Hashable, Sendable {
         case turno(Int), ir(Int, carta: Int), dice(Dicha, String), noPasa(Dicha), viene(Int), muere(carta: Int, de: Int), roba(Int, Int)
-        case ataca([Int], String), bloquea([Bloqueo], String), daño(Objetivo, Int), vida(Int, Int), salta(Dicha, String), nota(String), fin(Int?)
+        case ataca([Int], String), bloquea([Bloqueo], String), daño(Objetivo, Int), vida(Int, Int), salta(Dicha, String), repite(Dicha, String), nota(String), fin(Int?)
     }
     mutating func anota(_ s: Suceso) { if cuenta { sucesos.append(s) } }
 
@@ -143,6 +146,8 @@ public struct Partida: Sendable {
     // MARK: looking at the table
 
     public func indice(_ id: Int) -> Int? { mesa.firstIndex { $0.id == id } }
+    /// Creatures that must attack this turn.
+    public var obligadas: [Int] { mesa.filter { $0.obligada && puedeAtacar($0) }.map(\.id) }
     public func esCriatura(_ c: Cosa) -> Bool { cat[c.carta].tipo == .Criatura }
     public func criaturas(_ j: Int) -> [Cosa] { mesa.filter { $0.de == j && esCriatura($0) } }
 
@@ -189,6 +194,11 @@ public struct Partida: Sendable {
         m[5] += Int16(jugadores[j].tinta)
         return m
     }
+    /// Everything that gives mana, and whether it is still to be used. Any color is nil.
+    public func fuentes(_ j: Int) -> [(mana: Mana?, libre: Bool)] {
+        (jugadores[j].lugares.map { (cat[$0.carta].da ?? 5, !$0.girado) } + mesa.filter { $0.de == j && cat[$0.carta].da != nil }.map { (cat[$0.carta].da!, !$0.girada && !(esCriatura($0) && $0.nueva)) })
+            .sorted { $0.0 < $1.0 }.map { (Mana(rawValue: $0.0), $0.1) }
+    }
     static func llega(_ m: SIMD8<Int16>, _ c: Coste) -> Bool {
         guard m.wrappedSum() >= c.v.wrappedSum() else { return false }
         var falta: Int16 = 0
@@ -227,6 +237,7 @@ public struct Partida: Sendable {
 
     public mutating func haz(_ a: Accion) {
         switch (espera, a) {
+        case (_, .tinta): if !jugadores[decide].haEscrito { jugadores[decide].tinta += 1; jugadores[decide].haEscrito = true }
         case (.principal, .ir(let i)):
             let c = jugadores[activo].mano.remove(at: i)
             jugadores[activo].haIdo = true
@@ -427,6 +438,8 @@ public struct Partida: Sendable {
             guard let s = d.sujetos.first.flatMap(indice), let o = blanco else { return }
             mesa[o].hoyP += cuerpo(mesa[s]).p; mesa[s].girada = true
         case .roba: roba(j, n)
+        // The card that was named, if it is there: a wrong guess costs the rival nothing.
+        case .tira where d.pide != nil: if let k = jugadores[rival].mano.firstIndex(of: d.pide!) { jugadores[rival].tumba.append(jugadores[rival].mano.remove(at: k)) }
         case .tira: for _ in 0..<n where !jugadores[rival].mano.isEmpty { jugadores[rival].tumba.append(jugadores[rival].mano.remove(at: Int.random(in: 0..<jugadores[rival].mano.count, using: &azar))) }
         case .quita: if !jugadores[rival].mano.isEmpty { jugadores[j].mano.append(jugadores[rival].mano.remove(at: Int.random(in: 0..<jugadores[rival].mano.count, using: &azar))) }
         case .trae: for _ in 0..<n { entra(cat.indice[e.que!]!, de: j, dueño: j, ficha: true) }
@@ -616,7 +629,7 @@ public struct Partida: Sendable {
     }
     private mutating func empieza_(primero: Bool) {
         turno += 1; haAtacado = false; espera = .principal; anota(.turno(activo))
-        jugadores[activo].haIdo = false
+        jugadores[activo].haIdo = false; jugadores[activo].haEscrito = false
         for i in jugadores[activo].lugares.indices { jugadores[activo].lugares[i].girado = false }
         for i in mesa.indices where mesa[i].de == activo {
             mesa[i].nueva = false
@@ -631,6 +644,7 @@ public struct Partida: Sendable {
                 guard let v = presa(repetidas[k]) else { continue }
                 repetidas[k].objeto = .criatura(v)
             }
+            if cuenta { let d = repetidas[k]; anota(.repite(d, Lengua.frase(d, self))) }
             ejecuta(repetidas[k])
         }
         for c in mesa where c.de == activo { for (k, de) in c.encima { for (q, e, r) in cat[k].efectos where q == .turno { efecto(e, r, de: de, fuente: c.id, Dicha(de: de, carta: k)) } } }

@@ -1,0 +1,13 @@
+<svg viewBox="0 0 400 300">
+<g id="fondo"><banda y="0" h="96" fill="granate"/><banda y="96" h="100" fill="ocre"/><banda y="196" h="110" fill="noche"/>
+<path d="M-10 262H410V310H-10z" fill="tierra" patron="ladrillo" tono="ocre" paso="18"/></g>
+<g id="figura">
+<g mueve="0 0 -4 250 150"><path d="M112 128C104 66 150 30 238 34C326 38 372 76 364 132L352 148H124z" fill="pardo" patron="rayas" paso="15"/><path d="M168 42L160 148H186L190 36zM290 42L300 148H324L316 52z" fill="amarillo" perlas="rojo" perla="2"/><path d="M112 126H366L364 148H114z" fill="amarillo"/><path d="M226 122H254V160H226z" fill="gris"/><circle cx="240" cy="142" r="6" fill="tinta"/></g>
+<path d="M118 152H362V196H118z" fill="negro" stroke-width="4"/>
+<g mueve="0 5 0 0 0"><ojo x="170" y="178" r="13" mira="-1 0" iris="amarillo"/><ojo x="208" y="178" r="13" mira="-1 0" iris="amarillo"/></g><g mueve="0 4 0 0 0 0.4"><ojo x="262" y="182" r="8" mira="-1 0.4" iris="rojo"/><ojo x="284" y="182" r="8" mira="-1 0.4" iris="rojo"/></g><g mueve="0 4 0 0 0 0.7"><ojo x="326" y="178" r="10" mira="-1 0"/></g>
+<path d="M112 194H368L358 278H122z" fill="pardo" patron="rayas" paso="16"/><path d="M160 194H188L188 278H164zM296 194H324L320 278H294z" fill="amarillo" perlas="rojo" perla="2"/><path d="M110 190H370V206H110z" fill="amarillo"/><path d="M222 206H260V240C254 252 228 252 222 240z" fill="gris"/><path d="M241 218V236" stroke-width="6"/>
+<path d="M136 278H164V292H136zM316 278H344V292H316z" fill="tierra"/>
+<path d="M-8 300C-6 226 10 196 44 190C78 192 96 222 98 300z" fill="azul" patron="pliegues" paso="15"/>
+<g mueve="4 0 3 46 200"><path d="M10 134C8 98 28 78 54 80C82 82 92 104 90 128L102 142L90 148C90 172 76 188 54 188C26 188 12 166 10 134z" fill="carne"/><path d="M4 140C-4 90 20 62 56 64C78 66 90 78 92 94C70 88 46 92 38 104C36 124 32 150 18 164C10 158 6 150 4 140z" fill="rojo"/><path d="M52 66C48 44 64 34 76 42C74 52 66 60 62 68z" fill="rojo"/><ojo x="70" y="122" r="10" mira="1 0.2"/><path d="M56 104Q70 94 86 104" stroke-width="4"/><ellipse cx="74" cy="164" rx="8" ry="9" fill="granate"/><circle cx="50" cy="150" r="7" fill="rosa" stroke="none"/></g>
+<g mueve="0 0 -4 60 230"><path d="M52 232C78 236 100 224 118 206" stroke-width="27"/><path d="M52 232C78 236 100 224 118 206" stroke="azul" stroke-width="20"/><path d="M112 198C110 184 122 176 132 182L148 184C154 190 148 196 140 196C146 200 142 208 134 208C126 216 114 212 112 198z" fill="carne"/></g>
+</g></svg>
