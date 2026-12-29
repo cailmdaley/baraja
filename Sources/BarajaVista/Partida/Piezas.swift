@@ -132,7 +132,7 @@ struct CosaView: View {
         .shadow(color: .black.opacity(0.45), radius: 5, y: 3)
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("mesa")) } action: { e.efectos.marcos[o] = $0 }
         .offset(e.efectos.empuje[c.id] ?? (e.p.ataque.contains(c.id) || e.atacan.contains(c.id) ? CGSize(width: 0, height: c.de == 0 ? -7 : 7) : .zero))
-        .zIndex(e.efectos.empuje[c.id] == nil ? 0 : 10)
+        .zIndex(e.efectos.enElAire.contains(c.id) ? 10 : 0)
         .animation(.spring(duration: 0.3), value: e.atacan).animation(.spring(duration: 0.3), value: c.girada)
         .accessibilityElement(children: .ignore).accessibilityLabel("\(k.titulo) \(p)/\(t)").accessibilityAddTraits(.isButton)
     }

@@ -31,14 +31,16 @@ struct MesaView: View {
 
     var body: some View {
         GeometryReader { g in
-            let s = g.size, apaisado = s.height < 520, ancho = s.width > 1000
+            let s = g.size, apaisado = s.height < 520 && s.width > s.height, ancho = s.width > 1000
             Group {
                 if apaisado { tumbada(s) } else if ancho {
                     HStack(spacing: 0) { mesa(CGSize(width: s.width - 310, height: s.height)); LateralView(e: e, lee: lee).frame(width: 310) }
                 } else { mesa(s) }
             }
-            .overlay { EfectosView(e: e.efectos).ignoresSafeArea(.keyboard) }.coordinateSpace(.named("mesa"))
+            .overlay { EfectosView(e: e.efectos) }.coordinateSpace(.named("mesa"))
         }
+        // The keyboard covers the table instead of squeezing it; what is being written moves above it.
+        .ignoresSafeArea(.keyboard)
         .overlay { if let c = lee { LecturaView(c: c, taller: e.taller) { withAnimation(.snappy) { lee = nil } } } }
         .sheet(isPresented: $cronica) { CronicaView(e: e) }
         .sensoryFeedback(.impact(weight: .heavy), trigger: e.efectos.golpes)
@@ -47,8 +49,14 @@ struct MesaView: View {
 
     /// Upright: rival, sentence, player, hand.
     private func mesa(_ s: CGSize) -> some View {
-        let k = max(0.8, min(1.7, min(s.width / 393, s.height / 750))), escribe = e.ejercicio?.escrito == true
+        let k = max(0.8, min(1.7, min(s.width / 393, s.height / 750))), escribe = !e.ocupado && e.ejercicio?.escrito == true
         return VStack(spacing: 0) {
+            if escribe, Self.teclado > 0 {
+                lado(1, k).frame(height: max(60 * k, s.height - Self.teclado - 290 * k))
+                FraseView(e: e, k: k, mira: $mira).frame(height: 130 * k)
+                abajo(k).frame(height: 160 * k).background { oscura }
+                lado(0, k).frame(maxHeight: .infinity)
+            } else {
             lado(1, k).frame(maxHeight: .infinity)
             if let q = e.pregunta {
                 FraseView(e: e, k: k, mira: $mira).frame(height: 130 * k)
@@ -57,19 +65,28 @@ struct MesaView: View {
             } else {
                 FraseView(e: e, k: k, mira: $mira).frame(height: (escribe ? 150 : 172) * k).onTapGesture { tocaFrase() }.zIndex(1)
                 lado(0, k).frame(maxHeight: .infinity)
-                ZStack { abajo(k) }.frame(height: 188 * k).background { Muralla(color: pared(0), semilla: 7).overlay(Color.black.opacity(0.62)).ignoresSafeArea() }
+                ZStack { abajo(k) }.frame(height: 188 * k).background { oscura }
+            }
             }
         }
     }
+    /// What a phone's keyboard hides of the table, above the home bar. BARAJA_TECLADO tries it on the Mac.
+    #if os(iOS)
+    static let teclado: CGFloat = 310
+    #else
+    static let teclado = CGFloat(ProcessInfo.processInfo.environment["BARAJA_TECLADO"].flatMap(Double.init) ?? 0)
+    #endif
+    private var oscura: some View { Muralla(color: pared(0), semilla: 7).overlay(Color.black.opacity(0.62)).ignoresSafeArea() }
+
     /// On its side: the table on the left, the words on the right.
     private func tumbada(_ s: CGSize) -> some View {
-        let k = max(0.72, s.height / 430)
+        let k = max(0.72, s.height / 430), escribe = !e.ocupado && e.ejercicio?.escrito == true && Self.teclado > 0
         return HStack(spacing: 0) {
             VStack(spacing: 0) { lado(1, k).frame(maxHeight: .infinity); lado(0, k).frame(maxHeight: .infinity) }.frame(width: s.width * 0.5)
             VStack(spacing: 0) {
-                FraseView(e: e, k: k * 0.92, mira: $mira).onTapGesture { tocaFrase() }
-                if let q = e.pregunta { AcertijoView(e: e, q: q).frame(height: s.height * 0.5); if q.elegida != nil { acierto(q, k * 0.8) } } else { ZStack { abajo(k) }.frame(height: 176 * k) }
-            }.background { Muralla(color: pared(0), semilla: 7).overlay(Color.black.opacity(0.62)).ignoresSafeArea() }
+                FraseView(e: e, k: k * (escribe ? 0.7 : 0.92), mira: $mira).frame(maxHeight: escribe ? 74 * k : .infinity).onTapGesture { tocaFrase() }
+                if let q = e.pregunta { AcertijoView(e: e, q: q).frame(height: s.height * 0.5); if q.elegida != nil { acierto(q, k * 0.8) } } else { ZStack { abajo(k) }.frame(height: (escribe ? 120 : 176) * k); if escribe { Spacer(minLength: 0) } }
+            }.background { oscura }
         }
     }
     private func pared(_ j: Int) -> String { ["ocre", "azul", "noche", "rojo", "verde"][(j == 0 ? e.apunte.mios : e.apunte.suyos)[0].rawValue] }
@@ -87,7 +104,12 @@ struct MesaView: View {
             if j == 1 { menu(k) } else { boton(k) }
         }.padding(.horizontal, 12 * k).padding(.vertical, 5 * k)
         return VStack(spacing: 0) {
+            #if os(macOS)
+            // Room for the window's buttons.
+            if j == 1 { barra.padding(.top, 20) }
+            #else
             if j == 1 { barra }
+            #endif
             if j == 1 { carteles(1, k) }
             GeometryReader { g in
                 let l = tamaño(cosas.map { e.p.esCriatura($0) ? 1 : 0.7 }, g.size, 128 * k)
@@ -104,7 +126,7 @@ struct MesaView: View {
         }
         .background { Muralla(color: pared(j), semilla: j * 4 + 2).overlay(Color.black.opacity(0.4)).ignoresSafeArea() }
         .contentShape(Rectangle()).onTapGesture { if e.habla?.espera == true { e.sigue() } }
-        .zIndex(e.efectos.empuje.keys.contains { id in e.p.indice(id).map { e.p.mesa[$0].de == j } ?? false } ? 3 : 0)
+        .zIndex(e.efectos.enElAire.contains { id in e.p.indice(id).map { e.p.mesa[$0].de == j } ?? false } ? 3 : 0)
     }
     /// Chooses what can be chosen now; anything else is read.
     private func toca(_ c: Cosa) { if e.habla?.espera == true { e.sigue() } else if !withAnimation(.snappy, { e.toca(c.id) }) { lee = e.carta(c.carta) } }
