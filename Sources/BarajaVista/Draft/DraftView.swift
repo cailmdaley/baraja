@@ -123,13 +123,11 @@ struct Tarjeta: View {
 /// One card, open: to read, to remember, to take.
 private struct AbiertaView: View {
     let s: Sala, c: Carta, glosa: Bool
-    @State private var en: Bool
+    @State private var en = false
     @State private var escrito = ""
     @State private var agitada = true
     @FocusState private var foco: Bool
 
-    /// A picture of a black cat could be *gato*: words that aren't things come with their meaning.
-    init(s: Sala, c: Carta, glosa: Bool) { self.s = s; self.c = c; self.glosa = glosa; _en = State(initialValue: c.clase != "nombre") }
     private var oculta: Bool {
         switch s.fase { case .mira: s.pide; case .escribe: true; case .repaso(let v): !v; default: false }
     }

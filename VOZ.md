@@ -12,15 +12,15 @@
 
 To give a job to another reader, change `Papel.lector` and the list in `make voz`.
 
-`Sources/BarajaVista/Voz/` does the talking: a recording if `Voces/dichos/` has one, otherwise a sentence made on the spot by Kyutai's pocket-tts on Core ML (`Locutora`), otherwise, while the model loads or is missing, the system's best voice from Spain. One model speaks for all four. A reader is three megabytes in the model's memory, copied in before each sentence, which takes about a millisecond. The text is the seed, so the same sentence always sounds the same. Where that comes out wrong, `Voces/semillas.tsv` (in Git) gives another seed for that reader and that text.
+`Sources/BarajaVista/Voz/` does the talking: a recording if `Voces/dichos/` has one, otherwise a sentence made on the spot by Kyutai's pocket-tts on Core ML (`Locutora`), otherwise, while the model loads or is missing, the system's best voice from Spain. One model speaks for all four. A reader is three megabytes in the model's memory, copied in before each sentence, which takes about a millisecond. The text is the seed, so the same sentence always sounds the same. Words said alone are always played from recordings. Where a reading comes out wrong, `Voces/semillas.tsv` (in Git) gives another seed for that reader and that text.
 
 Sound is an extra. Everything slow happens on the voice's own queue, nothing waits for it, and what fails is silent. `Taller.sonido` turns it on and off and is remembered; turning it off cuts off whatever is being said. `Taller.callado` silences one run without touching that choice, as `BARAJA_CALLADO=1` does. When either is silent at launch, the model isn't loaded.
 
-`make voz` puts the model and the four readers in `Sources/BarajaVista/Voces/`, which Git ignores and the build copies into both apps, 117 MB in all. They come from `~/Library/Application Support/Baraja/voz/`, on Cail's Mac. Without them everything builds, and the system's voice does all the jobs.
+`make voz` puts the model and the four readers in `Sources/BarajaVista/Voces/`, which Git ignores and the build copies into both apps, 130 MB in all. They come from `~/Library/Application Support/Baraja/voz/`, on Cail's Mac. Without them everything builds, and the system's voice does all the jobs.
 
 - `modelo/` (106 MB) is `lang/es` and `mimi_decoder` of [singgihnn/pocket-tts-coreml](https://huggingface.co/singgihnn/pocket-tts-coreml), plus `silencio.f32`, one frame of coded silence taken from the model's own output.
 - `voces/*.voz` (3 MB each) is what a reader leaves in the model's memory. `baraja-cli voz vectores ref.f16 --modelo … -o x.voz` makes one from the vectors `herramientas/voz/ref.py` writes, and `herramientas/voz/kv.py` makes one from a voice of Kyutai's own.
-- `dichos/indice.json` maps a text, letter for letter, to its recording, whoever would have said it.
+- `dichos/` (13 MB) is every single word, recorded by `baraja-cli voz graba` as part of `make voz`, so that the phone plays exactly what was checked on the Mac. `indice.json` maps each text to its file. *Leéis*, which Lu can't say, is said by the Mac's Mónica.
 
 `baraja-cli voz lineas file --modelo … --voz … -o folder` writes one WAV per line, exactly as the game would say it, and never plays sound. `herramientas/voz/` measures them: `mide.py` counts wrong words with Whisper, `acento.py` how far apart *s* and *z* are, with `lineas.txt` and `pares.txt`. They run from `~/.cache/baraja`, with a Python that has `mlx_audio`, `onnxruntime` and `soundfile`.
 

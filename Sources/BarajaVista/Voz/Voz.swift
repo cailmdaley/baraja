@@ -26,7 +26,7 @@ public enum Papel: CaseIterable, Sendable {
     }
 }
 
-/// The voice of the game. What is written on the cards is played from recordings, if there are any; anything else is made on the spot;
+/// The voice of the game. Single words are played from recordings, so that every machine says them as they were checked; anything else is made on the spot;
 /// and while neither is possible the system's best voice from Spain speaks.
 ///
 /// `Voces/` in the bundle holds the recordings and the model. They aren't in the repository: see VOZ.md.
@@ -85,7 +85,7 @@ final class Locutorio: @unchecked Sendable {
     /// Says it, and silences whatever was being said. False when it can't, and another voice must.
     func di(_ s: String, _ quien: Papel) -> Bool {
         let yo = calla()
-        let grabado = dichos[s].map { carpeta!.appendingPathComponent("dichos/\($0)") }
+        let grabado = dichos[Lengua.hablado(s)].map { carpeta!.appendingPathComponent("dichos/\($0)") }
         guard grabado != nil || lista else { return false }
         cola.async { [self] in
             // Nothing of an old sentence may follow the beginning of a new one.

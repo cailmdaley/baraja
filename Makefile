@@ -26,6 +26,13 @@ voz: ## puts the model and the four voices where the build picks them up; VOZ.md
 	mkdir -p Sources/BarajaVista/Voces/voces
 	cp -Rc "$(CASA_VOZ)/modelo" Sources/BarajaVista/Voces/
 	for v in lu1 tux2 redondo2 lola; do cp -c "$(CASA_VOZ)/voces/$$v.voz" Sources/BarajaVista/Voces/voces/; done
+	swift build -c release
+	rm -rf Sources/BarajaVista/Voces/dichos
+	$(B)/baraja-cli voz graba --voz Sources/BarajaVista/Voces/voces/lu1.voz -o Sources/BarajaVista/Voces/dichos
+	# The one word Lu can't say. The Mac says it, into the file.
+	say -v Mónica -r 150 -o Sources/BarajaVista/Voces/dichos/leeis.aiff leéis
+	afconvert -f m4af -d aac@24000 Sources/BarajaVista/Voces/dichos/leeis.aiff Sources/BarajaVista/Voces/dichos/$$(python3 -c 'import json; print(json.load(open("Sources/BarajaVista/Voces/dichos/indice.json"))["leéis"])')
+	rm Sources/BarajaVista/Voces/dichos/leeis.aiff
 
 W = out/web
 

@@ -2,12 +2,14 @@
 
 No developer enrollment and no payment: a free Apple Account signs the app. The price is that a copy opens for seven days, and then has to be installed again. The Mac does that by itself whenever the two are near each other.
 
+Every iPhone within reach gets it, and each keeps its own cards and its own memory. A second person needs nothing but their phone: no Apple Account of theirs is involved. The iPhone must have iOS 18 or later.
+
 ## Once, with the phone in your hand
 
 1. On the Mac, open Xcode > Settings > Apple Accounts, press +, and sign in with your Apple Account.
 2. Connect the iPhone to the Mac with a cable and unlock it. Tap **Trust** and type its passcode.
 3. In this folder, run `make iphone`. It pairs the phone, and if something is missing it says what.
-4. If it says Developer Mode is off: on the iPhone, Settings > Privacy & Security > **Developer Mode** (near the bottom; it appears once pairing has begun). Turn it on and tap **Restart**. After the restart swipe up, tap **Enable** and type the passcode. Run `make iphone` again.
+4. If it asks for Developer Mode, it waits while you do this: on the iPhone, Settings > Privacy & Security > **Developer Mode** (near the bottom; it appears once pairing has begun). Turn it on and tap **Restart**. After the restart unlock it, tap **Enable** and type the passcode. The installation goes on by itself.
 5. If the Mac asks for your login password so that `codesign` can use a key, type it and choose **Always Allow**. The renewals need that.
 6. Open Baraja on the iPhone. The first time it says the developer isn't trusted. Go to Settings > General > **VPN & Device Management**, tap your Apple Account, and trust it; if it offers **Allow & Restart**, accept. The phone needs internet for this step only.
 7. Run `make renueva` on the Mac. From then on it renews by itself.

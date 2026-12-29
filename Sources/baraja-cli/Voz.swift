@@ -23,12 +23,23 @@ func ordenVoz(_ que: [String], _ op: [String: String]) throws {
             print(String(format: "%2d first %3.0f ms  %.2f s of sound, %.1f times faster than speech%@  ", i, primero * 1000, largo, largo / d, bien ? "" : "  NO END") + s)
             try escribe(x, URL(fileURLWithPath: op["-o"]!).appendingPathComponent(String(format: "%02d.wav", i)))
         }
-    case "palabras":
-        // Everything said as a word: each card's name, with its article, and its forms.
-        let c = try Coleccion().cartas
-        print(Set(c.flatMap { [$0.palabra, $0.lema] + $0.formas.map { $0.replacingOccurrences(of: "…", with: "") } }.map(Lengua.hablado)).sorted().joined(separator: "\n"))
-    default: throw Fallo("voz vectores | lineas | palabras")
+    case "palabras": print(try palabras().joined(separator: "\n"))
+    case "graba":
+        // Every word to a recording, and the index that finds them.
+        let l = try Locutora(modelo: modelo, unidades: unidades), d = URL(fileURLWithPath: op["-o"]!); try l.pon(URL(fileURLWithPath: op["--voz"]!))
+        var indice: [String: String] = [:]
+        for (i, s) in try palabras().enumerated() {
+            var x: [Float] = []; try l.di(s) { x += $0; return true }
+            indice[s] = String(format: "%03d.m4a", i); try escribe(x, d.appendingPathComponent(indice[s]!))
+        }
+        let e = JSONEncoder(); e.outputFormatting = [.sortedKeys, .prettyPrinted]
+        try e.encode(indice).write(to: d.appendingPathComponent("indice.json"))
+    default: throw Fallo("voz vectores | lineas | palabras | graba")
     }
+}
+/// Everything said as a word: each card's name, with its article, and its forms.
+func palabras() throws -> [String] {
+    Set(try Coleccion().cartas.flatMap { [$0.palabra, $0.lema] + $0.formas.map { $0.replacingOccurrences(of: "…", with: "") } }.map(Lengua.hablado)).sorted()
 }
 
 /// Mono sound to a file: WAV, or AAC at 32 kbit/s when the name ends in m4a.
