@@ -23,6 +23,7 @@ The canvas is 400 × 300, y down. The top level is `<g id="fondo">` (the wall) a
 - `<banda y="90" h="100" fill="ocre"/>` is a zone of color across the wall. Three or four of them make a Romanesque background.
 - `<ojo x="" y="" r="" mira="0.6 -0.3" iris="amarillo"/>` is the staring eye; `mira` is where it looks.
 - `mueve="dx dy giro cx cy [fase]"` swings a shape or group once per loop, by that much, about `cx cy`. Verbs should move most.
+  Each run of shapes that swing together is painted once, as a piece of a paper puppet (`Arte.figurillas`), and the screen moves the pieces.
 
 ## What works
 
