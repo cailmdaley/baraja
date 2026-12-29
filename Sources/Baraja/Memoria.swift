@@ -34,9 +34,18 @@ public struct Memoria: Sendable {
     /// How hard the clues are, 1 to 3: three understood in a row raise it, two missed in a row lower it.
     public private(set) var nivelDePistas = 1
     private var racha = 0
+    /// How far the ways of going to a place have come, 1 to 4: two said without a mistake raise it, two missed in a row lower it.
+    public private(set) var nivelDeViaje = 1
+    private var rachaDeViaje = 0
+    public static let viaje = "viaje"
     public init(_ r: [Respuesta] = []) { for x in r { anota(x) } }
 
     public mutating func anota(_ x: Respuesta) {
+        if x.clase == Self.viaje {
+            rachaDeViaje = x.bien ? max(0, rachaDeViaje) + 1 : min(0, rachaDeViaje) - 1
+            if abs(rachaDeViaje) == 2 { nivelDeViaje = min(4, max(1, nivelDeViaje + rachaDeViaje.signum())); rachaDeViaje = 0 }
+            return
+        }
         presentadas.insert(x.carta)
         guard x.intento == 1, x.clase != Respuesta.presentada else { return }
         if x.clase == "comprensión" {

@@ -15,6 +15,8 @@
 
 **The grammar is a program, not a model.** Every sentence that can be said in a match comes from a legal play, so the game can write it exactly, list its forms, and explain a mistake by comparing two forms. A language model belongs where the talk is open: in the towns between matches, later. It never decides what a card does.
 
+Going to a place is the exception to one play, one sentence: `Lengua.viaje` picks among about fifteen ways of saying it, by the player's level (`Memoria.nivelDeViaje`) and what is on the table. The rules know nothing of it.
+
 **A card is data.** `Cartas/loba.json` says what the word is and what it does in a vocabulary of about thirty effects (`Reglas/Efecto.swift`); `loba.svg` is its picture. New code is needed only when a word does something no word did before.
 
 **The match is a value.** `Partida` can be copied, replayed from a seed, and stepped by a person or the computer through the same door. The simulator, the tests and the screens all use it as it is.

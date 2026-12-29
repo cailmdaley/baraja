@@ -94,13 +94,13 @@ struct Escrita: View {
     var abierta = false
     @State private var visibles = 0
 
-    private struct Trozo: Identifiable { let id: Int; var texto: String; var hueco = false, activo = false, dado = false, tapado = false, falta = false; var ancho = "" }
+    private struct Trozo: Identifiable { let id: Int; var texto: String; var hueco = false, activo = false, dado = false, tapado = false, falta = false, forma = false; var ancho = "" }
     private var trozos: [Trozo] {
         var r: [Trozo] = []
         for (i, x) in piezas.enumerated() {
             if x.texto == ",", !r.isEmpty { r[r.count - 1].texto += ","; continue }
             if tapada, x.señala { if r.last?.tapado != true { r.append(Trozo(id: i, texto: "", tapado: true, ancho: "la bruja")) }; continue }
-            var t = Trozo(id: i, texto: x.texto, falta: x.falta != nil)
+            var t = Trozo(id: i, texto: x.texto, falta: x.falta == .quién || x.falta == .aQuién, forma: x.falta == .forma)
             if let e = ejercicio, e.huecos.contains(i), !e.hechos.contains(i) { t.hueco = true; t.activo = e.actual == i; t.ancho = x.opciones.max { $0.count < $1.count } ?? x.texto }
             t.dado = ejercicio?.regalados.contains(i) ?? false
             r.append(t)
@@ -109,7 +109,7 @@ struct Escrita: View {
         if !abierta, let u = r.indices.last, !"?!.".contains(r[u].texto.last ?? " ") { r[u].texto += "." }
         return r
     }
-    private var cuerpo: CGFloat { let n = piezas.map(\.texto.count).reduce(0, +) + piezas.count; return k * (n < 15 ? 42 : n < 20 ? 37 : n < 34 ? 32 : n < 48 ? 27 : 23) }
+    private var cuerpo: CGFloat { let n = piezas.indices.map { i in ejercicio?.huecos.contains(i) == true ? max(4, piezas[i].opciones.map(\.count).max() ?? 0) + 1 : piezas[i].texto.count }.reduce(0, +) + piezas.count; return k * (n < 15 ? 42 : n < 19 ? 36 : n < 23 ? 31 : n < 34 ? 29 : n < 48 ? 25 : 21) }
 
     var body: some View {
         let ts = trozos
@@ -130,6 +130,8 @@ struct Escrita: View {
                 .overlay { if t.activo { Latido().padding(.vertical, 2) } }
         } else if t.falta {
             Text(t.texto).font(Letra.cursiva(cuerpo * 0.86)).foregroundStyle(Color(pigmento: "rojo"))
+        } else if t.forma {
+            Text(t.texto).font(f).opacity(0.42)
         } else if primera, let i = t.texto.firstIndex(where: \.isLetter) {
             (Text(t.texto[..<i]) + Text(String(t.texto[i])).font(Letra.titulo(cuerpo * 1.42)).foregroundStyle(Color(pigmento: clara ? "amarillo" : "rojo")) + Text(t.texto[t.texto.index(after: i)...])).font(f)
         } else {

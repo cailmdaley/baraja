@@ -114,7 +114,7 @@ import SwiftUI
     for s in semillas {
         var g = 0, turnos = 0, vistas: [String] = []
         for k in 0..<n {
-            let e = Encuentro(guiado: t, semilla: s, ritmo: 0), i = Piloto(e); i.yerra = 0.2; t.guia.olvida(); t.guia.magic = false
+            let e = Encuentro(guiado: t, semilla: s, ritmo: 0), i = Piloto(e); i.yerra = 0.2; e.deMemoria = false; t.guia.olvida(); t.guia.magic = false
             i.mira = { if let l = t.guia.toca(e) { if k == 0 { vistas.append("\(e.p.turno)\(l.id)") }; t.guia.aprende(l.id) } }
             e.empieza(); _ = await i.juega(); if e.resultado?.gana == true { g += 1 }; turnos += e.p.turno; e.deja()
         }
@@ -125,7 +125,7 @@ import SwiftUI
 /// A match for trying things out, set up from the environment:
 /// BARAJA_SEMILLA and BARAJA_COLORES ("VN") choose the match, BARAJA_MAZO and BARAJA_MAZO_RIVAL its decks ("dónde perro campo campo", repeated to forty), BARAJA_SOLO=1 lets the computer play both sides, BARAJA_RITMO sets its pace.
 /// BARAJA_GUIADO=1 is the tutorial's match, BARAJA_GUIA=0…9 a page of its welcome, and BARAJA_MAGIC=0 or 1 who is being taught.
-/// BARAJA_TURNO="9 truco" starts it at turn nine, when the player can say something quick (principal, bloquear, truco, responder); a third word is a card he then picks.
+/// BARAJA_TURNO="9 truco" starts it at turn nine, when the player can say something quick (principal, bloquear, truco, responder; hoy, when some creature is under something that lasts the turn); a third word is a card he then picks.
 /// BARAJA_DRAFT="9 escribe" shows a draft instead, at its ninth pick and in that phase: sobre, mira, pide, escribe, falla, gastada, repaso, vuelta, mazo.
 public struct PartidaDePrueba: View {
     let taller: Taller
@@ -154,7 +154,7 @@ extension Encuentro {
     func adelanta(_ n: Int, _ modo: String) {
         for _ in 0..<4000 {
             if case .fin = p.espera { return }
-            if p.turno >= n, p.decide == 0, "\(p.espera)".hasPrefix(modo) { return }
+            if p.turno >= n, p.decide == 0, modo == "hoy" ? p.mesa.contains { !porHoy($0).isEmpty } : "\(p.espera)".hasPrefix(modo) { return }
             p.haz(rival.decide(p))
         }
     }

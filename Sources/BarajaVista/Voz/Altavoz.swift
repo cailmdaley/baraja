@@ -25,6 +25,11 @@ final class Altavoz: @unchecked Sendable {
             return noErr
         }
         motor.attach(fuente); motor.connect(fuente, to: motor.mainMixerNode, format: f)
+        // Headphones, or another app taking the microphone, stop the engine in the middle of a word: it goes on where it was.
+        NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: motor, queue: nil) { [weak self] _ in
+            guard let self, self.queda > 0 else { return }
+            DispatchQueue.global(qos: .userInitiated).async { try? self.enciende() }
+        }
     }
 
     /// Stops what is being said.
@@ -39,7 +44,8 @@ final class Altavoz: @unchecked Sendable {
     /// Seconds still to be heard.
     var queda: Double { cinta.withLock { Double($0.x.count - $0.i) / Locutora.frecuencia } }
 
-    /// The engine runs only while there is something to say. Plugging in headphones stops it, and the next sentence starts it again.
+    /// The engine runs only while there is something to say.
+    var encendido: Bool { motor.isRunning }
     func enciende() throws { if !motor.isRunning { try motor.start() } }
     func apaga() { motor.stop() }
 

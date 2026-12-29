@@ -104,7 +104,7 @@ struct CosaView: View {
         VStack(spacing: 0) {
             Cuadro(c: k, taller: e.taller, gesto: e.efectos.gestos[c.id]).frame(width: lado, height: lado * 0.78)
                 .overlay(alignment: .topLeading) { lleva }
-                .overlay(alignment: .topTrailing) { if c.vidas > 1 { sello("×\(c.vidas)") } }
+                .overlay(alignment: .topTrailing) { VStack(alignment: .trailing, spacing: 2) { if c.vidas > 1 { sello("×\(c.vidas)") }; if es { dones(r) } } }
                 .overlay(alignment: .bottomLeading) { encima(k) }
                 .saturation(c.girada ? 0.45 : 1).brightness(c.girada ? -0.13 : 0)
             Text(k.titulo).font(Letra.titulo(letra)).lineLimit(1).minimumScaleFactor(0.6).foregroundStyle(Color(pigmento: "tinta"))
@@ -118,7 +118,7 @@ struct CosaView: View {
         .overlay { RoundedRectangle(cornerRadius: 10).strokeBorder(Color(red: 0.09, green: 0.065, blue: 0.055), lineWidth: 1.4) }
         .overlay(alignment: .bottomTrailing) {
             if es {
-                (Text("\(p)/") + Text("\(max(0, t - c.daño))").foregroundStyle(Color(pigmento: c.daño > 0 ? "rojo" : "tinta"))).font(Letra.titulo(letra * 1.1)).foregroundStyle(Color(pigmento: "tinta"))
+                (Text("\(p)").foregroundStyle(tono(p, k.fuerza ?? 0)) + Text("/") + Text("\(max(0, t - c.daño))").foregroundStyle(c.daño > 0 ? Color(pigmento: "rojo") : tono(t, k.resistencia ?? 0))).font(Letra.titulo(letra * 1.1)).foregroundStyle(Color(pigmento: "tinta"))
                     .padding(.horizontal, 5).background(RoundedRectangle(cornerRadius: 5).fill(Color(pigmento: "amarillo"))).overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(Color(pigmento: "tinta"), lineWidth: 1.8)).offset(x: 4, y: 3)
             }
         }
@@ -137,6 +137,15 @@ struct CosaView: View {
         .animation(.spring(duration: 0.3), value: e.atacan).animation(.spring(duration: 0.3), value: c.girada)
         .accessibilityElement(children: .ignore).accessibilityLabel("\(k.titulo) \(p)/\(t)").accessibilityAddTraits(.isButton)
     }
+    /// Green above what the card says, red below.
+    private func tono(_ n: Int, _ base: Int) -> Color { n > base ? Color(red: 0.05, green: 0.36, blue: 0.16) : Color(pigmento: n < base ? "rojo" : "tinta") }
+    /// What it can do now, its own or lent, as small signs.
+    private func dones(_ r: Rasgos) -> some View {
+        let signos: [(Rasgos, String)] = [(.vuela, "bird.fill"), (.primero, "bolt.fill"), (.rapido, "hare.fill"), (.vigila, "eye.fill"), (.alcanza, "scope"), (.arrolla, "chevron.forward.2"), (.bebe, "drop.fill"), (.envenena, "cross.vial.fill"), (.escurre, "water.waves"), (.miedo, "exclamationmark")]
+        return ForEach(signos.filter { r.contains($0.0) }, id: \.1) { x in
+            Image(systemName: x.1).font(.system(size: lado * 0.1, weight: .bold)).foregroundStyle(Color(pigmento: "yeso")).frame(width: lado * 0.18, height: lado * 0.18).background(Circle().fill(Color(pigmento: "tinta").opacity(0.82)))
+        }.padding(.trailing, 3).padding(.top, 2)
+    }
     private func sello(_ s: String) -> some View { Text(s).font(Letra.titulo(lado * 0.14)).foregroundStyle(Color(pigmento: "blanco")).padding(.horizontal, 4).background(Color(pigmento: "tinta").opacity(0.8)) }
     /// What it carries, as small pictures.
     private var lleva: some View {
@@ -152,6 +161,11 @@ struct CosaView: View {
             ForEach(Array(c.encima.enumerated()), id: \.offset) { _, x in
                 Text(Lengua.dicho(e.carta(x.carta), de: k)).font(Letra.titulo(lado * 0.125)).foregroundStyle(Color(pigmento: ["blanco", "amarillo"].contains(Marco.color(e.carta(x.carta))) ? "tinta" : "blanco"))
                     .padding(.horizontal, 5).background(Color(pigmento: Marco.color(e.carta(x.carta))).opacity(0.95)).overlay(Rectangle().strokeBorder(Color(pigmento: "tinta"), lineWidth: 1))
+            }
+            // Until the turn ends: on bare plaster.
+            ForEach(e.porHoy(c), id: \.self) { x in
+                Text(x).font(Letra.titulo(lado * 0.125)).lineLimit(1).minimumScaleFactor(0.6).foregroundStyle(Color(pigmento: "granate"))
+                    .padding(.horizontal, 5).background(Color(pigmento: "yeso")).overlay(Rectangle().strokeBorder(Color(pigmento: "granate"), lineWidth: 1))
             }
         }.padding(.bottom, 3)
     }

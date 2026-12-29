@@ -9,7 +9,7 @@ extension Lengua {
         let s = c.en.split(whereSeparator: { ",;".contains($0) }).first.map { $0.trimmingCharacters(in: .whitespaces) } ?? c.en
         return s.hasPrefix("to ") ? String(s.dropFirst(3)) : s
     }
-    private static let plurales = ["man": "men", "woman": "women", "thief": "thieves", "she-wolf": "she-wolves", "fish": "fish", "baby": "babies"]
+    private static let plurales = ["man": "men", "woman": "women", "thief": "thieves", "she-wolf": "she-wolves", "fish": "fish", "baby": "babies", "volcano": "volcanoes"]
     static func plural(_ s: String) -> String { plurales[s] ?? (s.hasSuffix("ch") || s.hasSuffix("s") ? s + "es" : s + "s") }
     private static func a(_ s: String) -> String { ("aeiou".contains(s.first!) ? "an " : "a ") + s }
     /// People and spirits are "he" and "she"; animals and trees are "it".
@@ -35,6 +35,7 @@ extension Lengua {
             return "\(iguales.count > n ? my : "the") \(numbers[n]) \(s)"
         }
     }
+    static func quienesEn(_ cs: [Cosa], _ p: Partida, _ habla: Int) -> String { y(them(cs, p, habla)) }
     private static func y(_ g: [String]) -> String { g.count < 2 ? g.first ?? "" : g.dropLast().joined(separator: ", ") + " and " + g.last! }
     private static func oración(_ s: String) -> String {
         var s = s
@@ -114,6 +115,7 @@ extension Lengua {
     /// Spanish goes between asterisks. It never gives the right form.
     public static func explica(_ x: Pieza, dijo: String, objeto: String? = nil) -> String {
         guard let q = x.prueba else { return "" }
+        if let n = q.notas[dijo] { return n }
         let d = dijo.trimmingCharacters(in: .punctuationCharacters), k = x.opciones.firstIndex(of: dijo) ?? 0
         let género = "*\(q.por.prefix(1).uppercased() + q.por.dropFirst())* is \(q.fem ? "feminine" : "masculine")"
         switch q.clase {
@@ -128,6 +130,7 @@ extension Lengua {
             let deGénero = "*\(d.prefix(1).uppercased() + d.dropFirst())* is \(q.fem ? "masculine" : "feminine"), and *\(q.por)* is \(q.fem ? "feminine" : "masculine")."
             let deNúmero = q.plural ? "There are two *\(q.por)*, and *\(d)* describes just one." : "*\(d.prefix(1).uppercased() + d.dropFirst())* describes several, and there is only one *\(q.por)*."
             return g && n ? deGénero + " " + deNúmero : g ? deGénero : deNúmero
+        case .sentido: return "That isn’t what one goes there for."
         case .ser:
             if q.por == "tener" { return "“I am hunger”? In Spanish hunger is something you have, not something you are. French does the same: *avoir faim*." }
             if q.por == "dónde" { return "*Ser* says what a thing is. To say where it is right now, Spanish uses its other “to be”." }

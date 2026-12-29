@@ -67,6 +67,8 @@ public struct Cosa: Identifiable, Sendable {
     public var rasgos: Rasgos = [], hoy: Rasgos = []
     public var colores: UInt8
     public var noAtaca = false, noBloquea = false, obligada = false
+    /// Adjectives that are true of it until the turn ends.
+    public var hoyEsta: [Int] = []
     public var calla = false, sinDaño = false, intocable = false
     public var vidas = 1
     /// Cards on it: adjectives, ideas. Each goes to the graveyard of whoever said it.
@@ -432,7 +434,7 @@ public struct Partida: Sendable {
         case .duerme: for i in quienes { mesa[i].girada = true; mesa[i].sueño = 1 }
         case .calla: for i in quienes { mesa[i].calla = true }
         case .crece: for i in quienes { mesa[i].p += e.p ?? 0; mesa[i].t += e.t ?? 0; mesa[i].rasgos.formUnion(r) }
-        case .hoy: for i in quienes { mesa[i].hoyP += e.p ?? 0; mesa[i].hoyT += e.t ?? 0; mesa[i].hoy.formUnion(r) }
+        case .hoy: for i in quienes { mesa[i].hoyP += e.p ?? 0; mesa[i].hoyT += e.t ?? 0; mesa[i].hoy.formUnion(r); if cat[d.carta].tipo == .Adjetivo { mesa[i].hoyEsta.append(d.carta) } }
         case .nunca: if let o = blanco { mesa[o].noAtaca = true; mesa[o].noBloquea = true }
         case .obliga: if let o = blanco { mesa[o].obligada = true }
         case .presta:
@@ -620,7 +622,7 @@ public struct Partida: Sendable {
         // Whoever must attack does, even if nobody asked.
         if !haAtacado, mesa.contains(where: { $0.obligada && puedeAtacar($0) }) { empiezaAtaque([]); return }
         for i in mesa.indices {
-            mesa[i].hoyP = 0; mesa[i].hoyT = 0; mesa[i].hoy = []; mesa[i].daño = 0
+            mesa[i].hoyP = 0; mesa[i].hoyT = 0; mesa[i].hoy = []; mesa[i].hoyEsta = []; mesa[i].daño = 0
             mesa[i].calla = false; mesa[i].sinDaño = false; mesa[i].intocable = false
         }
         limpia()

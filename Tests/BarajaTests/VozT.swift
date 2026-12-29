@@ -34,3 +34,12 @@ func aSentenceStartsWithinAThirdOfASecond() async throws {
         print(quien, s, d); #expect(d < .milliseconds(333))
     }
 }
+/// The sound system must not go to rest while a sentence longer than a second is being said.
+@Test(.enabled(if: FileManager.default.fileExists(atPath: Locutorio.incluida!.appendingPathComponent("modelo").path)))
+func aLongSentenceIsHeardToTheEnd() async throws {
+    let l = Locutorio(); try l.altavoz.enMemoria()
+    while !l.lista { try await Task.sleep(for: .milliseconds(20)) }
+    #expect(l.di("Las dos lobas muerden al ladrón.", .jugador))
+    try await Task.sleep(for: .seconds(1.8))
+    #expect(l.altavoz.encendido && l.altavoz.queda > 1.5)
+}

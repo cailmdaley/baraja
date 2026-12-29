@@ -37,3 +37,11 @@ SideStore can renew an app from the phone itself, but it needs its own setup on 
 ## Where this comes from
 
 Checked on 29 December 2026: Apple's [Developer Mode](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device), [Device Hub](https://developer.apple.com/documentation/xcode/managing-your-simulated-and-physical-devices-in-device-hub), [running on a device](https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices) and [trusting a developer](https://support.apple.com/en-us/118254); [SideStore's requirements](https://docs.sidestore.io/docs/installation/prerequisites) and [its open issues](https://github.com/SideStore/SideStore/issues).
+
+## Matches in progress
+
+An update keeps a half-played match unless the rules or what a card does have changed (`Encuentro.version`); then it can't be replayed and is dropped. Before installing such a version, look for one on each phone, and wait or ask if there is:
+
+    xcrun devicectl device info files --device UDID --domain-type appDataContainer --domain-identifier net.cailmdaley.baraja --subdirectory "Library/Application Support/Baraja"
+
+`partida.json` is there only while a match is unfinished. `devicectl device copy from` and `copy to` with the same options bring it here and put it back.

@@ -80,6 +80,9 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
 
     @ObservationIgnored private var toque: CheckedContinuation<Void, Never>?
     @ObservationIgnored private var cuenta = 0
+    /// The way each player last went to a place, and the way he is about to.
+    @ObservationIgnored private var ultimoViaje: [Lengua.Paso?] = [nil, nil]
+    @ObservationIgnored private var porViajar: [Lengua.Paso?] = [nil, nil]
     @ObservationIgnored private(set) var dejada = false
     @ObservationIgnored private var dichas: [String] = []
     /// Called for something that should never happen, in matches played by the computer.
@@ -154,6 +157,10 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
         }
     }
     func carta(_ i: Int) -> Carta { cat[i].carta }
+    /// What is true of a creature only for now, in words.
+    func porHoy(_ c: Cosa) -> [String] {
+        c.hoyEsta.map { Lengua.dicho(carta($0), de: carta(c.carta)) } + (c.calla ? ["no bloquea"] : []) + (c.sinDaño ? ["no hace daño"] : []) + (c.intocable ? ["esquiva"] : [])
+    }
     var mano: [Int] { p.jugadores[0].mano }
     var frases: [Frase] { Rival().frases(p, 0, rapidas: modo == .truco, todas: true) }
     /// What a question asks.
@@ -313,13 +320,25 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
         guard jugables.contains(c) else { let q = porQueNo(c); aviso = "*\(q.es)* \(q.en)"; return false }
         suelta()
         if modo == .responder { borrador = Borrador(carta: c, todas: []); ejercicio = haz(Lengua.piezas(p.dicha(Frase(carta: i), 0), p), .decir(Frase(carta: i)), "No."); dilo(); return true }
-        if cat[c].tipo == .Lugar { ejercicio = haz(Lengua.ir(carta(c)), .ir(i), Lengua.going(carta(c))); if ejercicio!.huecos.isEmpty { dilo() }; return true }
+        if cat[c].tipo == .Lugar {
+            let v = viaje(c, 0)
+            ejercicio = haz(v.piezas, .ir(i), v.en)
+            // There is always something to fill in: when every form is sure, the least sure of them.
+            if ejercicio!.huecos.isEmpty, let k = v.piezas.indices.filter({ v.piezas[$0].prueba != nil }).min(by: { firmeza(v.piezas[$0]) < firmeza(v.piezas[$1]) }) { ejercicio!.huecos = [k] }
+            return true
+        }
         var b = Borrador(carta: c, todas: frases.filter { mano[$0.carta] == c })
         // When there is only one enemy to act on, or one creature to do it, it goes in by itself, once the player has learned to choose.
         if !taller.guia.pendiente(Guia.aQuien(cat[c]).id), cat[c].tipo != .Pregunta, [.rival, .mia].contains(cat[c].objetivo), !cat[c].conSujeto || cat[c].objetivo == .rival, case let o = Set(b.todas.map(\.objeto)), o.count == 1 { b.objeto = o.first! }
         if !taller.guia.pendiente("quienHace"), cat[c].conSujeto, case let s = Set(b.todas.map(\.sujetos)), s.count == 1 { b.sujetos = s.first! }
         borrador = b; prepara()
         return true
+    }
+    private func firmeza(_ x: Pieza) -> Double { x.prueba.flatMap { taller.memoria.palabras[$0.carta + "/" + $0.clase.rawValue]?.estabilidad } ?? 0 }
+    /// How player `j` says that he goes to `c` this turn: the same however often the card is picked up, and not as he said it last time.
+    private func viaje(_ c: Int, _ j: Int) -> Lengua.Viaje {
+        let v = Lengua.viaje(carta(c), p, j, nivel: taller.memoria.nivelDeViaje, menos: ultimoViaje[j], semilla: apunte.semilla &+ UInt64(p.turno * 1000 + c))
+        porViajar[j] = v.paso; return v
     }
     /// A creature or an object on the table. Returns false if tapping it means nothing now.
     @discardableResult func toca(_ id: Int) -> Bool {
@@ -407,6 +426,7 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
                 if let q = qué(b.carta) { await pregunta(q, &f); a = .decir(f) }
             }
             let antes = p
+            if case .ir(let i) = a { ultimoViaje[0] = porViajar[0]; taller.anota(Respuesta(carta: carta(mano[i]).lema, clase: Memoria.viaje, pedida: porViajar[0]?.rawValue ?? "", dada: "", bien: e.fallos.isEmpty && e.intentos < 2, deMemoria: e.escrito, intento: 1, frase: Lengua.une(e.piezas))) }
             await aplica(a); suelta()
             if case .decir(let f) = a { cuentaDaño(antes, f) }
             if let b, e.fallos.isEmpty, e.intentos < 2 { for c in [b.carta] + b.adjetivos where carta(c).gastada == true { restaura(carta(c)) } }
@@ -480,7 +500,7 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
     private func presenta(_ a: Accion) async {
         var h: Habla?
         switch a {
-        case .ir(let i): let c = carta(p.jugadores[1].mano[i]); h = Habla(id: nueva(), de: 1, piezas: Lengua.ir(c), es: Lengua.voy(c), en: Lengua.going(c))
+        case .ir(let i): let v = viaje(p.jugadores[1].mano[i], 1); ultimoViaje[1] = v.paso; h = Habla(id: nueva(), de: 1, piezas: v.piezas, es: Lengua.une(v.piezas), en: v.en)
         case .decir(let f):
             let d = p.dicha(f, 1), q = Lengua.piezas(d, p)
             h = Habla(id: nueva(), de: 1, piezas: q, es: Lengua.une(q), en: Lengua.english(d, p, tapada: d.si), tapada: d.si, señala: d.si ? [] : Set(d.sujetos + (d.objeto.criatura.map { [$0] } ?? [])), actúan: d.si ? [] : actúan(d))
@@ -535,6 +555,8 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
             default: break
             }
         }
+        // A new state is called out over the creature, and stays written on it.
+        for c in q.mesa { let ya = antes.indice(c.id).map { porHoy(antes.mesa[$0]) } ?? []; for x in porHoy(c) where !ya.contains(x) { efectos.numero(x, .criatura(c.id), Color(pigmento: "amarillo")) } }
         withAnimation(.spring(duration: ritmo == 0 ? 0 : 0.45, bounce: 0.2)) { p = q }
         efectos.gesticulan(q.mesa.filter { q.esCriatura($0) && antes.indice($0.id) == nil }.map(\.id))
         await efectos.vuelven(self)

@@ -61,6 +61,15 @@ Things have no color. A place gives one mana of its color every turn, so any pla
 
 Every color also has its own adjective: *blanco* keeps watch, *azul* flies, *negro* frightens, *rojo* strikes first, *verde* tramples.
 
+## Going to a place
+
+It is the sentence said most often, so it is never the same twice in a row. A match is a journey: each place is reached from the last one, alone or with a creature from the table, and the gap moves with the sentence. Two said without a mistake bring in the next kind; two missed in a row take a step back.
+
+1. *Voy al mar. Ya estoy en el mar.*
+2. *Vengo del pueblo y voy al mar. Salgo de la cueva… Vuelvo al mar. Voy a otro pueblo. Ya tengo dos pueblos.*
+3. *La loba va al mar. La loba y el oso van… La loba y yo vamos… Voy al mar con la loba.*
+4. *Ya no estoy en el pueblo: estoy en el mar. Paso por el campo y llego al mar. Voy al mar a nadar*, and not *a preparar la cena*.
+
 ## Attacking
 
 As in Magic. Attackers tire. Each can be blocked by one creature or several, damage is dealt at once, and it heals at the end of the turn. After blocks, both players may say something quick: an interjection, or an adjective with *estar*.

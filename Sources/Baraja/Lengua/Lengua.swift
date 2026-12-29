@@ -2,7 +2,7 @@ import Foundation
 
 /// What choosing a form asks of the player: which word is being tried, and what decides the answer.
 public struct Prueba: Hashable, Sendable {
-    public enum Clase: String, Codable, Sendable { case artículo, contracción, posesivo, persona, concuerda, ser, número, pronombre }
+    public enum Clase: String, Codable, Sendable { case artículo, contracción, posesivo, persona, concuerda, ser, número, pronombre, sentido }
     public var clase: Clase
     /// The word whose memory the answer feeds: a card's lemma, or one of the few verbs that have no card.
     public var carta: String
@@ -13,12 +13,18 @@ public struct Prueba: Hashable, Sendable {
     public var yo = false
     /// What a verb means, without "to": "bite".
     public var en = ""
+    /// What to say about particular wrong forms, when the general comment wouldn't do.
+    public var notas: [String: String] = [:]
 }
 
 /// One word or chunk of a sentence.
 public struct Pieza: Hashable, Sendable {
     /// A place in an unfinished sentence that still needs a creature.
-    public enum Falta: Sendable { case quién, aQuién }
+    public enum Falta: Sendable {
+        case quién, aQuién
+        /// A word whose form is still to be chosen: it stands as the dictionary has it, or as three dots.
+        case forma
+    }
     public var texto: String
     /// The forms a player chooses among, the right one included. Empty when there is nothing to choose.
     public var opciones: [String] = []
@@ -27,6 +33,7 @@ public struct Pieza: Hashable, Sendable {
     /// Part of a name: what the fallen plaster takes with it when a sentence waits face up.
     public var señala = false
     init(_ t: String, _ o: [String] = [], _ p: Prueba? = nil) { texto = t; if o.count > 1 { opciones = o; prueba = p } }
+    init(sinForma t: String = "…") { texto = t; falta = .forma }
     init(falta: Falta) { texto = falta == .quién ? "¿quién?" : "¿a quién?"; self.falta = falta }
 }
 
@@ -222,7 +229,7 @@ public enum Lengua {
         [Pieza("si")] + señala(o, p, yo) + [Pieza("ataca", ["ataca", "atacan"], Prueba(clase: .persona, carta: "atacar", por: une(señala(o, p, yo), suelta: true), en: "attack")), Pieza(",")]
     }
 
-    /// A sentence still being put together: what is missing appears as a question, and no forms are asked for yet.
+    /// A sentence still being put together: what is missing appears as a question, and forms that will be asked for aren't given away.
     public static func borrador(_ d: Dicha, _ p: Partida) -> [Pieza] {
         let f = p.cat[d.carta], c = f.carta, yo = d.de
         func cosa(_ id: Int) -> Cosa? { p.indice(id).map { p.mesa[$0] } }
@@ -232,16 +239,15 @@ public enum Lengua {
         let aQuien = objeto.map { complemento($0, p, yo) } ?? [Pieza(falta: .aQuién)]
         let sujetoPasivo = objeto.map { señala($0, p, yo) } ?? [Pieza(falta: .quién)]
         let siempre = d.siempre ? [Pieza("siempre")] : [], veces = d.dos ? [Pieza("dos"), Pieza("veces")] : []
-        let v = c.formas.count == 6 ? Pieza(c.formas[c.persona == "criatura" ? (d.sujetos.count > 1 || f.objetivo == .nada ? 5 : 2) : c.persona == "paciente" ? 2 : 0]) : Pieza(c.lema)
+        let v = Pieza(sinForma: c.lema), es = Pieza(sinForma: "…")
         let r: [Pieza]
         if d.si {
-            let antes = [Pieza("si")] + sujetoPasivo + [Pieza("ataca"), Pieza(",")]
-            r = antes + (f.conSujeto ? quienes : []) + (f.tipo == .Adjetivo ? [Pieza("está"), Pieza(c.lema)] : f.tipo == .Interjección ? [Pieza("¡\(c.lema)!")] : c.persona == "paciente" ? [Pieza("se"), v] : [Pieza("…"), v])
-        } else if let t = c.dice, t.contains("{s}") {
-            r = t.split(separator: " ").flatMap { $0 == "{s}" ? quienes : $0 == "{o}" ? aQuien : [Pieza(String($0))] }
-        } else if f.tipo == .Adjetivo { r = sujetoPasivo + [Pieza(c.subtipo == "ser" ? "es" : "está"), Pieza(c.lema)]
-        } else if f.tipo == .Idea || f.equipo { r = sujetoPasivo + [Pieza("tiene")] + (f.equipo ? [un(c)] : []) + [Pieza(nombre(c))]
-        } else if f.tipo == .Adverbio { r = sujetoPasivo + [Pieza(c.lema), Pieza("ataca"), Pieza("ni"), Pieza("bloquea")]
+            let antes = [Pieza("si")] + sujetoPasivo + [Pieza(sinForma: "atacar"), Pieza(",")]
+            r = antes + (f.conSujeto ? quienes : []) + (f.tipo == .Adjetivo ? [es, v] : f.tipo == .Interjección ? [Pieza("¡\(c.lema)!")] : [v])
+        } else if let t = c.dice, t.contains("{s}") { r = quienes + siempre + [v] + (t.contains("{o}") ? aQuien : []) + veces
+        } else if f.tipo == .Adjetivo { r = sujetoPasivo + [es, v]
+        } else if f.tipo == .Idea || f.equipo { r = sujetoPasivo + [es, Pieza(nombre(c))]
+        } else if f.tipo == .Adverbio { r = sujetoPasivo + [Pieza(c.lema), Pieza(sinForma: "atacar"), Pieza("ni"), Pieza(sinForma: "bloquear")]
         } else if f.tipo == .Verbo {
             r = c.persona == "paciente" ? sujetoPasivo + siempre + [v] + veces : (f.conSujeto ? quienes : []) + siempre + [v] + (f.objetivo == .nada ? [] : aQuien) + veces
         } else { r = piezas(d, p) }

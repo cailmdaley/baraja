@@ -84,9 +84,9 @@ final class Locutorio: @unchecked Sendable {
 
     /// Says it, and silences whatever was being said. False when it can't, and another voice must.
     func di(_ s: String, _ quien: Papel) -> Bool {
-        let yo = calla()
+        let yo = silencia()
         let grabado = dichos[Lengua.hablado(s)].map { carpeta!.appendingPathComponent("dichos/\($0)") }
-        guard grabado != nil || lista else { return false }
+        guard grabado != nil || lista else { descansa(tras: yo); return false }
         cola.async { [self] in
             // Nothing of an old sentence may follow the beginning of a new one.
             func suma(_ x: [Float]) -> Bool { estado.withLock { e in if e.turno == yo { altavoz.suma(x) }; return e.turno == yo } }
@@ -100,11 +100,11 @@ final class Locutorio: @unchecked Sendable {
         }
         return true
     }
-    /// Silences whatever is being said. Returns the turn that begins with the silence.
-    @discardableResult func calla() -> Int {
+    func calla() { let yo = silencia(); cola.async { [self] in descansa(tras: yo) } }
+    /// Silences whatever is being said. Returns the turn that begins with the silence; whoever takes it sees that the sound system rests afterwards.
+    private func silencia() -> Int {
         let yo = estado.withLock { $0.turno += 1; return $0.turno }
         altavoz.corta()
-        cola.async { [self] in descansa(tras: yo) }
         return yo
     }
     /// The sound system rests a second after the last word, unless something else is said meanwhile.

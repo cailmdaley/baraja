@@ -134,3 +134,30 @@ private func en(_ p: Partida, _ f: Frase) -> String { Lengua.english(p.dicha(f, 
     #expect(Dictado("un caballo viene", Lengua.piezas(p.dicha(frase(p, "caballo"), 0), p)).bien)
     #expect(Dictado("", ps).fallos.count > 3)
 }
+/// Every way of going to every place, with forms that can be told apart and a comment for each wrong one.
+@Test func journeysAreSaidWell() {
+    var p = mesa(["loba", "perro", "perro", "árbol"], ["niña"], mano: []), azar = Azar(s: 5), vistas = Set<String>()
+    let sitios = col.cartas.filter { $0.tipo == "Lugar" }
+    for (i, c) in sitios.enumerated() {
+        p.jugadores[0].lugares = [Lugar(carta: cat.indice[sitios[(i + 3) % sitios.count].lema]!)]
+        #expect(Lengua.paraQue[c.lema] != nil)
+        for paso in Lengua.Paso.allCases {
+            if paso == .tengo { p.jugadores[0].lugares.append(Lugar(carta: cat.indice[c.lema]!)) }
+            let v = Lengua.viaje(c, p, 0, paso, de: sitios[(i + 3) % sitios.count], con: Array(p.criaturas(0).prefix(paso == .van ? 2 : 1)), &azar)
+            print("\(Lengua.une(v.piezas))   · \(v.en)")
+            #expect(v.piezas.contains { $0.prueba != nil })
+            for x in v.piezas where x.prueba != nil { #expect(x.opciones.contains(x.texto) && Set(x.opciones).count == x.opciones.count); for o in x.opciones where o != x.texto { #expect(!Lengua.explica(x, dijo: o).isEmpty) } }
+        }
+        p.jugadores[0].lugares = [Lugar(carta: cat.indice[c.lema]!), Lugar(carta: cat.indice[sitios[(i + 3) % sitios.count].lema]!)]
+        for n in 1...4 { for s in 0..<30 { vistas.insert(Lengua.viaje(c, p, 0, nivel: n, menos: .voy, semilla: UInt64(s)).paso.rawValue) } }
+    }
+    #expect(!vistas.contains("voy") && vistas.count > 9, "\(vistas)")
+}
+/// Nothing that will be asked is given away while a sentence is being put together.
+@Test func draftsGiveNothingAway() {
+    let p = mesa(["loba", "perro"], ["caballero"], mano: ["morder", "negro", "fuerte", "hambre", "espada", "comer", "dar", "dormir", "bailar", "nunca"])
+    for i in p.jugadores[0].mano.indices {
+        let t = Lengua.une(Lengua.borrador(p.dicha(Frase(carta: i), 0), p)).lowercased(); print("BORRADOR \(t)")
+        for mala in ["muerde", " es ", "está", "tiene", "come ", " da ", "duerme", "bailan", "ataca ", " una "] { #expect(!t.contains(mala), "\(t)") }
+    }
+}
