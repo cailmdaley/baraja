@@ -26,7 +26,7 @@ It needs the Mac awake and online, and the iPhone unlocked at least once since i
 
 Don't delete it: deleting the app deletes what it has saved. Connect it to the Mac and run `make iphone`, and it is back for seven days. Without the Mac there is no way to renew it. Once installed, it needs no network to play.
 
-To leave with the full seven days, run `make iphone` just before you go.
+Before a trip without the Mac, run `make iphone`: it leaves you between six and seven days.
 
 ## Renewing without the Mac
 
