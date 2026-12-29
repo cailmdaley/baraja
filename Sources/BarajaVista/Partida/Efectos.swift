@@ -14,6 +14,11 @@ struct Golpe { let quien: Int?, a: Objetivo, marca: Efectos.Marca }
     private(set) var empuje: [Int: CGSize] = [:]
     /// Counts blows, for the phone to shake with them.
     private(set) var golpes = 0
+    /// Creatures making their gesture, and since when.
+    private(set) var gestos: [Int: Date] = [:]
+    /// Pictures taken apart into the pieces that move, by lemma: wall and figure, back to front.
+    private(set) var titeres: [String: [Figurilla]] = [:]
+    static let duraGesto = 1.5
     /// Where everything is on the table.
     @ObservationIgnored var marcos: [Objetivo: CGRect] = [:]
     @ObservationIgnored private var n = 0
@@ -22,6 +27,21 @@ struct Golpe { let quien: Int?, a: Objetivo, marca: Efectos.Marca }
         vivos.removeAll { -$0.inicio.timeIntervalSinceNow > $0.dura }
         n += 1; vivos.append(Vivo(id: n, dibujo: d, marco: m, inicio: .now, dura: dura))
         Task { try? await Task.sleep(for: .seconds(dura + 0.1)); vivos.removeAll { -$0.inicio.timeIntervalSinceNow > $0.dura } }
+    }
+    /// Has the pieces of a creature's picture ready before it is spoken of.
+    func prepara(_ c: Carta, _ taller: Taller) {
+        guard titeres[c.lema] == nil, let col = taller.coleccion else { return }
+        titeres[c.lema] = []
+        let desgaste = taller.memoria.desgaste(c.lema)
+        Task.detached(priority: .utility) {
+            guard let a = try? col.arte(c), let f = try? a.figurillas(.fondo, escala: 1.25, desgaste: desgaste) + a.figurillas(.figura, escala: 1.25, desgaste: desgaste) else { return }
+            await MainActor.run { self.titeres[c.lema] = f }
+        }
+    }
+    /// The creatures a sentence is about move while it is said.
+    func gesticulan(_ ids: some Sequence<Int>) {
+        let t = Date.now; for i in ids { gestos[i] = t }
+        Task { try? await Task.sleep(for: .seconds(Self.duraGesto)); gestos = gestos.filter { $0.value != t } }
     }
     func numero(_ s: String, _ o: Objetivo, _ c: Color) {
         guard let m = marcos[o] else { return }
@@ -42,6 +62,21 @@ struct Golpe { let quien: Int?, a: Objetivo, marca: Efectos.Marca }
         await e.pausa(0.2); golpes += 1
     }
     func vuelven(_ e: Encuentro) async { if !empuje.isEmpty { await e.pausa(0.08); withAnimation(.spring(duration: 0.4, bounce: 0.3)) { empuje = [:] } } }
+}
+
+/// A picture whose pieces swing out and come back to rest.
+struct TitereView: View {
+    let piezas: [Figurilla], desde: Date
+    var body: some View {
+        TimelineView(.animation) { t in
+            Canvas { g, s in
+                let k = min(1, max(0, t.date.timeIntervalSince(desde) / Efectos.duraGesto)), fuerza = 1.7 * sin(.pi * k)
+                let z = max(s.width / Arte.ancho, s.height / Arte.alto)
+                g.translateBy(x: (s.width - Arte.ancho * z) / 2, y: (s.height - Arte.alto * z) / 2); g.scaleBy(x: z, y: z)
+                for p in piezas { var h = g; h.concatenate(p.transforma(k * 2, fuerza: fuerza)); h.draw(Image(decorative: p.imagen, scale: 1), in: p.marco) }
+            }
+        }
+    }
 }
 
 struct EfectosView: View {

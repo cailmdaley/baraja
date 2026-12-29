@@ -6,8 +6,8 @@ struct Habla: Identifiable {
     enum Tono { case dice, salta, repite }
     let id: Int, de: Int, piezas: [Pieza], es: String, en: String
     var tono = Tono.dice, tapada = false
-    /// The creatures it is about, which light up.
-    var señala: Set<Int> = []
+    /// The creatures it is about, which light up, and those of them that act, which move.
+    var señala: Set<Int> = [], actúan: Set<Int> = []
     /// Waits for a tap before anything happens.
     var espera = false
 }
@@ -114,7 +114,7 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
         glosa = UserDefaults.standard.object(forKey: "glosa") as? Bool ?? true; deMemoria = UserDefaults.standard.bool(forKey: "deMemoria")
         p = Partida(cat, a.mazos.map { $0.map { cat.indice[$0]! } }, empieza: a.empieza, semilla: a.semilla, cuenta: true)
         for x in a.acciones { p.haz(x) }
-        for c in taller.coleccion!.cartas where c.ficha == true { taller.pinta(c, viva: false) }
+        for c in taller.coleccion!.cartas where c.ficha == true { _ = taller.quieta(c) }
     }
     public func empieza() { Task { await corre() } }
     /// Leaves the match where it is; it can be taken up again.
@@ -385,8 +385,8 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
         let b = borrador
         Task {
             var a = e.accion
-            let quienes = b.map { Set($0.sujetos + ($0.objeto.criatura.map { [$0] } ?? [])) } ?? Set(atacan)
-            await muestra(Habla(id: nueva(), de: 0, piezas: e.piezas, es: Lengua.une(e.piezas), en: e.en, señala: quienes))
+            let quienes = b.map { Set($0.sujetos + ($0.objeto.criatura.map { [$0] } ?? [])) } ?? Set(atacan + bloqueos.map(\.quien))
+            await muestra(Habla(id: nueva(), de: 0, piezas: e.piezas, es: Lengua.une(e.piezas), en: e.en, señala: quienes, actúan: b.map { Set($0.sujetos.isEmpty ? $0.objeto.criatura.map { [$0] } ?? [] : $0.sujetos) } ?? quienes))
             if case .decir(var f) = a, let b {
                 dichas.append(carta(b.carta).lema); dichas += b.adjetivos.map { carta($0).lema }
                 if e.escrito, e.regalados.isEmpty, !p.jugadores[0].haEscrito { p.haz(.tinta); apunta(.tinta); efectos.numero("+1 tinta", .jugador(0), Color(pigmento: "celeste")); await pausa(0.5) }
@@ -414,9 +414,12 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
     private func muestra(_ h: Habla) async {
         cronica.append(Linea(id: h.id, de: h.de, es: h.tapada ? Self.tapada(h.piezas) : h.es, en: h.en))
         withAnimation(.snappy) { habla = h }
+        efectos.gesticulan(h.actúan)
         taller.di(h.tapada ? Self.tapada(h.piezas).replacingOccurrences(of: "…", with: ",") : h.es)
         if h.espera { await withCheckedContinuation { toque = $0 } ; withAnimation(.snappy) { habla?.espera = false } } else { await pausa(0.35 + 0.05 * Double(h.piezas.count)) }
     }
+    /// The creatures that are the subject of a sentence: whoever does it, or else whoever it happens to.
+    private func actúan(_ d: Dicha) -> Set<Int> { Set(d.sujetos.isEmpty ? d.objeto.criatura.map { [$0] } ?? [] : d.sujetos) }
     /// A sentence without its names.
     static func tapada(_ q: [Pieza]) -> String {
         var r: [Pieza] = []
@@ -450,13 +453,14 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
         case .ir(let i): let c = carta(p.jugadores[1].mano[i]); h = Habla(id: nueva(), de: 1, piezas: Lengua.ir(c), es: Lengua.voy(c), en: Lengua.going(c))
         case .decir(let f):
             let d = p.dicha(f, 1), q = Lengua.piezas(d, p)
-            h = Habla(id: nueva(), de: 1, piezas: q, es: Lengua.une(q), en: Lengua.english(d, p, tapada: d.si), tapada: d.si, señala: d.si ? [] : Set(d.sujetos + (d.objeto.criatura.map { [$0] } ?? [])))
-        case .coger(let o, let c): let q = Lengua.coge(c, o, p); h = Habla(id: nueva(), de: 1, piezas: q, es: Lengua.une(q), en: Lengua.picks(c, o, p), señala: [c, o])
-        case .atacar(let ids): let q = Lengua.ataca(ids, p); h = Habla(id: nueva(), de: 1, piezas: q, es: Lengua.une(q), en: Lengua.attacks(ids, p), señala: Set(ids))
+            h = Habla(id: nueva(), de: 1, piezas: q, es: Lengua.une(q), en: Lengua.english(d, p, tapada: d.si), tapada: d.si, señala: d.si ? [] : Set(d.sujetos + (d.objeto.criatura.map { [$0] } ?? [])), actúan: d.si ? [] : actúan(d))
+            if cat[d.carta].tipo == .Criatura { efectos.prepara(carta(d.carta), taller) }
+        case .coger(let o, let c): let q = Lengua.coge(c, o, p); h = Habla(id: nueva(), de: 1, piezas: q, es: Lengua.une(q), en: Lengua.picks(c, o, p), señala: [c, o], actúan: [c])
+        case .atacar(let ids): let q = Lengua.ataca(ids, p); h = Habla(id: nueva(), de: 1, piezas: q, es: Lengua.une(q), en: Lengua.attacks(ids, p), señala: Set(ids), actúan: Set(ids))
         case .bloquear(let b) where !b.isEmpty:
             let g = Lengua.bloquea(b, p)
             h = Habla(id: nueva(), de: 1, piezas: g.enumerated().flatMap { k, s in s.enumerated().map { i, x in var y = x; if i == 0, k > 0 { y.texto = x.texto.prefix(1).uppercased() + x.texto.dropFirst() }; if i == s.count - 1, k < g.count - 1 { y.texto += "." }; return y } },
-                      es: Lengua.bloqueo(b, p), en: Lengua.blocks(b, p), señala: Set(b.map(\.quien) + b.map(\.a)))
+                      es: Lengua.bloqueo(b, p), en: Lengua.blocks(b, p), señala: Set(b.map(\.quien) + b.map(\.a)), actúan: Set(b.map(\.quien)))
         default: break
         }
         guard var h else { return }
@@ -477,7 +481,7 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
         for s in nuevos {
             switch s {
             case .salta(let d, let t), .repite(let d, let t):
-                var h = Habla(id: nueva(), de: d.de, piezas: Lengua.piezas(d, p), es: t, en: Lengua.english(d, p), tono: .repite, señala: Set(d.sujetos + (d.objeto.criatura.map { [$0] } ?? [])), espera: true)
+                var h = Habla(id: nueva(), de: d.de, piezas: Lengua.piezas(d, p), es: t, en: Lengua.english(d, p), tono: .repite, señala: Set(d.sujetos + (d.objeto.criatura.map { [$0] } ?? [])), actúan: actúan(d), espera: true)
                 if case .salta = s { h.tono = .salta }
                 glosaDeHabla = false
                 await muestra(h); if dejada { return }
@@ -493,7 +497,7 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
         var muertas: [Int: Int] = [:]
         for s in nuevos { if case .muere(let c, let de) = s { muertas[c * 2 + de, default: 0] += 1 } }
         for c in antes.mesa where antes.esCriatura(c) && q.indice(c.id) == nil {
-            if let n = muertas[c.carta * 2 + c.de], n > 0 { muertas[c.carta * 2 + c.de] = n - 1; efectos.arruina(c.id, taller.quietas[carta(c.carta).lema]) }
+            if let n = muertas[c.carta * 2 + c.de], n > 0 { muertas[c.carta * 2 + c.de] = n - 1; efectos.arruina(c.id, taller.quieta(carta(c.carta))) }
         }
         for s in nuevos {
             switch s {
@@ -503,6 +507,8 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
             }
         }
         withAnimation(.spring(duration: ritmo == 0 ? 0 : 0.45, bounce: 0.2)) { p = q }
+        efectos.gesticulan(q.mesa.filter { q.esCriatura($0) && antes.indice($0.id) == nil }.map(\.id))
+        for c in Set(mano) where cat[c].tipo == .Criatura { efectos.prepara(carta(c), taller) }
         await efectos.vuelven(self)
         let pasa = nuevos.contains { if case .turno = $0 { return true }; return false }
         await pausa(g.isEmpty ? (pasa ? 0.25 : 0.45) : 0.9)
@@ -543,7 +549,7 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
         case .quién: .quién(p, a: 1, nivel: n, semilla: semilla)
         }
         guard let a else { return }
-        for c in a.casillas { taller.pinta(carta(c.carta), viva: false) }
+        for c in a.casillas { _ = taller.quieta(carta(c.carta)) }
         withAnimation(.snappy) { pregunta = Pregunta(que: que, acertijo: a, frase: habla?.es ?? "") }
         let dice = a.pistas.map(\.es).joined(separator: " ")
         taller.di(dice)

@@ -72,6 +72,7 @@ baraja memoria lema  [-o out/memoria.png]               one card from freshly re
 baraja gramatica [-n 20000]                             what the small words are worth in matches won
 baraja ensayo [-n 20]                                   matches played through the screen's own controls; what got stuck
 baraja fases lema    [-o out/fases.png]                 the motion loop of one picture, frame by frame
+baraja icono dibujo.svg [-o out/icono.png]              the app's icon, from a picture
 """
 var args = Array(CommandLine.arguments.dropFirst()), op: [String: String] = [:], lemas: [String] = []
 let orden = args.isEmpty ? "" : args.removeFirst()
@@ -100,6 +101,12 @@ do {
             return i
         } }
         try guarda(hoja(im, columnas: im.count == 1 ? 1 : im.count > 20 ? 7 : 4, ancho: im.count <= 4 ? 720 : im.count > 20 ? 330 : 480), op["-o"] ?? "out/cartas.png")
+    case "icono":
+        // The middle square of the picture, 1024 pixels wide, with no transparency.
+        let a = try Arte(Data(contentsOf: URL(fileURLWithPath: lemas[0]))), e = 1024 / Arte.alto
+        let c = CGContext(data: nil, width: 1024, height: 1024, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+        c.draw(try a.pinta(escala: e, desgaste: 0.12), in: CGRect(x: (1024 - Arte.ancho * e) / 2, y: 0, width: Arte.ancho * e, height: 1024))
+        try guarda(c.makeImage()!, op["-o"] ?? "out/icono.png")
     case "memoria":
         let col = try Coleccion(dir), c = col.cartas.first { $0.lema == lemas[0] }!
         let im: [CGImage] = try [0.0, 0.35, 0.7, 1.0].map { w in try MainActor.assumeIsolated {

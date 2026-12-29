@@ -24,6 +24,8 @@ public extension Color {
 
 public enum Marco {
     public static let ancho: CGFloat = 360, alto: CGFloat = 520
+    /// The dark brown the cards lie on.
+    public static let mesa = Color(red: 0.105, green: 0.085, blue: 0.075)
     /// The wall is the color of the mana: whose part of the world the word comes from.
     public static func color(_ c: Carta) -> String {
         if c.tipo == "Gramática" { return "granate" }

@@ -203,7 +203,11 @@ struct LecturaView: View {
             ZStack {
                 Color.black.opacity(0.66).ignoresSafeArea().onTapGesture(perform: cierra)
                 VStack(spacing: 12) {
+                    #if os(iOS)
+                    CartaEnMano(c: c, taller: taller, inclinacion: nil).scaleEffect(s / 0.97).frame(width: Marco.ancho * s, height: Marco.alto * s)
+                    #else
                     CartaInclinada(c: c, taller: taller, escala: s, interactiva: true)
+                    #endif
                     Button { taller.di(c.lema) } label: { Label(c.en, systemImage: "speaker.wave.2.fill").font(Letra.cursiva(20)).foregroundStyle(Color(pigmento: "blanco")) }.buttonStyle(.plain)
                 }
             }.frame(width: g.size.width, height: g.size.height)
@@ -242,7 +246,7 @@ struct LateralView: View {
     let e: Encuentro, lee: Carta?
     var body: some View {
         VStack(spacing: 14) {
-            if let c = carta { CartaView(c, e.taller.quietas[c.lema], interactiva: true).scaleEffect(0.75).frame(width: Marco.ancho * 0.75, height: Marco.alto * 0.75).id(c.lema) }
+            if let c = carta { CartaView(c, e.taller.quieta(c), interactiva: true).scaleEffect(0.75).frame(width: Marco.ancho * 0.75, height: Marco.alto * 0.75).id(c.lema) }
             ScrollView { LineasView(e: e, lineas: e.cronica) }.defaultScrollAnchor(.bottom)
         }.padding(20).foregroundStyle(Color(pigmento: "blanco")).background(Color(red: 0.105, green: 0.085, blue: 0.075))
     }

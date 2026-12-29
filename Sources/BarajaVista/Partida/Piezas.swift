@@ -79,7 +79,7 @@ struct Cuadro: View {
     let c: Carta, taller: Taller
     var body: some View {
         Color(pigmento: "yeso").overlay {
-            if let p = taller.quietas[c.lema] { ZStack { Image(decorative: p.fondo[0], scale: 1).resizable().scaledToFill(); Image(decorative: p.figura[0], scale: 1).resizable().scaledToFill() } }
+            if let p = taller.quieta(c) { ZStack { Image(decorative: p.fondo[0], scale: 1).resizable().scaledToFill(); Image(decorative: p.figura[0], scale: 1).resizable().scaledToFill() } }
         }.clipped()
     }
 }
@@ -92,7 +92,9 @@ struct CosaView: View {
         let viva = e.vivas.contains(o), elegida = e.borrador.map { $0.sujetos.contains(c.id) || $0.objeto == o } ?? (e.atacan.contains(c.id) || e.bloqueador == c.id || e.recoge == c.id || e.bloqueos.contains { $0.quien == c.id })
         let nombrada = e.habla?.señala.contains(c.id) ?? false, letra = lado * 0.155
         VStack(spacing: 0) {
-            Cuadro(c: k, taller: e.taller).frame(width: lado, height: lado * 0.78)
+            Cuadro(c: k, taller: e.taller)
+                .overlay { if let d = e.efectos.gestos[c.id], let q = e.efectos.titeres[k.lema], !q.isEmpty { TitereView(piezas: q, desde: d) } }
+                .frame(width: lado, height: lado * 0.78).clipped()
                 .overlay(alignment: .topLeading) { lleva }
                 .overlay(alignment: .topTrailing) { if c.vidas > 1 { sello("×\(c.vidas)") } }
                 .overlay(alignment: .bottomLeading) { encima(k) }
