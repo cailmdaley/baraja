@@ -236,17 +236,17 @@ final class Fresco {
     }
 
     /// A blank stretch of painted wall, for frames and tables.
-    static func muro(_ color: String, _ w: Int, _ h: Int, escala: CGFloat, semilla: Int) throws -> CGImage {
+    static func muro(_ color: String, _ w: Int, _ h: Int, escala: CGFloat, semilla: Int, desgaste: Double) throws -> CGImage {
         let ctx = CGContext(data: nil, width: Int(CGFloat(w) * escala), height: Int(CGFloat(h) * escala), bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
         ctx.setFillColor(try Self.color(color)); ctx.fill(CGRect(x: 0, y: 0, width: ctx.width, height: ctx.height))
-        envejece(ctx, escala: escala, semilla: semilla, grietas: color == "yeso" ? 0.2 : 1)
+        envejece(ctx, escala: escala, semilla: semilla, grietas: color == "yeso" ? 0.2 : 1, desgaste: desgaste)
         return ctx.makeImage()!
     }
 }
 
 public enum Muro {
-    public static func pinta(_ color: String, ancho: Int, alto: Int, escala: CGFloat = 2, semilla: Int = 0) throws -> CGImage {
-        try Fresco.muro(color, ancho, alto, escala: escala, semilla: semilla)
+    public static func pinta(_ color: String, ancho: Int, alto: Int, escala: CGFloat = 2, semilla: Int = 0, desgaste: Double = 0.3) throws -> CGImage {
+        try Fresco.muro(color, ancho, alto, escala: escala, semilla: semilla, desgaste: desgaste)
     }
     public static func color(_ s: String) -> CGColor { (try? Fresco.color(s)) ?? CGColor(gray: 0, alpha: 1) }
 }

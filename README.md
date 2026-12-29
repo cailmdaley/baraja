@@ -1,12 +1,40 @@
 # Baraja
 
-A card game for learning Spanish. A card is a word, and a play is a sentence.
+A card game for learning Spanish, for one player. A card is a word, a play is a sentence, and what you say happens.
 
-`make run` builds and opens the Mac app; `make test` runs the tests and checks every card. [ARTE.md](ARTE.md) says how to draw one.
+**[See the cards and the rules](https://cailmdaley.github.io/baraja/)**, in Spanish or English.
 
-- `Sources/Baraja`: the words, the pictures and the painter. No interface code, so a phone version can use it.
-- `Sources/BarajaVista`: the card as a SwiftUI view.
-- `Sources/BarajaApp`: the Mac app, an album of the first set.
-- `Sources/baraja-cli`: draws pictures and cards to PNG, and checks the set.
+[![Four cards, Perro, Negro, Morder and Caballero, and the sentence they make: El perro negro muerde al caballero.](web/portada.jpg)](https://cailmdaley.github.io/baraja/)
 
-The first set is painted like the Romanesque churches of the Catalan Pyrenees. Another set can have another painter.
+It plays like Magic: The Gathering. Nouns are creatures, places and things, verbs are spells that need somebody to do them, and adjectives stick to creatures and agree with them. *Dos*, *siempre* and *si* are always at hand beside the deck. The game writes every sentence itself from the play you make, with a grammar and no language model.
+
+The cards are drawn in code, in the manner of the Romanesque wall paintings of the Catalan Pyrenees. Their costs come from thousands of matches that the computer plays against itself.
+
+There are 98 cards, the rules engine, a computer player and an album for the Mac. The match on screen and the iPhone version are being built.
+
+If something in the Spanish sounds wrong, please [say so](https://github.com/cailmdaley/baraja/issues).
+
+## Building it
+
+It needs a Mac with Xcode 16 or later. The website also needs `brew install libavif`.
+
+    make run       # the Mac album
+    make test      # the tests, and a check of every card
+    make web       # the website, into out/web
+    make mira      # serves it at http://localhost:8017/
+    make publica   # builds it and publishes it to GitHub Pages
+
+`.build/release/baraja-cli partida 7` tells a whole match in Spanish. Run `baraja-cli` alone for the other commands.
+
+## Where things are
+
+- `Sources/Baraja`: the words, the pictures, the painter, the grammar and the rules. It has no interface code.
+- `Sources/Baraja/Cartas`: the cards. Each is a `.json` for the word and a `.svg` for the picture.
+- `Sources/BarajaVista`: the card and the album as SwiftUI views.
+- `Sources/BarajaApp`: the Mac app.
+- `Sources/baraja-cli`: draws cards, checks them, plays and simulates matches, and makes the website's pictures and data.
+- `web`: the website, in plain HTML, CSS and JavaScript. `historias.json` holds the stories behind the quotations in Spanish; the English ones are on the cards.
+
+[REGLAS.md](REGLAS.md) has the rules, [ARQUITECTURA.md](ARQUITECTURA.md) how it is put together and where it is going, and [ARTE.md](ARTE.md) how to draw a card.
+
+The lettering on the website is Almendra, by Ana Sanfelippo, and Alegreya, by Juan Pablo del Peral, both under the SIL Open Font License (`web/letras`).

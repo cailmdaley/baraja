@@ -68,6 +68,7 @@ baraja simula [-n 20000] [-o medidas.tsv]               many matches; how much e
 baraja memoria lema  [-o out/memoria.png]               one card from freshly restored to nearly forgotten
 baraja gramatica [-n 20000]                             what the small words are worth in matches won
 baraja fases lema    [-o out/fases.png]                 the motion loop of one picture, frame by frame
+baraja web           [-o out/web]                       the site's pictures, data and pages (needs avifenc)
 """
 var args = Array(CommandLine.arguments.dropFirst()), op: [String: String] = [:], lemas: [String] = []
 let orden = args.isEmpty ? "" : args.removeFirst()
@@ -131,6 +132,7 @@ do {
             let r = Simulacion.corre(cat, n, gramatica: g)
             print("against a rival who has \(l): \(String(format: "%.1f", 100 * Double(r.ganaA) / Double(r.partidas)))% ±\(String(format: "%.1f", 50 / Double(r.partidas).squareRoot()))")
         }
+    case "web": try Web(Coleccion(dir), dibujos: dir, sale: op["-o"] ?? "out/web").hazTodo()
     default: print(uso)
     }
 } catch { FileHandle.standardError.write("\(error)\n".data(using: .utf8)!); exit(1) }
