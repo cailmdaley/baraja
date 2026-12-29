@@ -53,14 +53,50 @@ function cuadro(c) {
 const mira = new IntersectionObserver(v => { for (const x of v) if (x.isIntersecting) { mira.unobserve(x.target); carga(x.target) } }, { rootMargin: '250px' })
 const carga = q => q.querySelectorAll('[data-src]').forEach(i => { i.src = i.dataset.src; i.removeAttribute('data-src') })
 
-/** Swaps the still picture for its loop once the loop has arrived. */
-async function anima(q) {
-  if (quieto || q.viva) return
-  q.viva = true; carga(q)
-  const nuevas = await Promise.all(q.carta.vivo.map(async k => { const i = new Image(); i.src = `${COSAS}vivo/${q.carta.ruta}-${k}.avif`; try { await i.decode(); return [k, i.src] } catch { return null } }))
-  if (q.viva) for (const n of nuevas) if (n) q.querySelector('.' + n[0]).src = n[1]
+// A picture is still until somebody touches it. Then its pieces swing like a paper puppet's, and settle about three seconds later.
+const PERIODO = 2400, hojas = {}
+/** The pieces of a card: their sheet, and where each goes. */
+const piezas = r => hojas[r] ??= (async () => {
+  const i = new Image(); i.src = `${COSAS}piezas/${r}.avif`
+  const [lista] = await Promise.all([fetch(`${COSAS}piezas/${r}.json`).then(x => x.json()), i.decode()])
+  return { i, lista }
+})().catch(() => { delete hojas[r] })
+
+/** Stirs a picture, or keeps it moving if it already is. `fuerza` 1 is the full swing. */
+async function anima(q, fuerza = 1, dura = 2100) {
+  if (quieto) return
+  carga(q); q.hasta = performance.now() + dura; q.meta = fuerza
+  if (q.vivo) return
+  q.vivo = true
+  const p = await piezas(q.carta.ruta)
+  if (!p || !q.isConnected) { q.vivo = false; return }
+  const lienzos = Object.entries(p.lista).map(([capa, ps]) => {
+    const quieta = q.querySelector('.' + capa), c = h('canvas.' + capa, { width: 800, height: 600 })
+    return { ps, quieta, c, g: c.getContext('2d') }
+  })
+  let f = 0, antes = performance.now(); const t0 = antes
+  q.hasta = antes + dura
+  const paso = ahora => {
+    const dt = Math.min(50, ahora - antes), sigue = ahora < q.hasta
+    antes = ahora; f += ((sigue ? q.meta : 0) - f) * (1 - Math.exp(-dt / (sigue ? 160 : 260)))
+    const fin = !q.isConnected || (!sigue && f < 0.006)
+    for (const { ps, quieta, c, g } of lienzos) {
+      if (fin) { quieta.style.visibility = ''; c.remove(); continue }
+      g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, 400, 300)
+      for (const { hoja, marco, vaivenes } of ps) {
+        g.setTransform(2, 0, 0, 2, 0, 0)
+        for (const [dx, dy, giro, cx, cy, fase] of vaivenes) {
+          const k = f * Math.sin(2 * Math.PI * ((ahora - t0) / PERIODO + fase))
+          g.translate(cx + k * dx, cy + k * dy); g.rotate(k * giro * Math.PI / 180); g.translate(-cx, -cy)
+        }
+        g.drawImage(p.i, ...hoja, ...marco)
+      }
+      if (!c.isConnected) { quieta.after(c); quieta.style.visibility = 'hidden' }
+    }
+    fin ? q.vivo = false : requestAnimationFrame(paso)
+  }
+  requestAnimationFrame(paso)
 }
-function para(q) { q.viva = false; for (const k of ['fondo', 'figura']) q.querySelector('.' + k).src = `${COSAS}arte/${q.carta.ruta}-${k}.avif` }
 
 /** One card. Open, its texts turn into English when tapped. */
 function carta(c, abierta = false) {
@@ -91,8 +127,8 @@ const inclina = (k, x, y) => { k.style.setProperty('--x', x.toFixed(3)); k.style
 function conRaton(e, k) {
   if (!raton || quieto) return e
   e.addEventListener('pointerenter', () => { k.classList.add('encima'); anima(k.querySelector('.cuadro')) })
-  e.addEventListener('pointermove', v => { const r = e.getBoundingClientRect(); inclina(k, (v.clientX - r.left) / r.width * 2 - 1, (v.clientY - r.top) / r.height * 2 - 1) })
-  e.addEventListener('pointerleave', () => { k.classList.remove('encima'); inclina(k, 0, 0); if (!e.dataset.viva) para(k.querySelector('.cuadro')) })
+  e.addEventListener('pointermove', v => { const r = e.getBoundingClientRect(); inclina(k, (v.clientX - r.left) / r.width * 2 - 1, (v.clientY - r.top) / r.height * 2 - 1); anima(k.querySelector('.cuadro')) })
+  e.addEventListener('pointerleave', () => { k.classList.remove('encima'); inclina(k, 0, 0) })
   return e
 }
 /** A card that opens. It is a link, so it can be copied, or opened elsewhere. */
@@ -103,7 +139,7 @@ function enlace(c, dentro = carta(c)) {
 }
 
 // Where there is no pointer, cards lean as they pass up the screen, and as the phone tips.
-let gx = 0, gy = 0, pendiente = false
+let gx = 0, gy = 0, vx = 0, vy = 0, pendiente = false
 const cerca = new Set(), pasa = new IntersectionObserver(v => { for (const x of v) x.isIntersecting ? cerca.add(x.target) : cerca.delete(x.target); mece() })
 function mece() {
   if (raton || quieto || pendiente) return
@@ -111,7 +147,7 @@ function mece() {
   requestAnimationFrame(() => {
     pendiente = false
     for (const k of cerca) { const r = k.getBoundingClientRect(); inclina(k, gx, Math.max(-1, Math.min(1, ((r.top + r.height / 2) / innerHeight * 2 - 1) * 0.7 + gy))) }
-    if (dialogo.open && !arrastra) { const k = $('#cartaza .carta'); if (k) inclina(k, gx, gy) }
+    if (dialogo.open && !arrastra) { const k = $('#cartaza .carta'); if (k) { inclina(k, gx, gy); if (Math.hypot(gx - vx, gy - vy) > 0.25) { vx = gx; vy = gy; anima(k.querySelector('.cuadro')) } } }
   })
 }
 let cero
@@ -142,7 +178,7 @@ const dichos = [
 let dicho = 0
 function pon(i) {
   const d = dichos[dicho = i % dichos.length], mano = $('#mano'), usadas = d.f.filter(x => x[0])
-  mano.replaceChildren(...usadas.map(([l], j) => { const a = enlace(por[l]); a.style.setProperty('--j', j); a.dataset.viva = 1; return a }))
+  mano.replaceChildren(...usadas.map(([l], j) => { const a = enlace(por[l]); a.style.setProperty('--j', j); return a }))
   $('#frase').replaceChildren(...d.f.map(([l, t]) => l ? h('a', { href: RAIZ + por[l].ruta + '/', 'data-color': por[l].color, onclick(v) { v.preventDefault(); abre(por[l]) } }, t) : t),
     hay ? h('button.oir', { type: 'button', 'aria-label': 'Oír la frase', onclick: () => di(d.f.map(x => x[1]).join('')) }, svg('voz', 'icono')) : '')
   $('#pasa').replaceChildren(h('span.en.traduce', {}, d.en + ' '), ...dos(...d.pasa))
@@ -193,7 +229,9 @@ function abre(c, historia = 'pushState') {
   $('#cartaza').replaceChildren(k); if (sentido) k.classList.add(sentido > 0 ? 'entra-d' : 'entra-i')
   $('#ficha').replaceChildren(...ficha(c))
   if (nueva) dialogo.showModal()
-  dialogo.scrollTop = 0; ajusta(k); carga(q); anima(q)
+  dialogo.scrollTop = 0; ajusta(k); carga(q)
+  // A verb makes its gesture broadly, so that it can be read.
+  c.tipo === 'Verbo' ? anima(q, 1.25, 3000) : anima(q)
   // Its neighbors are ready by the time they are wanted.
   for (const d of [1, -1]) for (const l of ['fondo', 'figura']) new Image().src = `${COSAS}arte/${vecina(d).ruta}-${l}.avif`
 }
@@ -235,11 +273,12 @@ const deLaDireccion = () => { const r = decodeURI(location.pathname).split('/').
   const z = $('#cartaza'), k = () => z.querySelector('.carta')
   z.addEventListener('pointermove', v => {
     if (quieto || !k()) return
+    if (v.pointerType === 'mouse' || arrastra) anima(k().querySelector('.cuadro'))
     if (v.pointerType === 'mouse') { const r = z.getBoundingClientRect(); inclina(k(), (v.clientX - r.left) / r.width * 2 - 1, (v.clientY - r.top) / r.height * 2 - 1) }
     else if (arrastra) { const dx = v.clientX - arrastra.x, dy = v.clientY - arrastra.y; inclina(k(), Math.max(-1, Math.min(1, dx / 90)), Math.max(-1, Math.min(1, dy / 120))); k().style.translate = `${dx * 0.45}px 0` }
   })
   z.addEventListener('pointerleave', v => { if (v.pointerType === 'mouse' && k()) inclina(k(), 0, 0) })
-  z.addEventListener('pointerdown', v => { if (v.pointerType !== 'mouse') { arrastra = { x: v.clientX, y: v.clientY }; k().classList.add('arrastrada') } })
+  z.addEventListener('pointerdown', v => { if (v.pointerType !== 'mouse') { arrastra = { x: v.clientX, y: v.clientY }; k().classList.add('arrastrada'); anima(k().querySelector('.cuadro')) } })
   const suelta = v => {
     if (!arrastra) return
     const dx = v.type === 'pointerup' ? v.clientX - arrastra.x : 0; arrastra = null
