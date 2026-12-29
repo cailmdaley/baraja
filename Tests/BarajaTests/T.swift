@@ -1,10 +1,31 @@
 @testable import Baraja
+import CoreGraphics
 import Foundation
 import Testing
 
 let col = try! Coleccion(), cat = try! Catalogo(col.cartas)
 
 @Test func everyCardHasAPictureThatPaints() throws { for k in col.cartas { _ = try col.arte(k).pinta(escala: 0.25) } }
+/// Taking a picture apart and putting it back gives the picture, at rest and in the middle of a swing.
+@Test func thePiecesOfAPictureFitTogether() throws {
+    func pixeles(_ dibuja: (CGContext) -> Void) -> [UInt8] {
+        let c = CGContext(data: nil, width: 400, height: 300, bitsPerComponent: 8, bytesPerRow: 1600, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+        c.translateBy(x: 0, y: 300); c.scaleBy(x: 1, y: -1); dibuja(c)
+        return Array(UnsafeBufferPointer(start: c.data!.assumingMemoryBound(to: UInt8.self), count: 480_000))
+    }
+    func pon(_ c: CGContext, _ i: CGImage, _ r: CGRect) { c.saveGState(); c.translateBy(x: r.minX, y: r.maxY); c.scaleBy(x: 1, y: -1); c.draw(i, in: CGRect(origin: .zero, size: r.size)); c.restoreGState() }
+    for l in ["morder", "siesta", "sirena", "bailar", "crecer"] {
+        let a = try col.arte(col.cartas.first { $0.lema == l }!), f = try a.figurillas(.figura, escala: 1)
+        #expect(f.contains { !$0.vaivenes.isEmpty })
+        for t in [0.0, 0.2] {
+            let entera = try a.pinta(.figura, escala: 1, t: t)
+            let x = pixeles { pon($0, entera, CGRect(x: 0, y: 0, width: 400, height: 300)) }
+            let y = pixeles { c in for p in f { c.saveGState(); c.concatenate(p.transforma(t)); pon(c, p.imagen, p.marco); c.restoreGState() } }
+            let lejos = zip(x, y).filter { abs(Int($0) - Int($1)) > 60 }.count
+            #expect(Double(lejos) / 480_000 < 0.05, "\(l) at \(t): \(lejos)")
+        }
+    }
+}
 @Test func pathsParse() throws {
     #expect(try Trazo.camino("M10-5l.5.5h10v10z").boundingBox == CGRect(x: 10, y: -5, width: 10.5, height: 10.5))
     let c = try Trazo.camino("M0 10a10 10 0 1 1 20 0a10 10 0 1 1-20 0z").boundingBox
