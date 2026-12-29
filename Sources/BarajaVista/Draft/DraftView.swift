@@ -44,8 +44,8 @@ private struct MesaDraftView: View {
                 Rotulo(es: "Sobre \(min(3, s.d.ronda + 1)) · Carta \(s.d.vez)", en: "Pack \(min(3, s.d.ronda + 1)) of 3, pick \(s.d.vez) of \(Draft.porSobre)", glosa: glosa, letra: 22 * k)
             }
             Spacer(minLength: 0)
-            Button { taller.callado.toggle() } label: { Image(systemName: taller.callado ? "speaker.slash.fill" : "speaker.wave.2.fill").font(.system(size: 15 * k, weight: .bold)).frame(width: 44 * k, height: 40 * k) }
-                .buttonStyle(Tablilla(color: taller.callado ? "piedra" : "azul")).accessibilityLabel("Sonido")
+            Button { taller.sonido.toggle() } label: { Image(systemName: taller.sonido ? "speaker.wave.2.fill" : "speaker.slash.fill").font(.system(size: 15 * k, weight: .bold)).frame(width: 44 * k, height: 40 * k) }
+                .buttonStyle(Tablilla(color: taller.sonido ? "azul" : "piedra")).accessibilityLabel("Sonido")
         }.padding(.horizontal, 12 * k).padding(.vertical, 6 * k)
         #if os(macOS)
         .padding(.top, 24)
