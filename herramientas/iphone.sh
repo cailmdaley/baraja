@@ -59,9 +59,10 @@ instala)
 	mira
 	[ -n "$ID" ] || falta "this Mac knows no iPhone. Connect it with a cable, unlock it, tap Trust, and run this again."
 	if [ "$PAR" != paired ]; then
-		echo "Pairing: unlock the iPhone, tap Trust and type its passcode."
-		xcrun devicectl manage pair --device "$ID" > "$CASA/devicectl.log" 2>&1 || falta "the iPhone is not paired. Unlock it, tap Trust, type its passcode, and run this again."
-		mira
+		echo "On the iPhone: unlock it, tap Trust and type its passcode. Waiting two minutes for that…"
+		xcrun devicectl manage pair --device "$ID" > "$CASA/devicectl.log" 2>&1
+		for _ in $(seq 24); do mira; [ "$PAR" = paired ] && break; sleep 5; done
+		[ "$PAR" = paired ] || falta "the iPhone is still not paired. If it doesn't ask, unplug it, plug it in again, and run this again."
 	fi
 	[ "$MODO" != disabled ] || falta "Developer Mode is off. On the iPhone: Settings > Privacy & Security > Developer Mode, then Restart."
 	echo "Building and signing…"
