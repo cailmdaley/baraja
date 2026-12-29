@@ -267,14 +267,17 @@ struct CartelView: View {
     }
 }
 
-/// A card read at full size. Its texts turn into English when tapped.
+/// A card read at full size. Its texts turn into English when tapped; swipe down or tap outside to close.
 struct LecturaView: View {
     let c: Carta, taller: Taller, cierra: () -> Void
+    @State private var arrastre: CGFloat = 0
+    @State private var arrastrando = false
     var body: some View {
+        let soltando = min(1, max(0, arrastre / 240))
         GeometryReader { g in
             let s = min(1.35, (g.size.width - 28) / Marco.ancho, (g.size.height - 90) / Marco.alto)
             ZStack {
-                Color.black.opacity(0.66).ignoresSafeArea().onTapGesture(perform: cierra)
+                Color.black.opacity(0.66 * (1 - soltando * 0.6)).ignoresSafeArea().onTapGesture(perform: cierra)
                 VStack(spacing: 12) {
                     #if os(iOS)
                     CartaEnMano(c: c, taller: taller, inclinacion: nil).scaleEffect(s / 0.97).frame(width: Marco.ancho * s, height: Marco.alto * s)
@@ -283,7 +286,25 @@ struct LecturaView: View {
                     #endif
                     Button { taller.di(c.lema) } label: { Label(c.en, systemImage: "speaker.wave.2.fill").font(Letra.cursiva(20)).foregroundStyle(Color(pigmento: "blanco")) }.buttonStyle(.plain)
                 }
-            }.frame(width: g.size.width, height: g.size.height)
+                .scaleEffect(1 - min(0.1, arrastre / 1500))
+                .offset(y: arrastre)
+            }
+            .frame(width: g.size.width, height: g.size.height)
+            .simultaneousGesture(DragGesture(minimumDistance: 14)
+                .onChanged { v in
+                    if !arrastrando {
+                        guard v.translation.height > 0, v.translation.height > abs(v.translation.width) else { return }
+                        arrastrando = true
+                    }
+                    arrastre = max(0, v.translation.height)
+                }
+                .onEnded { v in
+                    guard arrastrando else { return }
+                    arrastrando = false
+                    if v.translation.height > 85 || v.predictedEndTranslation.height > 170 { cierra() }
+                    else { withAnimation(.spring(duration: 0.3, bounce: 0.2)) { arrastre = 0 } }
+                }
+            )
         }.transition(.opacity)
     }
 }

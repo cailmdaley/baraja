@@ -1,4 +1,5 @@
 @testable import Baraja
+@testable import BarajaVista
 import Foundation
 import Testing
 
@@ -56,4 +57,24 @@ private func anotada(_ l: String, _ clase: String, _ t: Date, _ bien: Bool = tru
     let k = try! Catalogo(col.cartas, mazos: [["loba*", "loba"], ["perro"]]), i = k.indice["loba*"]!
     #expect(k[i].coste.description == "2V" && k[i].carta.lema == "loba" && k[k.indice["loba"]!].coste.description == "1V" && !k.criaturas.contains(i))
     #expect(k.indice["perro*"] == nil && k.fichas.count == cat.fichas.count + 1)
+}
+@Test @MainActor func aNewCardStaysVisibleUntilItsPackPasses() {
+    let dir = NSTemporaryDirectory() + "baraja-sala-test-\(UUID().uuidString)"
+    setenv("BARAJA_DIARIO", dir, 1)
+    defer { unsetenv("BARAJA_DIARIO"); try? FileManager.default.removeItem(atPath: dir) }
+    let t = Taller(pinta: false); t.callado = true
+    let s = Sala(t, nuevo: true)
+    let a = s.d.sobre[0], b = s.d.sobre[1], c = s.d.sobre[2]
+    #expect(s.nueva(a) && !s.toca(a) && s.nueva(b) && s.nueva(c))
+    // Peek at A, put it back, peek at B, put it back: both stay visible and free during this pick.
+    s.abre(a); #expect(!s.pide); s.vuelve()
+    #expect(!s.nueva(a) && !s.toca(a))
+    s.abre(b); #expect(!s.pide); s.vuelve()
+    #expect(!s.nueva(b) && !s.toca(b))
+    // Going back to A on the same pick still takes it without quizzing.
+    s.abre(a); #expect(!s.pide); s.quiero()
+    // Once the pack passes, both opened cards are met and due; untouched C stays new.
+    #expect(t.memoria.presentadas.contains(a) && t.memoria.presentadas.contains(b))
+    #expect(!t.memoria.presentadas.contains(c) && s.nueva(c) && !s.toca(c))
+    #expect(s.toca(a) && s.toca(b))
 }

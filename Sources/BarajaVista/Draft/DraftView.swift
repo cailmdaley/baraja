@@ -16,10 +16,12 @@ private struct MesaDraftView: View {
     let taller: Taller, s: Sala, sal: () -> Void
     @State private var e: Encuentro?
     @State private var tomadas = false
+    @State private var arrastre: CGFloat = 0
     @AppStorage("glosa") private var glosa = true
 
     var body: some View {
         if let e { PartidaView(taller, encuentro: e) { s.relee(); withAnimation { self.e = nil } } } else {
+            let soltando = min(1, max(0, arrastre / 240))
             GeometryReader { g in
                 let k = max(0.8, min(1.5, min(g.size.width / 393, g.size.height / 720)))
                 VStack(spacing: 0) {
@@ -27,11 +29,17 @@ private struct MesaDraftView: View {
                     if s.carta == nil { LeccionView(guia: taller.guia, leccion: taller.guia.toca(s), k: k) }
                     if s.fase == .mazo { MazoView(s: s, k: k, glosa: glosa) { n in let x = Encuentro(taller, draft: s.d, nivel: n); withAnimation { e = x } } } else { SobreView(s: s, k: k, glosa: glosa); pie(k) }
                 }
-                .blur(radius: s.carta == nil ? 0 : 10).allowsHitTesting(s.carta == nil)
-                .overlay { if s.carta != nil { Color(red: 0.05, green: 0.04, blue: 0.035).opacity(0.9).ignoresSafeArea().onTapGesture { if s.fase == .mira { withAnimation(.snappy) { s.vuelve() } } } } }
+                .blur(radius: s.carta == nil ? 0 : 10 * (1 - soltando * 0.7)).allowsHitTesting(s.carta == nil)
+                .overlay { if s.carta != nil { Color(red: 0.05, green: 0.04, blue: 0.035).opacity(0.9 * (1 - soltando * 0.55)).ignoresSafeArea().onTapGesture { if s.fase == .mira { withAnimation(.snappy) { s.vuelve() } } } } }
             }
             .ignoresSafeArea(.keyboard)
-            .overlay { if let c = s.carta { AbiertaView(s: s, c: c, glosa: glosa).id("\(c.lema)\(s.d.tomas.count)").transition(.scale(scale: 0.92).combined(with: .opacity)) } }
+            .overlay {
+                if let c = s.carta {
+                    AbiertaView(s: s, c: c, glosa: glosa, arrastre: $arrastre).id("\(c.lema)\(s.d.tomas.count)")
+                        .transition(.asymmetric(insertion: .scale(scale: 0.92).combined(with: .opacity), removal: arrastre > 0 ? .move(edge: .bottom).combined(with: .opacity) : .scale(scale: 0.92).combined(with: .opacity)))
+                }
+            }
+            .onChange(of: s.carta?.lema) { _, nueva in if nueva != nil { arrastre = 0 } }
             .foregroundStyle(Color(pigmento: "blanco")).background(Marco.mesa.ignoresSafeArea()).environment(\.colorScheme, .dark)
             .sheet(isPresented: $tomadas) { TomadasView(s: s) }
         }
@@ -124,9 +132,11 @@ struct Tarjeta: View {
 /// One card, open: to read, to remember, to take.
 private struct AbiertaView: View {
     let s: Sala, c: Carta, glosa: Bool
+    @Binding var arrastre: CGFloat
     @State private var en = false
     @State private var escrito = ""
     @State private var agitada = true
+    @State private var arrastrando = false
     @FocusState private var foco: Bool
 
     private var oculta: Bool {
@@ -135,16 +145,41 @@ private struct AbiertaView: View {
     var body: some View {
         GeometryReader { g in
             let k = max(0.8, min(1.4, min(g.size.width / 393, g.size.height / 720)))
-            VStack(spacing: 10 * k) {
-                let l = s.taller.guia.toca(s)
-                if case .escribe = s.fase { escribe(g.size, k) } else {
-                    let z = min(1.25, (g.size.width - 30) / Marco.ancho, (g.size.height - (l == nil ? 205 : 235) * k) / Marco.alto)
-                    CartaView(c, s.taller.pintura(c, grande: true), interactiva: true, agitada: agitada, oculta: oculta).scaleEffect(z).frame(width: Marco.ancho * z, height: Marco.alto * z)
-                    leyenda(k, breve: l != nil)
-                    LeccionView(guia: s.taller.guia, leccion: l, k: k)
-                    Spacer(minLength: 0); botones(k)
+            ZStack {
+                Color.clear.contentShape(Rectangle()).onTapGesture { if s.fase == .mira { withAnimation(.snappy) { s.vuelve() } } }
+                VStack(spacing: 10 * k) {
+                    let l = s.taller.guia.toca(s)
+                    if case .escribe = s.fase { escribe(g.size, k) } else {
+                        let z = min(1.25, (g.size.width - 30) / Marco.ancho, (g.size.height - (l == nil ? 205 : 235) * k) / Marco.alto)
+                        CartaView(c, s.taller.pintura(c, grande: true), interactiva: true, agitada: agitada, oculta: oculta).scaleEffect(z).frame(width: Marco.ancho * z, height: Marco.alto * z)
+                        leyenda(k, breve: l != nil)
+                        LeccionView(guia: s.taller.guia, leccion: l, k: k)
+                        Spacer(minLength: 0); botones(k)
+                    }
                 }
-            }.padding(.vertical, 10 * k).frame(maxWidth: .infinity, maxHeight: .infinity)
+                .padding(.vertical, 10 * k).frame(maxWidth: .infinity, maxHeight: .infinity)
+                .scaleEffect(1 - min(0.1, arrastre / 1500))
+                .offset(y: arrastre)
+            }
+            .simultaneousGesture(DragGesture(minimumDistance: 14)
+                .onChanged { v in
+                    guard s.fase == .mira else { return }
+                    if !arrastrando {
+                        guard v.translation.height > 0, v.translation.height > abs(v.translation.width) else { return }
+                        arrastrando = true
+                    }
+                    arrastre = max(0, v.translation.height)
+                }
+                .onEnded { v in
+                    guard arrastrando else { return }
+                    arrastrando = false
+                    if v.translation.height > 85 || v.predictedEndTranslation.height > 170 {
+                        withAnimation(.spring(duration: 0.28, bounce: 0.1)) { s.vuelve() }
+                    } else {
+                        withAnimation(.spring(duration: 0.3, bounce: 0.2)) { arrastre = 0 }
+                    }
+                }
+            )
         }
         #if os(macOS)
         .padding(.top, 24)

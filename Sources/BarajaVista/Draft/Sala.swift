@@ -37,18 +37,21 @@ import SwiftUI
         if d.acabado { fase = .mazo }
     }
     func carta(_ l: String) -> Carta { cat[cat.indice[l]!].carta }
+    /// Words first opened during this pick: their names stay visible and free to take until the pack is passed.
+    private var vistasEnSobre: Set<String> = []
     /// Its word has to be remembered before the card can be taken.
-    func toca(_ l: String) -> Bool { taller.memoria.toca(l) }
-    func nueva(_ l: String) -> Bool { !taller.memoria.presentadas.contains(l) }
+    func toca(_ l: String) -> Bool { taller.memoria.toca(l) && !vistasEnSobre.contains(l) }
+    func nueva(_ l: String) -> Bool { !taller.memoria.presentadas.contains(l) && !vistasEnSobre.contains(l) }
 
     func abre(_ l: String) {
         let c = carta(l); carta = c; aviso = nil; fase = .mira
         // Meeting a word is seeing its name; hearing it comes on top.
-        if !toca(l) { taller.di(c.palabra); taller.presenta(c); vista = l } else { vista = nil }
+        if !toca(l) {
+            taller.di(c.palabra)
+            if !taller.memoria.presentadas.contains(l) { vistasEnSobre.insert(l) }
+        }
     }
-    /// The word met or known on opening this card: it isn't asked for until the card has been put back.
-    private var vista: String?
-    var pide: Bool { carta.map { toca($0.lema) && vista != $0.lema } ?? false }
+    var pide: Bool { carta.map { toca($0.lema) } ?? false }
 
     func vuelve() { fase = .sobre; carta = nil; aviso = nil }
     func quiero() { if pide { pedidas += 1; fase = .escribe(intento: 1) } else { toma(gastada: false) } }
@@ -68,6 +71,8 @@ import SwiftUI
 
     private func toma(gastada: Bool) {
         guard let c = carta else { return }
+        for l in vistasEnSobre { taller.presenta(carta(l)) }
+        vistasEnSobre.removeAll()
         let pasan = d.sobre.filter { $0 != c.lema }.map(carta)
         d.toma(c.lema, gastada: gastada, cat, taller.medidas, taller.memoria); taller.diario.draft = d
         if d.acabado { taller.recoge(d) }
@@ -97,7 +102,7 @@ import SwiftUI
         let cs = d.tomas.map { carta($0.lema).colores.first }
         return (Mana.allCases.map { Optional($0) } + [nil]).map { m in (m, cs.filter { $0 == m }.count) }
     }
-    func otro() { d = Draft(cat, taller.medidas, taller.memoria); taller.diario.draft = d; fase = .sobre; carta = nil; pedidas = 0; sabidas = 0 }
+    func otro() { d = Draft(cat, taller.medidas, taller.memoria); taller.diario.draft = d; fase = .sobre; carta = nil; aviso = nil; vistasEnSobre = []; pedidas = 0; sabidas = 0 }
     /// What a match may have restored.
     func relee() { if let x = taller.diario.draft { d = x } }
 }
