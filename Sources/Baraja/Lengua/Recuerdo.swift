@@ -56,7 +56,8 @@ extension Carta {
 
     /// The rule with this card's own word rubbed out, so that reading it doesn't give the answer away.
     public var reglaTapada: String {
-        let propias = Set((formas + [lema, titulo]).flatMap { Self.llana(Self.limpia($0)).split(separator: " ").map(String.init) }.filter { $0.count > 2 })
+        let articulos: Set<String> = ["los", "las", "una", "del", "con", "por"]
+        let propias = Set((formas + [lema, titulo]).flatMap { Self.llana(Self.limpia($0)).split(separator: " ").map(String.init) }.filter { $0.count > 2 && !articulos.contains($0) })
         let raíz = Self.llana(lema), r = raíz.count > 4 ? String(raíz.prefix(raíz.count - 2)) : raíz
         var sale = "", w = ""
         func suelta() { let k = Self.llana(w.lowercased()); sale += !w.isEmpty && (propias.contains(k) || k.hasPrefix(r)) ? "▒▒▒" : w; w = "" }

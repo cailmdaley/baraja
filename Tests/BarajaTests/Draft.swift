@@ -28,6 +28,7 @@ private func anotada(_ l: String, _ clase: String, _ t: Date, _ bien: Bool = tru
         #expect(!llana(c.reglaTapada).split { !$0.isLetter }.map(String.init).contains(llana(c.lema)), "\(c.lema): \(c.reglaTapada)")
         for r in [Recordada.sinArtículo, .acento, .casi, .no] { #expect(!c.pista(r).contains(c.palabra)) }
     }
+    #expect(!carta("bailaora").reglaTapada.contains("▒▒▒"), "articles like las/los must not be blanked out in rules")
 }
 
 @Test func stageThreeGrammarFormsCoverAllInflectableCards() {
