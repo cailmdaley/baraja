@@ -114,7 +114,17 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
     /// A match with the deck drafted, against one of the other seven at the table.
     public convenience init(_ taller: Taller, draft d: Draft, nivel: Rival.Nivel, semilla: UInt64 = .random(in: 1...(.max / 4)), ritmo: Double = 1) {
         let col = taller.coleccion!, sanas = try! Catalogo(col.cartas), mio = d.mio(sanas), suyo = d.suyo(Int(semilla % 7), sanas, col.medidas), mazos = [mio.cartas, suyo.cartas]
-        let a = Apunte(mios: mio.colores, suyos: suyo.colores, nivel: nivel, mazos: mazos, empieza: Int(semilla / 7 % 2), semilla: semilla, version: Self.version(col))
+        let a = Apunte(mios: mio.colores, suyos: suyo.colores, nivel: nivel, mazos: mazos, empieza: Int(semilla / 7 % 2), semilla: semilla, version: Self.version(col), draftSemilla: d.semilla)
+        self.init(taller, try! Catalogo(col.cartas, mazos: mazos), a, ritmo: ritmo)
+    }
+    /// A match with one of the player's constructed decks built from their collection.
+    public convenience init(_ taller: Taller, mazo: MazoGuardado, nivel: Rival.Nivel, semilla: UInt64 = .random(in: 1...(.max / 4)), ritmo: Double = 1) {
+        let col = taller.coleccion!, sanas = try! Catalogo(col.cartas), mio = mazo.construido(sanas, coleccion: taller.diario.coleccion, semilla: semilla)
+        let otros = Mana.allCases.filter { !mio.colores.contains($0) }, fuera = Int(semilla % UInt64(max(1, otros.count)))
+        let suyos = otros.count >= 2 ? Array(otros.indices.filter { $0 != fuera }.prefix(2).map { otros[$0] }) : Array(Mana.allCases.prefix(2))
+        let suyo = Simulacion(sanas).mazo(suyos[0], suyos[1], semilla: semilla &+ 77).map { sanas[$0].carta.lema }
+        let mazos = [mio.cartas, suyo]
+        let a = Apunte(mios: mio.colores, suyos: suyos, nivel: nivel, mazos: mazos, empieza: Int(semilla / 3 % 2), semilla: semilla, version: Self.version(col), mazoId: mazo.id)
         self.init(taller, try! Catalogo(col.cartas, mazos: mazos), a, ritmo: ritmo)
     }
     /// The first match: few cards, simple ones, a rival with ten lives, and a good hand to begin with.
@@ -722,10 +732,10 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
     private func acaba(_ g: Int?) {
         let j = p.jugadores, gana = g == 0, pierde = j[gana ? 1 : 0]
         let como = pierde.vida <= 0 ? (gana ? "Tu rival se queda sin vida." : "Te quedas sin vida.") : (gana ? "Tu rival se queda sin cartas." : "Te quedas sin cartas.")
-        var queda: [String: Int] = [:]; for c in j[0].mazo { queda[carta(c).lema, default: 0] += 1 }
+        var queda: [String: Int] = [:]; for c in j[0].mazo { queda[carta(c).clave, default: 0] += 1 }
         let robadas = apunte.mazos[0].filter { l in if let n = queda[l], n > 0 { queda[l] = n - 1; return false }; return true }
-        let r = Resultado(mios: apunte.mios, suyos: apunte.suyos, nivel: apunte.nivel, gana: gana, turnos: p.turno, vida: j[0].vida, vidaRival: j[1].vida, como: como, mazo: apunte.mazos[0], mazoRival: apunte.mazos[1], robadas: robadas, dichas: dichas)
-        taller.diario.apunte = nil; taller.diario.escribe(r, en: "partidas.jsonl")
+        let r = Resultado(mios: apunte.mios, suyos: apunte.suyos, nivel: apunte.nivel, gana: gana, turnos: p.turno, vida: j[0].vida, vidaRival: j[1].vida, como: como, mazo: apunte.mazos[0], mazoRival: apunte.mazos[1], robadas: robadas, dichas: dichas, draftSemilla: apunte.draftSemilla, mazoId: apunte.mazoId)
+        taller.diario.apunte = nil; taller.registraPartida(r)
         withAnimation(.smooth(duration: ritmo)) { habla = nil; resultado = r }
         taller.di((gana ? "¡Ganas! " : "Pierdes. ") + como, .regla)
     }

@@ -147,8 +147,127 @@ public struct PartidaDePrueba: View {
     public var body: some View {
         // A phone's status bar and home bar take their room.
         let teléfono = ProcessInfo.processInfo.environment["BARAJA_VENTANA"] == "393x852"
-        Group { if let g = ProcessInfo.processInfo.environment["BARAJA_GUIA"], let n = Int(g) { BienvenidaView(taller, paso: n, alDraft: {}, sal: {}) } else if let x = ProcessInfo.processInfo.environment["BARAJA_DRAFT"] { DraftView(abre: { Sala(taller, prueba: x) }) {} } else { PartidaView(taller, encuentro: e) } }.safeAreaPadding(.top, teléfono ? 59 : 0).safeAreaPadding(.bottom, teléfono ? 34 : 0)
+        Group {
+            if let g = ProcessInfo.processInfo.environment["BARAJA_GUIA"], let n = Int(g) {
+                BienvenidaView(taller, paso: n, alDraft: {}, sal: {})
+            } else if let x = ProcessInfo.processInfo.environment["BARAJA_DRAFT"] {
+                DraftView(abre: { Sala(taller, prueba: x) }) {}
+            } else if let v = ProcessInfo.processInfo.environment["BARAJA_VISTA"] {
+                vistaDePrueba(v)
+            } else {
+                PartidaView(taller, encuentro: e)
+            }
+        }.safeAreaPadding(.top, teléfono ? 59 : 0).safeAreaPadding(.bottom, teléfono ? 34 : 0)
             .task { if ProcessInfo.processInfo.environment["BARAJA_SOLO"] == "1", let e { _ = await Piloto(e).juega() } }
+    }
+
+    @ViewBuilder private func vistaDePrueba(_ spec: String) -> some View {
+        let partes = spec.split(separator: " ").map(String.init)
+        let modo = partes.first ?? "mazos"
+        switch modo {
+        case "mazos":
+            MazosView(taller, irAlDraft: {}) {}
+        case "editor":
+            MazosView(taller, abrir: taller.mazosGuardados.first, irAlDraft: {}) {}
+        case "datos":
+            let sub = partes.count > 1 ? partes[1] : "resumen"
+            let tab: EstadisticasView.Tab = switch sub {
+            case "cartas": .cartas
+            case "drafts", "draftlog": .drafts
+            case "espanol": .lengua
+            default: .resumen
+            }
+            let sem = sub == "draftlog" ? taller.diario.drafts.last?.semilla : nil
+            EstadisticasView(taller, tab: tab, draftSemilla: sem) {}
+        case "coleccion":
+            #if os(macOS)
+            Album(taller, soloColeccion: true)
+            #else
+            Album(taller)
+            #endif
+        default:
+            MazosView(taller, irAlDraft: {}) {}
+        }
+    }
+}
+
+public extension Taller {
+    /// Populates a temporary diary with 3 realistic drafts, 2 constructed decks, 10 matches, and multi-stage Spanish history for screenshot previews.
+    func siembraDemo() {
+        guard let col = coleccion, let cat = try? Catalogo(col.cartas) else { return }
+        let base = Date.now.addingTimeInterval(-5 * 86400)
+        var mem = Memoria()
+        var drafts: [Draft] = []
+        for k in 0..<3 {
+            let t0 = base.addingTimeInterval(Double(k) * 86400)
+            var d = Draft(cat, medidas, mem, semilla: UInt64(101 + k), ahora: t0)
+            var p = 0
+            while !d.acabado {
+                let botPick = d.sugiere(cat, medidas)
+                let chosen = (p % 4 == 1 && d.sobre.count > 2) ? d.sobre[1] : botPick
+                let gastada = p % 11 == 3
+                d.toma(chosen, gastada: gastada, cat, medidas, mem, ahora: t0.addingTimeInterval(Double(p * 20)))
+                p += 1
+            }
+            recoge(d)
+            drafts.append(d)
+            for l in Set(d.mazo.map { d.tomas[$0].lema }).sorted().prefix(14) {
+                let c = cat[cat.indice[l]!].carta
+                anota(Respuesta(carta: l, clase: Respuesta.jugada, pedida: c.palabra, dada: "", bien: true, deMemoria: false, intento: 1, frase: "", cuando: t0.addingTimeInterval(900)))
+                mem.anota(Respuesta(carta: l, clase: Respuesta.jugada, pedida: c.palabra, dada: "", bien: true, deMemoria: false, intento: 1, frase: "", cuando: t0.addingTimeInterval(900)))
+            }
+        }
+        // Create 2 saved constructed decks from the player's drafted collection.
+        let c1 = MazoGuardado.sugiere(de: diario.coleccion, cat, medidas)
+        let m1 = MazoGuardado(nombre: MazoGuardado.nombreSugerido(para: c1, cat), cartas: c1)
+        let c2 = MazoGuardado.sugiere(de: diario.coleccion, colores: [.azul, .rojo], cat, medidas)
+        let m2 = MazoGuardado(nombre: MazoGuardado.nombreSugerido(para: c2, cat), cartas: c2)
+        guardaMazo(m1); guardaMazo(m2)
+
+        // Seed 10 matches linked across the drafts and constructed decks.
+        let sim = Simulacion(cat)
+        for i in 0..<10 {
+            let gana = i % 3 != 1
+            let nivel = Rival.Nivel(rawValue: i % 3)!
+            let cuando = base.addingTimeInterval(Double(i) * 36000 + 3600)
+            let deckSpells: [String]
+            let colores: [Mana]
+            let dSem: UInt64?
+            let mId: UUID?
+            if i < 6 {
+                let d = drafts[i / 2], mio = d.mio(cat)
+                deckSpells = mio.cartas; colores = mio.colores; dSem = d.semilla; mId = nil
+            } else {
+                let m = i % 2 == 0 ? m1 : m2, mio = m.construido(cat, coleccion: diario.coleccion, semilla: UInt64(i + 1))
+                deckSpells = mio.cartas; colores = mio.colores; dSem = nil; mId = m.id
+            }
+            let rivalMazo = sim.mazo(.blanco, .rojo, semilla: UInt64(i + 50)).map { cat[$0].carta.lema }
+            let noLugar = deckSpells.filter { let k = $0.hasSuffix("*") ? String($0.dropLast()) : $0; return cat.indice[k].map { Draft.sirve(cat[$0]) } == true }
+            let robadas = Array(noLugar.enumerated().filter { ($0.offset + i) % 2 == 0 }.map(\.element).prefix(11))
+            let dichas = Array(robadas.prefix(7))
+            var r = Resultado(mios: colores, suyos: [.blanco, .rojo], nivel: nivel, gana: gana, turnos: 16 + (i % 7), vida: gana ? 11 : 0, vidaRival: gana ? 0 : 7, como: gana ? "Tu rival se queda sin vida." : "Te quedas sin vida.", mazo: deckSpells, mazoRival: rivalMazo, robadas: robadas, dichas: dichas, draftSemilla: dSem, mazoId: mId)
+            r.cuando = cuando
+            registraPartida(r)
+        }
+
+        // Seed multi-stage Spanish answers across played words.
+        let jugadas = Array(memoria.jugadas).sorted()
+        for (i, l) in jugadas.enumerated() {
+            let c = cat[cat.indice[l]!].carta
+            let t1 = Date.now.addingTimeInterval(-Double(3 + i % 5) * 86400)
+            let ok1 = i % 5 != 0
+            anota(Respuesta(carta: l, clase: Respuesta.reconoce, pedida: c.palabra, dada: ok1 ? c.palabra : "otra", bien: ok1, deMemoria: false, intento: 1, frase: "audio", cuando: t1))
+            if i % 3 != 0 {
+                let ok2 = i % 4 != 0
+                anota(Respuesta(carta: l, clase: Respuesta.palabra, pedida: c.palabra, dada: ok2 ? c.palabra : "mal", bien: ok2, deMemoria: true, intento: 1, frase: "", cuando: t1.addingTimeInterval(43200)))
+            }
+            if i % 3 == 0 && c.tieneForma {
+                let ok3 = i % 6 != 0
+                anota(Respuesta(carta: l, clase: Respuesta.forma, pedida: c.lema, dada: ok3 ? c.lema : "mal", bien: ok3, deMemoria: true, intento: 1, frase: c.lema, cuando: Date.now.addingTimeInterval(-3600)))
+            }
+            anota(Respuesta(carta: l, clase: "artículo", pedida: "la", dada: i % 6 == 0 ? "el" : "la", bien: i % 6 != 0, deMemoria: i % 2 == 0, intento: 1, frase: "Viene \(c.palabra).", cuando: t1))
+        }
+        recargaDiario()
     }
 }
 

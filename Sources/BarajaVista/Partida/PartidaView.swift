@@ -95,7 +95,10 @@ struct MesaView: View {
             }.background { oscura }
         }
     }
-    private func pared(_ j: Int) -> String { ["ocre", "azul", "noche", "rojo", "verde"][(j == 0 ? e.apunte.mios : e.apunte.suyos)[0].rawValue] }
+    private func pared(_ j: Int) -> String {
+        guard let primero = (j == 0 ? e.apunte.mios : e.apunte.suyos).first else { return "tierra" }
+        return ["ocre", "azul", "noche", "rojo", "verde"][primero.rawValue]
+    }
 
     private func tocaFrase() {
         if mira != nil { withAnimation { mira = nil } }

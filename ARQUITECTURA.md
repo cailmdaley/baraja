@@ -8,7 +8,8 @@
  rules        Reglas/                   the match as a value: who must decide what, and what happens
  computer     Reglas/Rival, Simulacion  a player, and thousands of matches to set the costs by
  draft        Reglas/Draft              packs, the other seven players, decks; which words are in play
- screens      BarajaVista/              cards, album, draft, match; shared by the Mac and the iPhone
+ analytics    Memoria, Estadisticas     forgetting curves, collection decks (`MazoGuardado`), 17Lands stats
+ screens      BarajaVista/              cards, album, collection decks, draft, match, 17Lands stats; Mac and iPhone
 ```
 
 `Sources/Baraja` holds everything above the screens and has no interface code. Three choices shape the rest.

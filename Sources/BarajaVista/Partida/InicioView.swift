@@ -19,25 +19,54 @@ struct InicioView: View {
         let dos = r.suffix(2); return dos.count == 2 && dos.allSatisfy { $0.gana && $0.nivel == u.nivel } ? Rival.Nivel(rawValue: u.nivel.rawValue + 1) ?? .difícil : u.nivel
     }
     var body: some View {
+        let validos = taller.mazosGuardados.filter { m in m.vale && m.claves(coleccion: taller.coleccionJugador).count == m.cartas.count }
+        let cat = taller.catalogo
         GeometryReader { g in
             let k = min(1.35, max(0.72, min(g.size.width / 393, g.size.height / 700)))
             ScrollView {
-                VStack(spacing: 24 * k) {
+                VStack(spacing: 22 * k) {
                     VStack(spacing: 2) {
-                        Text("Una partida").font(Letra.titulo(44 * k)); Text("Elige dos colores").font(Letra.titulo(20 * k)).padding(.top, 6); Text("Choose two colors. Your deck is made of their words.").font(Letra.cursiva(15 * k)).opacity(0.7)
+                        Text("Una partida").font(Letra.titulo(44 * k))
+                        HStack(spacing: 8 * k) {
+                            ForEach(Rival.Nivel.allCases, id: \.self) { n in
+                                Button { withAnimation(.snappy) { nivel = n } } label: { Rotulo(es: n.nombre, en: ["easy", "fair", "hard"][n.rawValue], glosa: true, letra: 16 * k).frame(width: 102 * k, height: 46 * k) }.buttonStyle(Tablilla(color: n == nivel ? "rojo" : "piedra", activa: n == nivel))
+                            }
+                        }.padding(.top, 8 * k)
                     }
-                    VStack(spacing: 9 * k) { ForEach(Mana.allCases, id: \.self) { m in color(m, k) } }.frame(maxWidth: 360 * k)
-                    HStack(spacing: 8 * k) {
-                        ForEach(Rival.Nivel.allCases, id: \.self) { n in
-                            Button { withAnimation(.snappy) { nivel = n } } label: { Rotulo(es: n.nombre, en: ["easy", "fair", "hard"][n.rawValue], glosa: true, letra: 17 * k).frame(width: 104 * k, height: 48 * k) }.buttonStyle(Tablilla(color: n == nivel ? "rojo" : "piedra", activa: n == nivel))
+                    if guardada {
+                        Button { if let e = Encuentro(retoma: taller) { empieza(e) } else { guardada = false } } label: { Rotulo(es: "Sigue la de antes", en: "Go on with the last match", glosa: true, letra: 18 * k).frame(width: 260 * k, height: 52 * k) }.buttonStyle(Tablilla(color: "verde"))
+                    }
+                    if !validos.isEmpty, let cat {
+                        VStack(spacing: 8 * k) {
+                            Rotulo(es: "Tus mazos", en: "Play a deck built from your collection", glosa: true, letra: 19 * k)
+                            ForEach(validos) { m in
+                                let cs = m.coloresActuales(cat)
+                                let gastadas = m.cuantasGastadas(coleccion: taller.coleccionJugador)
+                                Button { empieza(Encuentro(taller, mazo: m, nivel: nivel)) } label: {
+                                    HStack(spacing: 10 * k) {
+                                        if cs.isEmpty { MarcaView(.cosas, 26 * k) }
+                                        else { HStack(spacing: -4 * k) { ForEach(cs, id: \.self) { SimboloView($0, 26 * k) } } }
+                                        VStack(alignment: .leading, spacing: 1) {
+                                            Text(m.nombre).font(Letra.titulo(19 * k)).lineLimit(1)
+                                            Text("\(m.cartas.count) cartas · \(m.lugares) lugares" + (gastadas > 0 ? " · \(gastadas) gast." : "")).font(Letra.cursiva(12.5 * k)).opacity(0.8)
+                                        }
+                                        Spacer()
+                                        Image(systemName: "play.fill").font(.system(size: 14 * k, weight: .bold))
+                                    }.padding(.horizontal, 14 * k).frame(height: 54 * k)
+                                }.buttonStyle(Tablilla(color: "azul"))
+                            }
+                        }.frame(maxWidth: 360 * k)
+                    }
+                    VStack(spacing: 10 * k) {
+                        VStack(spacing: 2) {
+                            Text(validos.isEmpty ? "Elige dos colores" : "Partida rápida").font(Letra.titulo(20 * k))
+                            Text("Choose two colors. A random deck is made of their words.").font(Letra.cursiva(14.5 * k)).opacity(0.7)
                         }
-                    }
-                    VStack(spacing: 12 * k) {
-                        Button { empieza(Encuentro(taller, mios: mios, nivel: nivel)) } label: { Text("¡A jugar!").font(Letra.titulo(26 * k)).frame(width: 240 * k, height: 60 * k) }
-                            .buttonStyle(Tablilla(color: mios.count == 2 ? "rojo" : "piedra")).disabled(mios.count != 2).opacity(mios.count == 2 ? 1 : 0.5)
-                        if guardada { Button { if let e = Encuentro(retoma: taller) { empieza(e) } else { guardada = false } } label: { Rotulo(es: "Sigue la de antes", en: "Go on with the last match", glosa: true, letra: 18 * k).frame(width: 240 * k, height: 52 * k) }.buttonStyle(Tablilla(color: "verde")) }
-                        if let sal { Button(action: sal) { Text("Las cartas").font(Letra.titulo(17 * k)).padding(8) }.buttonStyle(.plain).opacity(0.8) }
-                    }
+                        VStack(spacing: 9 * k) { ForEach(Mana.allCases, id: \.self) { m in color(m, k) } }
+                        Button { empieza(Encuentro(taller, mios: mios, nivel: nivel)) } label: { Text("¡A jugar!").font(Letra.titulo(26 * k)).frame(width: 240 * k, height: 58 * k) }
+                            .buttonStyle(Tablilla(color: mios.count == 2 ? "rojo" : "piedra")).disabled(mios.count != 2).opacity(mios.count == 2 ? 1 : 0.5).padding(.top, 4 * k)
+                    }.frame(maxWidth: 360 * k)
+                    if let sal { Button(action: sal) { Text("Las cartas").font(Letra.titulo(17 * k)).padding(8) }.buttonStyle(.plain).opacity(0.8) }
                 }.foregroundStyle(Color(pigmento: "blanco")).padding(.vertical, 26 * k).frame(maxWidth: .infinity, minHeight: g.size.height)
             }.scrollBounceBehavior(.basedOnSize)
         }

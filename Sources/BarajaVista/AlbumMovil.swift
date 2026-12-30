@@ -5,10 +5,16 @@ import SwiftUI
 
 /// Every card there is, on shelves, for a phone held in one hand: everything to press is at the bottom.
 public struct Album: View {
+    enum SubColeccion: String, CaseIterable { case tengo = "Tengo", faltan = "Faltan", gastadas = "Gastadas" }
+
     let taller: Taller
     @State private var abierta: Carta?
     @State private var jugando = false
     @State private var drafteando = false
+    @State private var mazos = false
+    @State private var datos = false
+    @State private var soloColeccion = false
+    @State private var sub = SubColeccion.tengo
     /// The question and the first match: shown once, and again from the ? button.
     @State private var bienvenida = false
     @State private var luegoDraft = false
@@ -25,32 +31,117 @@ public struct Album: View {
     }
 
     public var body: some View {
+        let _ = taller.versionDiario
+        let colStats = taller.estadisticas().coleccion
+        let inv = colStats.porCarta
+        let unicas = colStats.unicas
+        let totalCopias = colStats.copias
+        let totalGastadas = colStats.gastadas
+
+        let visibles: [(estante: Estante, cartas: [Carta])] = estantes.compactMap { e in
+            guard soloColeccion else { return e }
+            if e.estante == .lugares { return nil }
+            let filtradas = e.cartas.filter { c in
+                let p = inv[c.lema] ?? Estadisticas.Posesion()
+                switch sub {
+                case .tengo: return p.total > 0
+                case .faltan: return p.total == 0
+                case .gastadas: return p.gastadas > 0
+                }
+            }
+            return filtradas.isEmpty ? nil : (e.estante, filtradas)
+        }
+
         ScrollViewReader { lector in
             ScrollView {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: porFila), spacing: 14) {
-                    ForEach(estantes, id: \.estante) { e in
-                        Section {
-                            ForEach(e.cartas) { c in
-                                Button { abierta = c } label: { Estampa(c: c, taller: taller) }
-                                    .buttonStyle(Pulsada()).matchedTransitionSource(id: c.lema, in: sitio) { $0.clipShape(.rect(cornerRadius: 9)) }
+                if soloColeccion {
+                    VStack(spacing: 8) {
+                        HStack {
+                            Text("\(unicas) / \(colStats.draftables) palabras · \(totalCopias) cartas" + (totalGastadas > 0 ? " · \(totalGastadas) gast." : ""))
+                                .font(Letra.titulo(16)).foregroundStyle(Color(pigmento: "blanco"))
+                            Spacer()
+                        }
+                        HStack(spacing: 6) {
+                            ForEach(SubColeccion.allCases, id: \.self) { s in
+                                Button { withAnimation(.snappy) { sub = s } } label: {
+                                    Text(s.rawValue).font(Letra.titulo(13.5)).frame(maxWidth: .infinity).padding(.vertical, 6)
+                                        .foregroundStyle(Color(pigmento: sub == s ? "tinta" : "blanco"))
+                                        .background(Capsule().fill(Color(pigmento: sub == s ? "amarillo" : "piedra").opacity(sub == s ? 1 : 0.28)))
+                                }.buttonStyle(.plain)
                             }
-                        } header: { letrero(e.estante, e.cartas.count).id(e.estante) }
+                        }
                     }
+                    .padding(.horizontal, 14).padding(.top, 8)
                 }
-                .scrollTargetLayout().padding(.horizontal, 14).padding(.bottom, 24)
+                if soloColeccion && visibles.isEmpty {
+                    VStack(spacing: 14) {
+                        Text(sub == .gastadas ? "No worn copies right now." : sub == .faltan ? "You own every draftable card in the set!" : "Your collection is empty — finish a draft to keep every card you pick.")
+                            .font(Letra.cursiva(18)).foregroundStyle(Color(pigmento: "blanco")).opacity(0.85).multilineTextAlignment(.center)
+                        if sub == .tengo {
+                            Button { drafteando = true } label: { Text("Al draft").font(Letra.titulo(20)).frame(width: 200, height: 48) }.buttonStyle(Tablilla(color: "azul"))
+                        }
+                    }.padding(.horizontal, 24).padding(.top, 64)
+                } else {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: porFila), spacing: 14) {
+                        ForEach(visibles, id: \.estante) { e in
+                            Section {
+                                ForEach(e.cartas) { c in
+                                    let p = inv[c.lema] ?? Estadisticas.Posesion(), tot = p.total
+                                    Button { abierta = c } label: {
+                                        VStack(spacing: 5) {
+                                            Estampa(c: c, taller: taller)
+                                                .opacity(soloColeccion && sub == .faltan ? 0.52 : 1)
+                                            if tot > 0 {
+                                                Text(p.gastadas > 0 ? "×\(tot) · \(p.gastadas)*" : "×\(tot)")
+                                                    .font(Letra.titulo(12))
+                                                    .foregroundStyle(Color(pigmento: p.gastadas > 0 ? "tinta" : "blanco"))
+                                                    .padding(.horizontal, 8).padding(.vertical, 1.5)
+                                                    .background(Capsule().fill(Color(pigmento: p.gastadas > 0 ? "amarillo" : "piedra").opacity(p.gastadas > 0 ? 1 : 0.35)))
+                                            }
+                                        }
+                                    }
+                                    .buttonStyle(Pulsada()).matchedTransitionSource(id: c.lema, in: sitio) { $0.clipShape(.rect(cornerRadius: 9)) }
+                                }
+                            } header: { letrero(e.estante, e.cartas.count).id(e.estante) }
+                        }
+                    }
+                    .scrollTargetLayout().padding(.horizontal, 14).padding(.bottom, 24)
+                }
             }
             .scrollIndicators(.hidden)
-            .overlay(alignment: .top) { LinearGradient(colors: [Marco.mesa, Marco.mesa.opacity(0)], startPoint: .top, endPoint: .bottom).frame(height: 14).background(alignment: .bottom) { Marco.mesa.frame(height: 200).offset(y: -14) }.allowsHitTesting(false) }
+            .safeAreaInset(edge: .top, spacing: 0) {
+                HStack(spacing: 8) {
+                    HStack(spacing: 4) {
+                        Button { withAnimation(.snappy) { soloColeccion = false } } label: {
+                            Text("Todas").font(Letra.titulo(14.5)).padding(.horizontal, 12).padding(.vertical, 7)
+                                .foregroundStyle(Color(pigmento: !soloColeccion ? "tinta" : "blanco"))
+                                .background(Capsule().fill(Color(pigmento: !soloColeccion ? "amarillo" : "piedra").opacity(!soloColeccion ? 1 : 0.25)))
+                        }.buttonStyle(.plain)
+                        Button { withAnimation(.snappy) { soloColeccion = true } } label: {
+                            Text("Colección" + (unicas > 0 ? " (\(unicas))" : "")).font(Letra.titulo(14.5)).padding(.horizontal, 12).padding(.vertical, 7)
+                                .foregroundStyle(Color(pigmento: soloColeccion ? "tinta" : "blanco"))
+                                .background(Capsule().fill(Color(pigmento: soloColeccion ? "amarillo" : "piedra").opacity(soloColeccion ? 1 : 0.25)))
+                        }.buttonStyle(.plain)
+                    }
+                    Spacer()
+                    Button { datos = true } label: {
+                        Label("Datos", systemImage: "chart.bar.fill").font(Letra.titulo(14.5)).padding(.horizontal, 12).frame(height: 34)
+                    }.buttonStyle(Tablilla(color: "piedra"))
+                }
+                .padding(.horizontal, 14).padding(.vertical, 6)
+                .background(Marco.mesa.opacity(0.94).ignoresSafeArea(edges: .top))
+            }
             .onScrollTargetVisibilityChange(idType: String.self, threshold: 0.4) { v in
                 // The shelf in the middle of the screen: the last ones are too short to reach the top.
                 if !v.isEmpty, let c = taller.cartas.first(where: { $0.lema == v[v.count / 2] }) { estante = Estante(c) }
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 VStack(spacing: 6) {
-                HStack(spacing: 8) {
-                    Button { drafteando = true } label: { Text("Draft").font(Letra.titulo(22)).frame(maxWidth: .infinity, minHeight: 50) }.buttonStyle(Tablilla(color: "azul"))
-                    Button { jugando = true } label: { Text("Jugar").font(Letra.titulo(22)).frame(maxWidth: .infinity, minHeight: 50) }.buttonStyle(Tablilla(color: "rojo"))
-                    Button { bienvenida = true } label: { Text("?").font(Letra.titulo(22)).frame(width: 50, height: 50) }.buttonStyle(Tablilla(color: "piedra")).accessibilityLabel("Cómo se juega")
+                HStack(spacing: 7) {
+                    Button { drafteando = true } label: { Text("Draft").font(Letra.titulo(20)).frame(maxWidth: .infinity, minHeight: 50) }.buttonStyle(Tablilla(color: "azul"))
+                    Button { mazos = true } label: { Text("Mazos").font(Letra.titulo(20)).frame(maxWidth: .infinity, minHeight: 50) }.buttonStyle(Tablilla(color: "verde"))
+                    Button { jugando = true } label: { Text("Jugar").font(Letra.titulo(20)).frame(maxWidth: .infinity, minHeight: 50) }.buttonStyle(Tablilla(color: "rojo"))
+                    Button { bienvenida = true } label: { Text("?").font(Letra.titulo(20)).frame(width: 48, height: 50) }.buttonStyle(Tablilla(color: "piedra")).accessibilityLabel("Cómo se juega")
                 }.padding(.horizontal, 8)
                 HStack(spacing: 0) {
                     ForEach(Estante.allCases, id: \.self) { e in
@@ -64,9 +155,11 @@ public struct Album: View {
         }
         .background(Marco.mesa)
         .simultaneousGesture(MagnifyGesture().onEnded { g in withAnimation(.snappy) { porFila = g.magnification > 1 ? 2 : 3 } })
-        .fullScreenCover(item: $abierta) { c in Fichas(cartas: estantes.flatMap(\.cartas), taller: taller, lema: c.lema, sitio: sitio) }
+        .fullScreenCover(item: $abierta) { c in Fichas(cartas: visibles.flatMap(\.cartas), taller: taller, lema: c.lema, sitio: sitio) }
         .fullScreenCover(isPresented: $bienvenida, onDismiss: { if luegoDraft { luegoDraft = false; drafteando = true } }) { BienvenidaView(taller) { luegoDraft = true } sal: { bienvenida = false } }
         .fullScreenCover(isPresented: $drafteando) { DraftView(taller) { drafteando = false } }
+        .fullScreenCover(isPresented: $mazos, onDismiss: { if luegoDraft { luegoDraft = false; drafteando = true } }) { MazosView(taller, irAlDraft: { luegoDraft = true }) { mazos = false } }
+        .fullScreenCover(isPresented: $datos) { EstadisticasView(taller) { datos = false } }
         .fullScreenCover(isPresented: $jugando) { PartidaView(taller) { jugando = false } }
         .overlay { if let f = taller.fallo { Text(f).padding().background(.red).foregroundStyle(.white) } }
         .preferredColorScheme(.dark)
@@ -181,6 +274,34 @@ private struct Ficha: View {
                     }
                 }
                 if let x = c.sabor.contexto { Text(x).font(Letra.texto(18)).lineSpacing(4).opacity(0.9) }
+                if let cs = taller.estadisticas().porLema[c.lema] {
+                    VStack(alignment: .leading, spacing: 4) {
+                        if cs.posesion.total > 0 {
+                            let worn = cs.posesion.gastadas > 0 ? " · \(cs.posesion.gastadas) worn (\(cs.posesion.usosMax)/\(Ejemplar.paraRestaurar) casts)" : ""
+                            Text("In your collection: ×\(cs.posesion.total)\(worn)").foregroundStyle(Color(pigmento: "amarillo"))
+                        } else {
+                            Text("Not yet in your collection — draft to collect it").opacity(0.65)
+                        }
+                        if cs.gp > 0 || cs.vistas > 0 {
+                            let partes = [
+                                cs.gihWR.map { "GIH \(EstadisticasView.pct($0)) (\(cs.gih))" },
+                                cs.alsa.map { "ALSA \(EstadisticasView.dec($0))" },
+                                cs.ata.map { "ATA \(EstadisticasView.dec($0))" },
+                                cs.gp > 0 ? "GP \(cs.gp)" : nil,
+                            ].compactMap { $0 }
+                            Text("Your record: " + partes.joined(separator: " · "))
+                        }
+                        if cs.jugada {
+                            let etapa: String = switch cs.progresoMemoria {
+                            case 0: "Stage 1 (listen/read)"
+                            case 1: "Stage 2 (word)"
+                            case 2: c.tieneForma ? "Stage 3 (grammar)" : "Stage 2 passed (invariant)"
+                            default: "Stage 3 passed"
+                            }
+                            Text("Spanish recall: \(etapa)" + (cs.recuerda.map { " · \(EstadisticasView.pct($0))" } ?? ""))
+                        }
+                    }.font(Letra.texto(14.5)).opacity(0.88)
+                }
                 VStack(alignment: .leading, spacing: 4) {
                     Text(c.rango > 50000 ? "Not among the 50,000 most common words in Spanish" : "Word no. \(c.rango.formatted()) in Spanish by frequency")
                     if let m = taller.medidas[c.lema] { Text("Drawing it changes your chance of winning by \(m >= 0 ? "+" : "−")\(String(format: "%.1f", abs(m))) points, over thousands of simulated matches") }

@@ -122,10 +122,11 @@ public struct Draft: Codable, Sendable {
     /// What a card is worth, and more and more, whether it is of the colors already taken.
     static func prefiere(_ s: [String], _ mias: [String], _ cat: Catalogo, _ medidas: [String: Double], _ azar: inout Azar) -> Int {
         var w = [Double](repeating: 0, count: 5)
-        for l in mias { for c in cat[cat.indice[l]!].carta.colores { w[c.rawValue] += max(0.5, valor(l, medidas)) } }
+        for l in mias { guard let idx = cat.indice[l] else { continue }; for c in cat[idx].carta.colores { w[c.rawValue] += max(0.5, valor(l, medidas)) } }
         let segunda = w.sorted(by: >)[1], fe = min(1, Double(mias.count) / 12)
         let notas = s.map { l -> Double in
-            let cs = cat[cat.indice[l]!].carta.colores
+            guard let idx = cat.indice[l] else { return -99 }
+            let cs = cat[idx].carta.colores
             let casa = cs.isEmpty ? 0.8 : cs.map { w[$0.rawValue] >= segunda && w[$0.rawValue] > 0 ? 1 : 0 }.min()!
             return valor(l, medidas) + 12 * fe * casa + Double.random(in: 0..<2.5, using: &azar)
         }
@@ -156,7 +157,7 @@ public struct Draft: Codable, Sendable {
     /// Places for a deck: as many of each color as its costs ask for, and never fewer than three.
     static func lugares(para cartas: [String], _ n: Int, _ cat: Catalogo, _ azar: inout Azar) -> [String] {
         var pide = [Double](repeating: 0, count: 5)
-        for l in cartas { for c in Mana.allCases { pide[c.rawValue] += Double(cat[cat.indice[l]!].coste[c]) } }
+        for l in cartas { guard let idx = cat.indice[l] else { continue }; for c in Mana.allCases { pide[c.rawValue] += Double(cat[idx].coste[c]) } }
         let cs = pide.indices.filter { pide[$0] > 0 }, total = pide.reduce(0, +)
         guard !cs.isEmpty else { return [] }
         let minimo = min(3, n / cs.count)
@@ -164,8 +165,9 @@ public struct Draft: Codable, Sendable {
         while case let s = q.values.reduce(0, +), s != n { let k = s > n ? cs.max { q[$0]! < q[$1]! }! : cs.max { pide[$0] / Double(q[$0]!) < pide[$1] / Double(q[$1]!) }!; q[k]! += s > n ? -1 : 1 }
         return cs.flatMap { c in let sitios = cat.fichas.filter { $0.tipo == .Lugar && $0.da == c }.map(\.carta.lema); return (0..<q[c]!).map { _ in sitios.randomElement(using: &azar)! } }
     }
-    static func colores(_ l: [String], _ cat: Catalogo) -> [Mana] {
-        var w = [Int](repeating: 0, count: 5); for x in l { for c in cat[cat.indice[x]!].carta.colores { w[c.rawValue] += 1 } }
+    public static func colores(_ l: [String], _ cat: Catalogo) -> [Mana] {
+        var w = [Int](repeating: 0, count: 5)
+        for x in l { guard let idx = cat.indice[x] else { continue }; for c in cat[idx].carta.colores { w[c.rawValue] += 1 } }
         return Array(Mana.allCases.sorted { (-w[$0.rawValue], $0.rawValue) < (-w[$1.rawValue], $1.rawValue) }.prefix(2))
     }
     /// The player's forty cards, by key, and their two main colors. Fewer than twenty-three words leave room for more places.

@@ -441,7 +441,7 @@ private struct TomadasView: View {
 }
 
 /// A compact mana curve bar chart (1, 2, 3, 4, 5+ mana value).
-private struct CurvaView: View {
+struct CurvaView: View {
     let cartas: [Carta]
     var body: some View {
         let cubos = (1...5).map { mv in cartas.filter { mv == 5 ? $0.coste.total >= 5 : $0.coste.total == mv }.count }
@@ -486,6 +486,7 @@ private struct MazoView: View {
     let s: Sala, k: CGFloat, glosa: Bool, juega: (Rival.Nivel) -> Void
     @State private var nivel = Rival.Nivel.fácil
     @State private var lee: Carta?
+    @State private var guardado = false
     var body: some View {
         let dentro = s.d.mazo.sorted(), fuera = s.d.tomas.indices.filter { !s.d.mazo.contains($0) }, rotas = s.d.tomas.filter(\.gastada).count
         let enMazo = dentro.map { s.carta(s.d.tomas[$0].lema) }, criaturas = enMazo.filter { $0.tipo == "Criatura" }.count
@@ -498,7 +499,14 @@ private struct MazoView: View {
                     Parrilla(s: s, orden: dentro, toca: s.cambia) { c in withAnimation(.snappy) { lee = c } }
                     Rotulo(es: "Fuera · \(fuera.count)", en: "Sideboard. Tap a card to put it in.", glosa: glosa, letra: 20 * k).padding(.top, 8)
                     Parrilla(s: s, orden: Array(fuera), toca: s.cambia) { c in withAnimation(.snappy) { lee = c } }.opacity(0.65)
-                    Button { withAnimation { s.otro() } } label: { Rotulo(es: "Otro draft", en: "Draft again. These cards stay yours.", glosa: glosa, letra: 18 * k).padding(.horizontal, 14).frame(height: 54 * k) }.buttonStyle(Tablilla(color: "azul")).padding(.top, 10)
+                    HStack(spacing: 10 * k) {
+                        Button {
+                            if s.taller.guardaDraftComoMazo(s.d) != nil { withAnimation(.snappy) { guardado = true } }
+                        } label: {
+                            Rotulo(es: guardado ? "Guardado" : "Guardar mazo", en: guardado ? "Saved to your decks" : "Keep in your decks", glosa: glosa, letra: 16.5 * k).padding(.horizontal, 12).frame(height: 52 * k)
+                        }.buttonStyle(Tablilla(color: guardado ? "verde" : "piedra")).disabled(guardado || !s.vale)
+                        Button { withAnimation { s.otro(); guardado = false } } label: { Rotulo(es: "Otro draft", en: "Draft again. These cards stay yours.", glosa: glosa, letra: 16.5 * k).padding(.horizontal, 12).frame(height: 52 * k) }.buttonStyle(Tablilla(color: "azul"))
+                    }.padding(.top, 10)
                 }.padding(.horizontal, 14).padding(.vertical, 8)
             }
             VStack(spacing: 7 * k) {

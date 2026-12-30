@@ -74,6 +74,8 @@ baraja gramatica [-n 20000]                             what the small words are
 baraja ensayo [-n 20]                                   matches played through the screen's own controls; what got stuck
 baraja pantalla "9 escribe" [-t 393x852] [-o out/pantalla.png]   a screen of the draft at a phone's size, without opening a window
 baraja pantalla partida 9 truco fuerte [--semilla 7]     a match at turn nine, where the player can say something quick, with that card picked
+baraja pantalla mazos|editor|coleccion|datos [cartas|drafts|draftlog|espanol]   collection, deckbuilder, or 17Lands stats preview
+baraja datos [carpeta]                                  prints 17Lands-style stats for a Baraja diary folder
 baraja guiado [-n 20]                                   the tutorial's match from several deals: won how often, and what is explained when
 baraja fases lema    [-o out/fases.png]                 the motion loop of one picture, frame by frame
 baraja web           [-o out/web]                       the site's pictures, data and pages (needs avifenc)
@@ -143,13 +145,41 @@ do {
         }
     case "pantalla":
         let m = (op["-t"] ?? "393x852").split(separator: "x").compactMap { Double($0) }
-        setenv("BARAJA_DIARIO", NSTemporaryDirectory() + "baraja-pantalla-\(getpid())", 1); setenv("BARAJA_CALLADO", "1", 1); if lemas.first == "guia" { setenv("BARAJA_GUIA", lemas[1], 1) } else if lemas.first == "partida" { if op["--semilla"] == nil { setenv("BARAJA_GUIADO", "1", 1) } else { setenv("BARAJA_SEMILLA", op["--semilla"]!, 1) }; setenv("BARAJA_MAGIC", "1", 0); if lemas.count > 1 { setenv("BARAJA_TURNO", lemas.dropFirst().joined(separator: " "), 1) } } else { setenv("BARAJA_DRAFT", lemas.joined(separator: " "), 1) }; setenv("BARAJA_VENTANA", op["-t"] ?? "393x852", 1)
+        let vistasDemo: Set<String> = ["mazos", "editor", "datos", "coleccion"]
+        setenv("BARAJA_DIARIO", NSTemporaryDirectory() + "baraja-pantalla-\(getpid())", 1); setenv("BARAJA_CALLADO", "1", 1)
+        if let first = lemas.first, vistasDemo.contains(first) {
+            setenv("BARAJA_VISTA", lemas.joined(separator: " "), 1)
+        } else if lemas.first == "guia" {
+            setenv("BARAJA_GUIA", lemas[1], 1)
+        } else if lemas.first == "partida" {
+            if op["--semilla"] == nil { setenv("BARAJA_GUIADO", "1", 1) } else { setenv("BARAJA_SEMILLA", op["--semilla"]!, 1) }
+            setenv("BARAJA_MAGIC", "1", 0)
+            if lemas.count > 1 { setenv("BARAJA_TURNO", lemas.dropFirst().joined(separator: " "), 1) }
+        } else {
+            setenv("BARAJA_DRAFT", lemas.joined(separator: " "), 1)
+        }
+        setenv("BARAJA_VENTANA", op["-t"] ?? "393x852", 1)
         NSApplication.shared.setActivationPolicy(.prohibited)
-        let w = NSWindow(contentRect: NSRect(x: -9000, y: -9000, width: m[0], height: m[1]), styleMask: .borderless, backing: .buffered, defer: false), h = NSHostingView(rootView: PartidaDePrueba(Taller()).frame(width: m[0], height: m[1]))
+        let taller = Taller()
+        if let first = lemas.first, vistasDemo.contains(first) { taller.siembraDemo() }
+        let w = NSWindow(contentRect: NSRect(x: -9000, y: -9000, width: m[0], height: m[1]), styleMask: .borderless, backing: .buffered, defer: false), h = NSHostingView(rootView: PartidaDePrueba(taller).frame(width: m[0], height: m[1]))
         w.contentView = h; w.orderBack(nil)
         try await Task.sleep(for: .seconds(Double(op["-s"] ?? "6")!))
         let r = h.bitmapImageRepForCachingDisplay(in: h.bounds)!; h.cacheDisplay(in: h.bounds, to: r)
         try guarda(r.cgImage!, op["-o"] ?? "out/pantalla.png")
+    case "datos":
+        let col = try Coleccion(dir), cat = try Catalogo(col.cartas)
+        let diario = Diario(lemas.first.map { URL(fileURLWithPath: $0) })
+        let st = Estadisticas(cat: cat, medidas: col.medidas, coleccion: diario.coleccion, drafts: diario.drafts, partidas: diario.partidas, respuestas: diario.respuestas, memoria: Memoria(diario.respuestas))
+        print("Collection: \(st.coleccion.unicas)/\(st.coleccion.draftables) unique (\(st.coleccion.copias) copies, \(st.coleccion.gastadas) worn)")
+        print("Matches: \(st.partidas.ganadas)-\(st.partidas.total - st.partidas.ganadas) (\(st.partidas.wr.map { String(format: "%.1f%%", $0 * 100) } ?? "—")) · Drafts: \(st.drafts.count)")
+        for x in st.cartas.filter({ $0.gp > 0 || $0.vistas > 0 }).sorted(by: { ($0.gihWR ?? -1) > ($1.gihWR ?? -1) }).prefix(15) {
+            let gih = x.gihWR.map { String(format: "%4.0f%%", $0 * 100) } ?? "   —"
+            let alsa = x.alsa.map { String(format: "%4.1f", $0) } ?? "   —"
+            let ata = x.ata.map { String(format: "%4.1f", $0) } ?? "   —"
+            let sim = x.simIWD.map { String(format: "%+5.1f", $0) } ?? "    —"
+            print("  \(x.carta.lema.padding(toLength: 12, withPad: " ", startingAt: 0)) Sim \(sim)  GIH \(gih) (\(x.gih))  ALSA \(alsa)  ATA \(ata)  GP \(x.gp)")
+        }
     case "draft":
         let col = try Coleccion(dir), cat = try Catalogo(col.cartas), n = Int(op["-n"] ?? "200")!
         var t = Date(), m = Memoria(), cuantas = [String: Int](), fuera = 0, criaturas = 0, tierras = 0, vistas = [String: Int]()

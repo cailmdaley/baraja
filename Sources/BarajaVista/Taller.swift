@@ -9,8 +9,10 @@ import UniformTypeIdentifiers
     public private(set) var fallo: String?
     public private(set) var medidas: [String: Double] = [:]
     public private(set) var coleccion: Coleccion?
+    public private(set) var catalogo: Catalogo?
     private var chicas: [String: Pintura] = [:]
     private var grandes: [String: Pintura] = [:]
+    @ObservationIgnored private var cacheStats: (version: Int, stats: Estadisticas)?
     @ObservationIgnored private var pintando: Set<String> = []
     /// Lemmas in the order they were last looked at, the most recent last.
     @ObservationIgnored private var usoChicas: [String] = []
@@ -21,6 +23,10 @@ import UniformTypeIdentifiers
     /// What the player has said and how well he remembers it: the more forgotten a word, the more worn its picture.
     public let diario = Diario()
     public private(set) var memoria: Memoria
+    public private(set) var coleccionJugador: [Ejemplar] = []
+    public private(set) var mazosGuardados: [MazoGuardado] = []
+    /// Bumped whenever the player's diary (collection, decks, drafts, matches, memory) changes.
+    public private(set) var versionDiario = 0
     /// What explains the game, a little at a time.
     public let guia = Guia()
     /// No voice, for matches nobody is listening to. BARAJA_CALLADO=1 starts that way.
@@ -40,7 +46,15 @@ import UniformTypeIdentifiers
     /// `pinta` starts painting every card at once.
     public init(pinta: Bool = true) {
         memoria = Memoria(diario.respuestas)
-        do { let c = try Coleccion(); coleccion = c; cartas = c.cartas.filter { $0.ficha != true && $0.tipo != "Gramática" }; medidas = c.medidas } catch { fallo = "\(error)" }
+        coleccionJugador = diario.coleccion
+        mazosGuardados = diario.mazos
+        do {
+            let c = try Coleccion()
+            coleccion = c
+            catalogo = try Catalogo(c.cartas)
+            cartas = c.cartas.filter { $0.ficha != true && $0.tipo != "Gramática" }
+            medidas = c.medidas
+        } catch { fallo = "\(error)" }
         guard pinta else { return }
         // The model takes a moment to load, so it starts before anything is said.
         if sonido, !callado { _ = voz }
@@ -85,7 +99,7 @@ import UniformTypeIdentifiers
 
     /// Writes an answer down, and restores or wears the picture of its word.
     public func anota(_ r: Respuesta) {
-        diario.escribe(r, en: "formas.jsonl"); memoria.anota(r)
+        diario.escribe(r, en: "formas.jsonl"); memoria.anota(r); versionDiario += 1
         guard r.intento == 1, r.clase != Respuesta.presentada, r.clase != Respuesta.jugada, let col = coleccion, let c = col.cartas.first(where: { $0.lema == r.carta }) else { return }
         grandes[c.lema] = nil; pintando.remove("\(c.lema)true"); estampas[c.lema] = nil
         guard chicas[c.lema] != nil else { return }
@@ -109,11 +123,19 @@ import UniformTypeIdentifiers
         diario.reiniciaMemoria()
         memoria = Memoria()
         chicas = [:]; grandes = [:]; pintando = []; usoChicas = []; usoGrandes = []; estampas = [:]; usoEstampas = []
+        versionDiario += 1
     }
     /// The draft is over: its cards are his.
     func recoge(_ d: Draft) {
         diario.coleccion += d.tomas.map { Ejemplar($0.lema, gastada: $0.gastada) }
+        coleccionJugador = diario.coleccion
         diario.escribe(d, en: "drafts.jsonl")
+        versionDiario += 1
+    }
+    /// Records a completed match and notifies observers.
+    func registraPartida(_ r: Resultado) {
+        diario.escribe(r, en: "partidas.jsonl")
+        versionDiario += 1
     }
     /// One use of a worn card without a mistake. How many are still needed, or nil if he has no worn copy.
     func restaura(_ lema: String) -> Int? {
@@ -126,7 +148,108 @@ import UniformTypeIdentifiers
             if var d = diario.draft { d.restaura(lema); diario.draft = d }
         }
         diario.coleccion = c
+        coleccionJugador = c
+        versionDiario += 1
         return faltan
+    }
+
+    // MARK: constructed decks & analytics
+
+    /// Reloads observable collection and decks from disk (useful after external diary writes in tests or previews).
+    public func recargaDiario() {
+        memoria = Memoria(diario.respuestas)
+        coleccionJugador = diario.coleccion
+        mazosGuardados = diario.mazos
+        versionDiario += 1
+    }
+
+    /// Persists edits to the active draft (such as deck swaps after pick 42) and refreshes stats caches.
+    func actualizaDraft(_ d: Draft) {
+        diario.draft = d
+        versionDiario += 1
+    }
+
+    public func guardaMazo(_ m: MazoGuardado) {
+        var x = m
+        let limpio = x.nombre.trimmingCharacters(in: .whitespacesAndNewlines)
+        if limpio.isEmpty, let cat = catalogo { x.nombre = MazoGuardado.nombreSugerido(para: x.cartas, cat) }
+        else if limpio.isEmpty { x.nombre = "Mazo \(mazosGuardados.count + 1)" }
+        else { x.nombre = limpio }
+        x.editada = .now
+        var todos = diario.mazos
+        if let i = todos.firstIndex(where: { $0.id == x.id }) { todos[i] = x } else { todos.insert(x, at: 0) }
+        diario.mazos = todos
+        mazosGuardados = todos
+        versionDiario += 1
+    }
+
+    public func borraMazo(_ id: UUID) {
+        var todos = diario.mazos
+        todos.removeAll { $0.id == id }
+        diario.mazos = todos
+        mazosGuardados = todos
+        versionDiario += 1
+    }
+
+    @discardableResult
+    public func duplicaMazo(_ m: MazoGuardado) -> MazoGuardado {
+        let copia = MazoGuardado(nombre: m.nombre + " (copia)", cartas: m.cartas)
+        guardaMazo(copia)
+        return copia
+    }
+
+    /// Saves a completed draft's deck as a reusable constructed deck (respecting the 4-copy limit, backfilling from sideboard if needed).
+    @discardableResult
+    public func guardaDraftComoMazo(_ d: Draft, nombre: String? = nil) -> MazoGuardado? {
+        guard d.acabado, let cat = catalogo else { return nil }
+        var cuenta: [String: Int] = [:]
+        var elegidas: [String] = []
+        for i in d.mazo.sorted() where i < d.tomas.count {
+            let l = d.tomas[i].lema
+            if cuenta[l, default: 0] < MazoGuardado.limiteCopias {
+                cuenta[l, default: 0] += 1
+                elegidas.append(l)
+            }
+        }
+        // If capping a 5+ copy common left fewer than 22 cards, backfill from sideboard by rating.
+        if elegidas.count < MazoGuardado.minimo {
+            let banquillo = d.tomas.indices.filter { !d.mazo.contains($0) }.sorted { (medidas[d.tomas[$0].lema] ?? 0) > (medidas[d.tomas[$1].lema] ?? 0) }
+            for i in banquillo where elegidas.count < MazoGuardado.minimo {
+                let l = d.tomas[i].lema
+                if cuenta[l, default: 0] < MazoGuardado.limiteCopias {
+                    cuenta[l, default: 0] += 1
+                    elegidas.append(l)
+                }
+            }
+        }
+        guard !elegidas.isEmpty else { return nil }
+        let titulo = nombre ?? MazoGuardado.nombreSugerido(para: elegidas, cat)
+        let mazo = MazoGuardado(nombre: titulo, cartas: elegidas)
+        guardaMazo(mazo)
+        return mazo
+    }
+
+    /// Computes (and caches per `versionDiario`) 17Lands-style statistics across collection, drafts, matches, and Spanish memory.
+    public func estadisticas(ahora: Date? = nil) -> Estadisticas {
+        if ahora == nil, let c = cacheStats, c.version == versionDiario { return c.stats }
+        let cat = catalogo ?? (try! Catalogo(coleccion!.cartas))
+        var drafts = diario.drafts
+        // Reflect any post-draft deck swaps still live in `draft.json`.
+        if let activo = diario.draft, activo.acabado, let idx = drafts.lastIndex(where: { $0.semilla == activo.semilla }) {
+            drafts[idx].mazo = activo.mazo
+        }
+        let s = Estadisticas(
+            cat: cat,
+            medidas: medidas,
+            coleccion: diario.coleccion,
+            drafts: drafts,
+            partidas: diario.partidas,
+            respuestas: diario.respuestas,
+            memoria: memoria,
+            ahora: ahora ?? .now
+        )
+        if ahora == nil { cacheStats = (versionDiario, s) }
+        return s
     }
 
     // MARK: small finished cards

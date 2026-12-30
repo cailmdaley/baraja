@@ -202,7 +202,7 @@ import SwiftUI
 
     // MARK: the deck
 
-    func cambia(_ i: Int) { if d.mazo.remove(i) == nil { d.mazo.insert(i) }; taller.diario.draft = d }
+    func cambia(_ i: Int) { if d.mazo.remove(i) == nil { d.mazo.insert(i) }; taller.actualizaDraft(d) }
     /// A forty-card deck with fifteen to eighteen places.
     var vale: Bool { (22...25).contains(d.mazo.count) }
     /// How many cards taken so far are of each color, and of none.

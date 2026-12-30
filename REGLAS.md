@@ -118,6 +118,17 @@ Eight players sit in a circle, and each opens a pack of fourteen cards ordered b
 
 A first draft uses 43 words across all five colors. Later drafts prioritize due words you have played and drip in only a small share of unseen words (~6 once you have played 30+ words) so your review queue stays focused. Sound is never needed. You can reset word memory anytime from `?` without losing your matches or collection.
 
+## Collection, decks, and statistics
+
+Every card you draft joins your collection (`Mi colección` in the album), keeping track of fresh copies and worn copies (each restored after three clean casts in matches). From **Mazos**, you can build and save 40-card decks (22 to 25 spells, up to four copies of any card you own, plus 15 to 18 auto-proportioned places) or have Baraja suggest the strongest two-color build from your pool, then play them against any rival tier. Fresh copies enter constructed decks before worn ones, and restoring a worn copy automatically updates every deck that uses it.
+
+**Datos** tracks your play and your Spanish in the style of 17Lands:
+
+- **Resumen**: overall match record, win/loss streak, rival-tier breakdown, and two-color pair win rates.
+- **Cartas**: sortable, filterable card ratings pairing the 20,000-match simulated impact (`Sim`) with your personal `GIH WR`, `IWD` (`GIH WR − GND WR`), `GP`, `GP WR`, cast rate, `ALSA` (Average Last Seen At, accounting for wheeled packs), and `ATA` (Average Taken At).
+- **Drafts**: a pick-by-pick draft viewer (`P1P1`–`P3P14`) showing every pack you opened, your pick, what the draft bot preferred, which cards from picks 1–6 wheeled back eight picks later, and your final 23-card deck.
+- **Español**: your three-stage recall funnel across all 85 draftable words, per-stage accuracy, clue and journey levels, words due in your next draft, and your hardest words.
+
 ## Rarity and power
 
 Rarity follows how often a word is said, all its forms together, in film and television subtitles: common words are common (the first 1,000), then uncommon (to 3,000), rare (to 9,000) and mythic (beyond).
