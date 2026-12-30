@@ -135,24 +135,27 @@ struct Leccion: Identifiable, Equatable {
     /// What to tell in a draft.
     func toca(_ s: Sala) -> Leccion? {
         switch s.fase {
-        case .sobre: primera([(true, Self.sobre), (s.d.tomas.count > 0, Self.conocidas), (s.d.tomas.count > 4, Self.colores)])
+        case .sobre: primera([(true, Self.sobre), (s.d.sobre.contains(where: s.toca), Self.conocidas), (s.d.tomas.count > 4, Self.colores)])
         case .mira: primera([(!s.pide, Self.mira)])
-        case .escribe(let n): primera([(n == 1, Self.escribe)])
-        case .repaso(let v): primera([(!v, Self.repaso)])
+        case .reconoce(let n, _): primera([(n == 1, Self.reconoce)])
+        case .escribe(let n, let forma): primera([(n == 1, forma == nil ? Self.escribe : Self.forma)])
+        case .repaso(let v, _): primera([(!v, Self.repaso)])
         case .mazo: primera([(true, Self.mazo)])
         case .llega: nil
         }
     }
-    static let sobre = Leccion("sobre", magic: "A real draft: eight players, three packs of fourteen, and the other seven are after their own colors. Tap a card to meet its word.",
-        nuevo: "This is how you get your cards. Eight players each open a pack, keep one card and pass the rest on. By the end you’ll have forty-two, enough to build your own deck. Tap a card to look at it.")
-    static let mira = Leccion("mira", magic: "The first time, its name is free. The next time you’ll have to write it.",
-        nuevo: "Top right is what it costs. If you’re not sure, take creatures: they win games. And remember the word: next time its name will be gone.")
-    static let conocidas = Leccion("conocidas", magic: "Names disappear once you’ve met them. Take a sure word, or gamble on a better card.",
-        nuevo: "The words you’ve met have lost their names. To take one of those you’ll have to write it, so a word you know is worth more.")
+    static let sobre = Leccion("sobre", magic: "A real draft: eight players, three packs of fourteen, and the other seven are after their own colors. Browse freely — cards stay readable until you cast them in a match.",
+        nuevo: "This is how you get your cards. Eight players each open a pack, keep one card and pass the rest on. By the end you’ll have forty-two, enough to build your own deck. Tap any card freely to read it.")
+    static let mira = Leccion("mira", magic: "Unplayed cards are free to inspect and take. Once you cast one in a match, future drafts will test it.",
+        nuevo: "Top right is what it costs. If you’re not sure, take creatures: they win games. Once you’ve played a card in a match, later drafts will test whether you remember it.")
+    static let conocidas = Leccion("conocidas", magic: "Plastered cards are words you’ve played in a match. First recognize them, then name them, then inflect them in context.",
+        nuevo: "Plastered cards are words you’ve already cast in a match. Recall them to take them fresh — so a word you know is worth more.")
     static let colores = Leccion("colores", magic: "Your colors so far are at the bottom. Tap them to see your cards.",
         nuevo: "At the bottom is how many you have of each color. Each place gives one color of *maná*, so a deck works best with two. Which are your best two?")
-    static let escribe = Leccion("escribe", "If you miss you get a hint. Miss twice and it’s still yours, but worn: it costs one more until you’ve used it well.")
-    static let repaso = Leccion("repaso", "While the pack goes round: do you remember this one? Think of its word, then turn it over. Your answer only decides when you’ll see it again.")
+    static let reconoce = Leccion("reconoce", "Pick the matching card. Miss once and you get a second try; miss twice and it arrives worn.")
+    static let escribe = Leccion("escribe", "Type the word — or tap the mic to speak it. If you miss you get a hint; miss twice and it arrives worn, costing one more until you’ve used it well.")
+    static let forma = Leccion("forma", "You know the base word — now write its inflected form in context: plural with article, conjugated verb, or *ser*/*estar* with agreement.")
+    static let repaso = Leccion("repaso", "While the pack goes round: quick flashcards on words you’ve played. Your answer only decides when you’ll see it again.")
     static let mazo = Leccion("mazo", magic: "A suggested 23, and lands split by your costs. Swap as you like.",
         nuevo: "We’ve picked your best two colors and twenty-three cards for you, and the places come by themselves. You can play right away, or tap cards to swap them.")
 }

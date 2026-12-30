@@ -12,4 +12,6 @@
 <key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string></array>
 <key>CADisableMinimumFrameDurationOnPhone</key><true/>
 <key>ITSAppUsesNonExemptEncryption</key><false/>
+<key>NSMicrophoneUsageDescription</key><string>Speak Spanish words into Baraja instead of typing them.</string>
+<key>NSSpeechRecognitionUsageDescription</key><string>Turn your spoken Spanish into text to check your answers.</string>
 </dict></plist>

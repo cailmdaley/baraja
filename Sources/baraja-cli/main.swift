@@ -157,10 +157,18 @@ do {
             if i % 12 == 0 { m = Memoria() }
             var d = Draft(cat, col.medidas, m, semilla: UInt64(i + 1), ahora: t), pide = 0
             while !d.acabado {
-                for l in d.sobre { vistas[l, default: 0] += 1; if !m.presentadas.contains(l) { m.anota(Respuesta(carta: l, clase: Respuesta.presentada, pedida: l, dada: "", bien: true, deMemoria: false, intento: 1, frase: "", cuando: t)) } }
-                let l = d.sugiere(cat, col.medidas)
-                if m.toca(l, t) { pide += 1; m.anota(Respuesta(carta: l, clase: Respuesta.palabra, pedida: l, dada: l, bien: pide % 5 != 0, deMemoria: true, intento: 1, frase: "", cuando: t)) }
+                for l in d.sobre { vistas[l, default: 0] += 1 }
+                let l = d.sugiere(cat, col.medidas), c = cat[cat.indice[l]!].carta
+                if let e = m.etapa(c, t) {
+                    pide += 1
+                    let cl = e == .reconoce ? Respuesta.reconoce : e == .palabra ? Respuesta.palabra : Respuesta.forma
+                    m.anota(Respuesta(carta: l, clase: cl, pedida: l, dada: l, bien: pide % 5 != 0, deMemoria: e != .reconoce, intento: 1, frase: "", cuando: t))
+                }
                 d.toma(l, gastada: false, cat, col.medidas, m, ahora: t); t += 20
+            }
+            // Playing a match with the drafted deck graduates roughly half its spells (~11 distinct words).
+            for l in Set(d.mazo.map { d.tomas[$0].lema }).sorted().prefix(11) {
+                m.anota(Respuesta(carta: l, clase: Respuesta.jugada, pedida: l, dada: "", bien: true, deMemoria: false, intento: 1, frase: "", cuando: t))
             }
             if i < 12 { print("draft \(i + 1): \(d.vocabulario.count) words, \(d.nuevas.count) of them new, \(pide) asked for · \(d.mio(cat).colores.map(\.mundo).joined(separator: " + "))  ·  " + d.mazo.sorted().map { d.tomas[$0].lema }.joined(separator: " ")) }
             t += 86400

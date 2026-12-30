@@ -67,8 +67,8 @@ Around the matches, later: a map of the Spanish-speaking world kept for weeks, w
 
 ## Memory
 
-A picture shows how well its word is remembered. Freshly learned it is a restored fresco; as it slips away, the plaster falls (`Arte.pinta(desgaste:)`). Packs favor the words about to be lost.
+A picture shows how well its word is remembered. Freshly learned it is a restored fresco; as it slips away, the plaster falls (`Arte.pinta(desgaste:)`). Packs favor due played words three to one over settled words.
 
-`Memoria` keeps a forgetting curve for each word and for each kind of answer about it. The word typed from its picture (`palabra`) has its own, so getting an article right in a match doesn't count as knowing the noun, and neither does saying "I knew it" when it turns over (`repaso`). A word is due when the chance of remembering it falls below 0.9.
+`Memoria` keeps a forgetting curve for each word and for each kind of answer about it. Casting a card in a match (`jugada`) graduates it into draft recall; browsing packs does not. Each graduated word progresses across three draft stages (`Etapa`): Stage 1 listening/reading recognition (`reconoce`), Stage 2 word production (`palabra`), and Stage 3 inflected grammar in context (`forma`), sharing one spaced-repetition interval (`reto`) so a word stays fresh for the rest of a sitting once answered. Getting an article right in a match or flipping a passing-pack card (`repaso`) stays separate from the draft recall curve. A word is due when its chance of remembering falls below 0.9.
 
 A worn copy is a card of its own to the rules: `Catalogo(cartas, mazos:)` makes `loba*`, one mana dearer, for the decks that hold one. What the player owns is in `coleccion.json`, each copy with its wear.

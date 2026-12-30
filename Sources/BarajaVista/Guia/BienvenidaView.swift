@@ -7,6 +7,8 @@ struct BienvenidaView: View {
     private enum Paso: Equatable { case pregunta, cuenta(Int), partida, luego }
     @State private var paso = Paso.pregunta
     @State private var e: Encuentro?
+    @State private var confirmaReinicio = false
+    @State private var reiniciada = false
     init(_ taller: Taller, paso n: Int = 0, alDraft: @escaping () -> Void, sal: @escaping () -> Void) { self.taller = taller; self.alDraft = alDraft; self.sal = sal; _paso = State(initialValue: n == 0 ? .pregunta : n > 8 ? .luego : .cuenta(n - 1)) }
 
     private struct Hoja { let cartas: [String], es: String, en: String }
@@ -32,6 +34,19 @@ struct BienvenidaView: View {
                         Text("Baraja").font(Letra.titulo(58 * k)); cartas(["niña", "dragón", "gato"], k)
                         Rotulo(es: "¿Has jugado a Magic?", en: "Have you played Magic: The Gathering?", glosa: true, letra: 28 * k)
                         HStack(spacing: 12 * k) { boton("No", "No, start from zero", "azul", k, 165) { responde(false) }; boton("Sí", "Yes, I know it", "rojo", k, 165) { responde(true) } }
+                        if taller.guia.magic != nil {
+                            Button(action: sal) { Text("Back to the cards").font(Letra.cursiva(16 * k)).underline().padding(6) }.buttonStyle(.plain).opacity(0.75)
+                        }
+                        let conocidas = taller.memoria.jugadas.count
+                        if conocidas > 0 || !taller.diario.respuestas.isEmpty {
+                            Button { confirmaReinicio = true } label: {
+                                Text(conocidas > 0 ? "Reset word memory (\(conocidas) words)" : "Reset word memory")
+                                    .font(Letra.cursiva(15 * k)).underline().padding(6)
+                            }.buttonStyle(.plain).opacity(0.65)
+                        } else if reiniciada {
+                            Text("Word memory cleared — all card names are visible again.")
+                                .font(Letra.cursiva(15 * k)).opacity(0.8).padding(.top, 4)
+                        }
                     case .cuenta(let i):
                         let h = hojas[min(i, hojas.count - 1)], última = i >= hojas.count - 1
                         cartas(h.cartas, k)
@@ -48,6 +63,12 @@ struct BienvenidaView: View {
                     Spacer(minLength: 0)
                 }.frame(maxWidth: .infinity, maxHeight: .infinity)
             }.foregroundStyle(Color(pigmento: "blanco")).background(Marco.mesa.ignoresSafeArea()).environment(\.colorScheme, .dark)
+            .alert("Reset word memory?", isPresented: $confirmaReinicio) {
+                Button("Reset", role: .destructive) { taller.reiniciaMemoria(); reiniciada = true }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("All card names and pictures will show again until you play them in a match. Your match history and collection stay.")
+            }
         }
     }
     private func responde(_ si: Bool) { taller.guia.olvida(); taller.guia.magic = si; paso = .cuenta(0) }

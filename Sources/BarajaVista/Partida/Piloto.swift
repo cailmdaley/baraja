@@ -193,25 +193,70 @@ extension Encuentro {
 
 extension Sala {
     /// A new draft brought by the computer to a pick and a phase, for looking at.
+    /// `que` can be: sobre, mira, pide, reconoce, reconoce-texto, escribe, forma, falla, gastada, repaso, vuelta, mazo.
     convenience init(_ t: Taller, prueba: String) {
-        self.init(t, nuevo: true)
         let x = prueba.split(separator: " ").map(String.init), que = x.count > 1 ? x[1] : "sobre", n = que == "mazo" ? 43 : Int(x[0]) ?? 1
+        t.sonido = que != "reconoce-texto"
+        self.init(t, nuevo: true)
+        // Seed Stage 1, 2, and 3 cards directly in the active pack so screenshots show every recall state reliably.
+        if ["sobre", "pide", "reconoce", "reconoce-texto", "escribe", "forma", "falla", "gastada", "repaso", "vuelta"].contains(que), t.memoria.jugadas.isEmpty {
+            let antes = Date.now.addingTimeInterval(-90_000), antes2 = Date.now.addingTimeInterval(-250_000)
+            let enSobre = d.sobre.map(carta)
+            for c in enSobre.prefix(3) {
+                t.anota(Respuesta(carta: c.lema, clase: Respuesta.jugada, pedida: c.palabra, dada: "", bien: true, deMemoria: false, intento: 1, frase: "", cuando: antes2))
+            }
+            for c in enSobre.dropFirst(3).prefix(3) {
+                t.anota(Respuesta(carta: c.lema, clase: Respuesta.jugada, pedida: c.palabra, dada: "", bien: true, deMemoria: false, intento: 1, frase: "", cuando: antes2))
+                t.anota(Respuesta(carta: c.lema, clase: Respuesta.reconoce, pedida: c.palabra, dada: c.palabra, bien: true, deMemoria: false, intento: 1, frase: "audio", cuando: antes2))
+            }
+            for c in enSobre.dropFirst(6).filter(\.tieneForma).prefix(3) {
+                t.anota(Respuesta(carta: c.lema, clase: Respuesta.jugada, pedida: c.palabra, dada: "", bien: true, deMemoria: false, intento: 1, frase: "", cuando: antes2))
+                t.anota(Respuesta(carta: c.lema, clase: Respuesta.reconoce, pedida: c.palabra, dada: c.palabra, bien: true, deMemoria: false, intento: 1, frase: "audio", cuando: antes2))
+                t.anota(Respuesta(carta: c.lema, clase: Respuesta.palabra, pedida: c.palabra, dada: c.palabra, bien: true, deMemoria: true, intento: 1, frase: "", cuando: antes))
+            }
+        }
         while d.tomas.count < n - 1, fase != .mazo { paso() }
-        while que == "repaso" || que == "vuelta", fase != .repaso(vuelta: false) { paso(repasa: true) }
-        if que == "vuelta" { voltea() }
-        guard ["mira", "pide", "escribe", "falla", "gastada"].contains(que) else { return }
-        abre(d.sobre.first { que == "mira" ? nueva($0) : toca($0) } ?? d.sobre[0])
-        if ["escribe", "falla", "gastada"].contains(que) { quiero() }
-        if que == "falla" || que == "gastada" { responde("el") }; if que == "gastada" { responde("") }
+        if que == "repaso" || que == "vuelta" {
+            var guardas = 0
+            while guardas < 120 {
+                if case .repaso(false, _) = fase { break }
+                paso(repasa: true); guardas += 1
+            }
+            if que == "vuelta" { voltea() }
+            return
+        }
+        guard ["mira", "pide", "reconoce", "reconoce-texto", "escribe", "forma", "falla", "gastada"].contains(que) else { return }
+        let elegida: String = switch que {
+        case "mira": d.sobre.first { nueva($0) } ?? d.sobre[0]
+        case "reconoce", "reconoce-texto": d.sobre.first { etapa($0) == .reconoce } ?? d.sobre[0]
+        case "forma": d.sobre.first { etapa($0) == .forma } ?? d.sobre[0]
+        case "escribe", "falla", "gastada": d.sobre.first { etapa($0) == .palabra } ?? d.sobre.first { toca($0) } ?? d.sobre[0]
+        default: d.sobre.first { toca($0) } ?? d.sobre[0]
+        }
+        abre(elegida)
+        if ["reconoce", "reconoce-texto", "escribe", "forma", "falla", "gastada"].contains(que) { quiero() }
+        if que == "falla" || que == "gastada" {
+            if case .escribe = fase { responde("el"); if que == "gastada" { responde("") } }
+            else if case .reconoce = fase, let mal = opcionesReconoce.first(where: { $0.lema != carta?.lema }) {
+                eligeReconoce(mal)
+                if que == "gastada", let mal2 = opcionesReconoce.first(where: { $0.lema != carta?.lema && !descartadas.contains($0.lema) }) { eligeReconoce(mal2) }
+            }
+        }
     }
     /// One pick, or whatever comes next; every fifth word is missed.
     func paso(repasa: Bool = false) {
         switch fase {
         case .sobre: for l in d.sobre.prefix(3) { abre(l); vuelve() }; abre(d.sugiere(cat, taller.medidas))
         case .mira: quiero()
-        case .escribe: responde(pedidas % 5 == 0 ? "no sé" : carta!.palabra)
+        case .reconoce:
+            if pedidas % 5 == 0, let mal = opcionesReconoce.first(where: { $0.lema != carta?.lema && !descartadas.contains($0.lema) }) { eligeReconoce(mal) }
+            else if let c = carta { eligeReconoce(c) }
+        case .escribe(_, let forma):
+            if pedidas % 5 == 0 { responde("no sé") }
+            else if let forma { responde(forma.respuesta) }
+            else if let c = carta { responde(c.palabra) }
         case .llega: sigue()
-        case .repaso(let v): if repasa, !v { return }; if v { sabia(true) } else { voltea() }
+        case .repaso(let v, _): if repasa, !v { return }; if v { sabia(true) } else { voltea() }
         case .mazo: break
         }
     }

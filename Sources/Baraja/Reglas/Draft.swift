@@ -41,31 +41,50 @@ public struct Draft: Codable, Sendable {
     /// Words that can be drafted: all but places, small words and what other cards make.
     public static func sirve(_ f: Ficha) -> Bool { f.carta.ficha != true && f.carta.gastada != true && f.tipo != .Lugar && f.tipo != .Gramática }
 
+    /// Four cards for Stage 1 recognition: target plus three distractors, preferring the same card type or word class.
+    public static func opcionesReconoce(para c: Carta, _ cat: Catalogo, semilla: UInt64) -> [Carta] {
+        var z = Azar(s: semilla)
+        let todas = cat.fichas.filter(Self.sirve).map(\.carta).filter { $0.lema != c.lema }
+        let mismoTipo = todas.filter { $0.tipo == c.tipo }.shuffled(using: &z)
+        let mismaClase = todas.filter { $0.tipo != c.tipo && $0.clase == c.clase }.shuffled(using: &z)
+        let resto = todas.filter { $0.tipo != c.tipo && $0.clase != c.clase }.shuffled(using: &z)
+        return ([c] + Array((mismoTipo + mismaClase + resto).prefix(3))).shuffled(using: &z)
+    }
+
     // MARK: packs
 
-    /// Eight words of each color and three things to begin with; from then on, one more of each color every round.
+    /// Eight words of each color and three things to begin with. Once 30+ words have been played in matches,
+    /// each new draft drips in only a small share of unseen cards (~6) so review queues aren't diluted.
     private mutating func aprende(_ cat: Catalogo, _ m: Memoria) {
+        guard ronda == 0 else { return }
         let todas = cat.fichas.filter(Self.sirve).sorted { ($0.carta.rango, $0.carta.lema) < ($1.carta.rango, $1.carta.lema) }
-        vocabulario.formUnion(todas.map(\.carta.lema).filter(m.presentadas.contains))
+        vocabulario.formUnion(todas.map(\.carta.lema).filter(m.jugadas.contains))
+        let maduro = m.jugadas.count >= 30
+        var cupoExtra = maduro ? 6 : Int.max
         for color in Mana.allCases.map({ Optional($0) }) + [nil] {
             var quedan = todas.filter { $0.carta.colores.first == color && !vocabulario.contains($0.carta.lema) }
             var hay = todas.filter { $0.carta.colores.first == color }.count - quedan.count
-            for _ in 0..<(color == nil ? (hay < 3 ? 3 - hay : ronda > 0 ? 1 : 0) : max(1, 8 - hay)) where !quedan.isEmpty {
+            let piso = color == nil ? 3 : 8
+            let faltan = max(0, piso - hay)
+            let extra = faltan == 0 && cupoExtra > 0 ? 1 : 0
+            let cuantas = faltan + extra
+            for _ in 0..<cuantas where !quedan.isEmpty {
                 // Common words first; three creatures of every five; the fourth a little rarer, the fifth rarer still.
                 let criatura = ![1, 3].contains(hay % 5), r = [0, 0, 0, 1, 2][hay % 5]
                 func lejos(_ f: Ficha) -> Int { abs(min(2, f.carta.rareza.rawValue) - r) * 2 + (color != nil && (f.tipo == .Criatura) != criatura ? 1 : 0) }
                 let mejor = quedan.map(lejos).min()!
-                let k = quedan.indices.filter { lejos(quedan[$0]) == mejor }.prefix(3).randomElement(using: &azar)!
+                let k = quedan.indices.filter { lejos(quedan[$0]) == mejor }.prefix(6).randomElement(using: &azar)!
                 let l = quedan.remove(at: k).carta.lema
                 vocabulario.insert(l); nuevas.insert(l); hay += 1
             }
+            if extra > 0 && cupoExtra < Int.max { cupoExtra -= 1 }
         }
     }
     private mutating func abre(_ cat: Catalogo, _ m: Memoria, _ t: Date) {
         aprende(cat, m)
         let hay = vocabulario.sorted().compactMap { l in cat.indice[l].map { cat[$0].carta } }
-        // Words about to be forgotten come up to three times as often.
-        func peso(_ c: Carta) -> Double { nuevas.contains(c.lema) ? 2 : 1 + 2 * (1 - (m.recuerda(c.lema, t) ?? 0)) }
+        // Due played words come up three times as often; fresh unseen words don't crowd them out.
+        func peso(_ c: Carta) -> Double { m.toca(c.lema, t) ? 3 : nuevas.contains(c.lema) ? 1.5 : 1 + 2 * (1 - (m.recuerda(c.lema, t) ?? 0)) }
         func saca(_ n: Int, _ de: [Carta]) -> [Carta] {
             // Each card draws a number the smaller the heavier it is; the first n are in.
             let orden = de.map { (-log(Double.random(in: 1e-9..<1, using: &azar)) / peso($0), $0) }.sorted { $0.0 < $1.0 }

@@ -9,4 +9,6 @@
 <key>CFBundleShortVersionString</key><string>0.1</string>
 <key>LSMinimumSystemVersion</key><string>15.0</string>
 <key>NSHighResolutionCapable</key><true/>
+<key>NSMicrophoneUsageDescription</key><string>Speak Spanish words into Baraja instead of typing them.</string>
+<key>NSSpeechRecognitionUsageDescription</key><string>Turn your spoken Spanish into text to check your answers.</string>
 </dict></plist>

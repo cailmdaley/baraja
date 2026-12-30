@@ -86,7 +86,7 @@ import UniformTypeIdentifiers
     /// Writes an answer down, and restores or wears the picture of its word.
     public func anota(_ r: Respuesta) {
         diario.escribe(r, en: "formas.jsonl"); memoria.anota(r)
-        guard r.intento == 1, r.clase != Respuesta.presentada, let col = coleccion, let c = col.cartas.first(where: { $0.lema == r.carta }) else { return }
+        guard r.intento == 1, r.clase != Respuesta.presentada, r.clase != Respuesta.jugada, let col = coleccion, let c = col.cartas.first(where: { $0.lema == r.carta }) else { return }
         grandes[c.lema] = nil; pintando.remove("\(c.lema)true"); estampas[c.lema] = nil
         guard chicas[c.lema] != nil else { return }
         // The old picture stays until the new one is dry.
@@ -99,10 +99,16 @@ import UniformTypeIdentifiers
 
     // MARK: his cards
 
-    /// Shows a word for the first time: from now on it can be asked for.
-    func presenta(_ c: Carta) {
-        guard !memoria.presentadas.contains(c.lema) else { return }
-        anota(Respuesta(carta: c.lema, clase: Respuesta.presentada, pedida: c.palabra, dada: "", bien: true, deMemoria: false, intento: 1, frase: ""))
+    /// Records that a card was cast in a match, graduating it into future draft recall.
+    func juega(_ c: Carta) {
+        guard !memoria.jugadas.contains(c.lema), c.ficha != true, c.tipo != "Lugar", c.tipo != "Gramática" else { return }
+        anota(Respuesta(carta: c.lema, clase: Respuesta.jugada, pedida: c.palabra, dada: "", bien: true, deMemoria: false, intento: 1, frase: ""))
+    }
+    /// Clears word-memory history and cached wear paintings while preserving matches, drafts and the card collection.
+    func reiniciaMemoria() {
+        diario.reiniciaMemoria()
+        memoria = Memoria()
+        chicas = [:]; grandes = [:]; pintando = []; usoChicas = []; usoGrandes = []; estampas = [:]; usoEstampas = []
     }
     /// The draft is over: its cards are his.
     func recoge(_ d: Draft) {
@@ -167,4 +173,5 @@ import UniformTypeIdentifiers
     // MARK: the voice
 
     public func di(_ s: String, _ quien: Papel = .palabra) { if sonido, !callado { voz.di(s, quien) } }
+    public func calla() { if !callado { voz.calla() } }
 }

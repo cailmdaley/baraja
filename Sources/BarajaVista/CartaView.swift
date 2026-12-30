@@ -95,16 +95,19 @@ struct Perlas: View {
 }
 
 /// One card at its natural size, 360 × 520. Clicking the rule or the flavor text turns it into English.
-/// `oculta` rubs out its word, to be remembered. A worn copy has lost part of its writing.
-/// The figures stir while `agitada`, and for three seconds after.
+/// `oculta` rubs out its word, to be remembered. `sinCuadro` covers its picture in plaster (Stage 1 listening/reading).
+/// A worn copy has lost part of its writing. The figures stir while `agitada`, and for three seconds after.
 public struct CartaView: View {
-    let c: Carta, p: Pintura?, inclina: CGSize, interactiva: Bool, agitada: Bool, oculta: Bool
+    let c: Carta, p: Pintura?, inclina: CGSize, interactiva: Bool, agitada: Bool, oculta: Bool, sinCuadro: Bool
+    let sonido: (() -> Void)?
     @State private var regla = false
     @State private var sabor = false
     @State private var brio = Brio()
     @State private var quieta = true
 
-    public init(_ c: Carta, _ p: Pintura?, inclina: CGSize = .zero, interactiva: Bool = false, agitada: Bool = false, oculta: Bool = false) { self.oculta = oculta; self.c = c; self.p = p; self.inclina = inclina; self.interactiva = interactiva; self.agitada = agitada }
+    public init(_ c: Carta, _ p: Pintura?, inclina: CGSize = .zero, interactiva: Bool = false, agitada: Bool = false, oculta: Bool = false, sinCuadro: Bool = false, sonido: (() -> Void)? = nil) {
+        self.oculta = oculta; self.sinCuadro = sinCuadro; self.sonido = sonido; self.c = c; self.p = p; self.inclina = inclina; self.interactiva = interactiva; self.agitada = agitada
+    }
 
     var tinta: Color { Color(pigmento: "tinta") }
 
@@ -127,16 +130,17 @@ public struct CartaView: View {
             }
             .padding(.horizontal, 13).frame(height: 27).background(cinta)
 
+            let escondida = oculta || sinCuadro
             let rTexto = regla ? c.regla.en : c.regla.es
-            let peso = rTexto.count + (oculta ? 0 : c.sabor.es.count + (c.sabor.fuente == nil ? 0 : 25))
-            let saltos = rTexto.filter { $0 == "\n" }.count + (oculta ? 0 : c.sabor.es.filter { $0 == "/" }.count)
+            let peso = rTexto.count + (escondida ? 0 : c.sabor.es.count + (c.sabor.fuente == nil ? 0 : 25))
+            let saltos = rTexto.filter { $0 == "\n" }.count + (escondida ? 0 : c.sabor.es.filter { $0 == "/" }.count)
             let tamRegla: CGFloat = (peso > 180 || saltos >= 3) ? 14.2 : (peso > 125 || saltos >= 2) ? 16 : 18.5
             let tamSabor: CGFloat = (peso > 180 || saltos >= 3) ? 13 : (peso > 125 || saltos >= 2) ? 14.5 : 16.5
             let espacio: CGFloat = (peso > 180 || saltos >= 3) ? 3.5 : (peso > 125 || saltos >= 2) ? 4.5 : 7
             VStack(spacing: espacio) {
                 Spacer(minLength: 0)
                 textoRegla(regla, tamRegla).onTapGesture { if interactiva { withAnimation(.snappy) { regla.toggle() } } }
-                if !oculta {
+                if !escondida {
                 if !c.sabor.es.isEmpty { Rectangle().fill(tinta.opacity(0.3)).frame(width: 90, height: 1) }
                 textoSabor(sabor, tamSabor).onTapGesture { if interactiva { withAnimation(.snappy) { sabor.toggle() } } }
                 if let f = c.sabor.fuente { Text(f).font(Letra.texto(11.5)).foregroundStyle(tinta.opacity(0.65)).lineLimit(1).minimumScaleFactor(0.6).padding(.horizontal, c.fuerza == nil ? 0 : 32) }
@@ -169,7 +173,7 @@ public struct CartaView: View {
 
     /// Renders rules text with Magic-style italicized reminder text in parentheses and paragraph breaks.
     private func textoRegla(_ en: Bool, _ tam: CGFloat) -> some View {
-        let bruto = en ? c.regla.en : (oculta ? c.reglaTapada : c.regla.es)
+        let bruto = en ? c.regla.en : (oculta || sinCuadro ? c.reglaTapada : c.regla.es)
         let color = en ? Color(pigmento: "granate") : tinta
         let parrafos = bruto.split(separator: "\n", omittingEmptySubsequences: false).map(String.init)
         return VStack(spacing: max(2.5, tam * 0.22)) {
@@ -224,9 +228,28 @@ public struct CartaView: View {
             .fixedSize(horizontal: false, vertical: true).contentShape(Rectangle()).id(en).transition(.opacity)
     }
 
-    /// The scene, its figures standing a little in front of the wall.
+    /// The scene, its figures standing a little in front of the wall — or bare fresco plaster when hidden for Stage 1.
     @ViewBuilder private var cuadro: some View {
-        if let p {
+        if sinCuadro {
+            ZStack {
+                Image(decorative: Marco.muro("yeso"), scale: 2).resizable().scaledToFill()
+                Image(decorative: Pared.hueco("pardo", 260, 170, c.numero), scale: 2).resizable().frame(width: 260, height: 170).opacity(0.85)
+                if let sonido {
+                    Button(action: sonido) {
+                        VStack(spacing: 8) {
+                            Image(systemName: "speaker.wave.2.fill").font(.system(size: 38, weight: .bold))
+                                .foregroundStyle(Color(pigmento: "blanco"))
+                                .frame(width: 84, height: 84)
+                                .background(Circle().fill(Color(pigmento: "rojo")).overlay(Circle().strokeBorder(tinta, lineWidth: 3)))
+                                .shadow(color: .black.opacity(0.35), radius: 6, y: 3)
+                            Text("Escuchar").font(Letra.titulo(18)).foregroundStyle(tinta)
+                                .padding(.horizontal, 12).padding(.vertical, 3)
+                                .background(Capsule().fill(Color(pigmento: "yeso").opacity(0.92)).overlay(Capsule().strokeBorder(tinta, lineWidth: 1.5)))
+                        }
+                    }.buttonStyle(.plain)
+                }
+            }
+        } else if let p {
             TimelineView(.animation(paused: quieta)) { t in
                 let f = brio.fuerza(t.date)
                 ZStack {

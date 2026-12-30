@@ -108,12 +108,15 @@ Rules boxes use standard Spanish and English Magic: The Gathering templates and 
 
 Eight players sit in a circle, and each opens a pack of fourteen cards ordered by rarity: one rare or mythic, three uncommons, and ten commons. Everyone keeps one and passes the rest, until the packs are empty; then twice more. With the forty-two cards you make a deck: 22 to 25 of them, and places up to forty. You play it against one of the other seven, who chose theirs by how much each card helps to win and by the colors they already had.
 
-- **A word you have never met** has its name on. Open the card to see it, hear it, and read its rules; newly opened cards stay visible and free to take for the rest of that pick until you pass the pack.
-- **A word you have met** has lost its name. To take the card you write the word: a noun with its article, accents and all. A first mistake gets a hint. After a second, the card is still yours, but it arrives **worn**: its picture has crumbled, part of its text is gone, and it costs one more mana. Say it three times in matches without a mistake and it is restored, from the next match on.
-- **A word you have just written** isn't asked for again until you may be forgetting it: hours at first, then days, then weeks.
-- **As the pack leaves**, up to three of its other words turn over. Think of each, look, and say whether you knew it. Nothing hangs on the answer but when you will see it again.
+- **A word you have never cast in a match** stays completely readable. Browse packs freely, hear the words, read the rules, and draft them without penalty. Casting a card in a match graduates it into future drafts' recall pool.
+- **A word you have cast in a match** returns in later drafts through three stages as your memory strengthens, each with a second try on a guided hint and the same stake — miss twice and the card still arrives, **worn** (+1 mana until said three times in matches without a mistake):
+  1. **Recognition (listening or reading):** With sound on, hear the word with plaster over its picture and title, and pick the matching card out of four; with sound off (or when you tap *"Show the Spanish word"*), read its Spanish name and pick the matching card.
+  2. **Word production:** Picture visible, name rubbed out — type the Spanish word (article and accents included), or tap the optional Spanish mic button to speak it.
+  3. **Living grammar in context:** The name returns and a short phrase blanks out an inflected form — plural with article (*el pez → los peces*), conjugated verb (*La loba muerde*, *Los perros duermen*), or *ser*/*estar* with gender and number agreement (*Las lobas están muertas*).
+- **Spaced repetition:** Passing a check rests the word until you may be forgetting it (hours at first, then days, then weeks).
+- **As the pack leaves**, up to three other due words you have played turn over as quick flashcards across listening, reading, and picture recall, at most once per draft. Nothing hangs on the answer but when you will see the word again.
 
-A first draft uses about half of the set. Later ones mix the words you know, those you are about to forget most of all, with a few new ones. Sound is never needed.
+A first draft uses 43 words across all five colors. Later drafts prioritize due words you have played and drip in only a small share of unseen words (~6 once you have played 30+ words) so your review queue stays focused. Sound is never needed. You can reset word memory anytime from `?` without losing your matches or collection.
 
 ## Rarity and power
 

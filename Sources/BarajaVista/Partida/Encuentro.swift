@@ -458,7 +458,9 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
             let quienes = b.map { Set($0.sujetos + ($0.objeto.criatura.map { [$0] } ?? [])) } ?? Set(atacan + bloqueos.map(\.quien))
             await muestra(Habla(id: nueva(), de: 0, piezas: e.piezas, es: Lengua.une(e.piezas), en: e.en, señala: quienes, actúan: b.map { Set($0.sujetos.isEmpty ? $0.objeto.criatura.map { [$0] } ?? [] : $0.sujetos) } ?? quienes))
             if case .decir = a, let b {
-                dichas.append(carta(b.carta).lema); dichas += b.adjetivos.map { carta($0).lema }
+                let principal = carta(b.carta)
+                dichas.append(principal.lema); taller.juega(principal)
+                for adj in b.adjetivos { let k = carta(adj); dichas.append(k.lema); taller.juega(k) }
                 if e.escrito, e.regalados.isEmpty, !p.jugadores[0].haEscrito { p.haz(.tinta); apunta(.tinta); efectos.numero("+1 tinta", .jugador(0), Color(pigmento: "celeste")); await pausa(0.5) }
             }
             let antes = p

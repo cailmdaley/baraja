@@ -13,11 +13,21 @@ public struct Respuesta: Codable, Hashable, Sendable {
     public var intento: Int
     public var frase: String
     public var cuando: Date
-    /// The first meeting with a word, which asks nothing; typing a word from its picture; and saying whether one was known.
-    public static let presentada = "presentada", palabra = "palabra", repaso = "repaso"
+    /// Cast in a match (graduates the word), recognition/listening (Stage 1), word typing (Stage 2), living grammar (Stage 3), and passing-pack flip.
+    public static let presentada = "presentada", jugada = "jugada", reconoce = "reconoce", palabra = "palabra", forma = "forma", repaso = "repaso"
     public init(carta: String, clase: String, pedida: String, dada: String, bien: Bool, deMemoria: Bool, intento: Int, frase: String, cuando: Date = .now) {
         self.carta = carta; self.clase = clase; self.pedida = pedida; self.dada = dada; self.bien = bien; self.deMemoria = deMemoria; self.intento = intento; self.frase = frase; self.cuando = cuando
     }
+}
+
+/// Which draft recall stage a due card asks for next.
+public enum Etapa: Int, Hashable, Sendable {
+    /// Stage 1: recognize the word by ear (when sound is on) or from its Spanish name.
+    case reconoce = 1
+    /// Stage 2: produce the Spanish word (with article and accents) from its picture.
+    case palabra = 2
+    /// Stage 3: produce an inflected form in context (plural, verb conjugation, or ser/estar + agreement).
+    case forma = 3
 }
 
 /// How well each word is remembered. Recall fades as exp(−t/S) since the last test; S, the stability, is in days.
@@ -29,8 +39,12 @@ public struct Memoria: Sendable {
         public func recuerda(_ t: Date) -> Double { nivel * exp(-max(0, t.timeIntervalSince(desde)) / 86400 / estabilidad) }
     }
     public private(set) var palabras: [String: Recuerdo] = [:]
-    /// Words that have been shown with their names on.
-    public private(set) var presentadas: Set<String> = []
+    /// Words that have been cast in a match and graduated into draft recall.
+    public private(set) var jugadas: Set<String> = []
+    /// Highest draft recall stage passed for each word (1 = recognition, 2 = word, 3 = grammar form).
+    private var superadas: [String: Int] = [:]
+    /// How many Stage 3 grammar prompts a word has had, to rotate subjects cleanly.
+    private var vecesForma: [String: Int] = [:]
     /// How hard the clues are, 1 to 3: three understood in a row raise it, two missed in a row lower it.
     public private(set) var nivelDePistas = 1
     private var racha = 0
@@ -38,6 +52,7 @@ public struct Memoria: Sendable {
     public private(set) var nivelDeViaje = 1
     private var rachaDeViaje = 0
     public static let viaje = "viaje"
+    private static let claveReto = "reto"
     public init(_ r: [Respuesta] = []) { for x in r { anota(x) } }
 
     public mutating func anota(_ x: Respuesta) {
@@ -46,14 +61,26 @@ public struct Memoria: Sendable {
             if abs(rachaDeViaje) == 2 { nivelDeViaje = min(4, max(1, nivelDeViaje + rachaDeViaje.signum())); rachaDeViaje = 0 }
             return
         }
-        presentadas.insert(x.carta)
-        guard x.intento == 1, x.clase != Respuesta.presentada else { return }
+        if x.clase == Respuesta.jugada { jugadas.insert(x.carta); return }
+        if x.clase == Respuesta.presentada { return }
+        guard x.intento == 1 else { return }
         if x.clase == "comprensión" {
             racha = x.bien ? max(0, racha) + 1 : min(0, racha) - 1
             if racha == 3 { nivelDePistas = min(3, nivelDePistas + 1); racha = 0 } else if racha == -2 { nivelDePistas = max(1, nivelDePistas - 1); racha = 0 }
         }
-        for k in [x.carta, x.carta + "/" + x.clase] {
-            guard var m = palabras[k] else { palabras[k] = Recuerdo(estabilidad: x.bien ? 1 : 0.25, desde: x.cuando, nivel: x.bien ? 1 : 0.5); continue }
+        let esReto = x.clase == Respuesta.reconoce || x.clase == Respuesta.palabra || x.clase == Respuesta.forma
+        if esReto {
+            jugadas.insert(x.carta)
+            if x.clase == Respuesta.forma { vecesForma[x.carta, default: 0] += 1 }
+            if x.bien {
+                let nivel = x.clase == Respuesta.reconoce ? 1 : x.clase == Respuesta.palabra ? 2 : 3
+                superadas[x.carta] = max(superadas[x.carta] ?? 0, nivel)
+            }
+        }
+        let claves = esReto ? [x.carta, x.carta + "/" + x.clase, x.carta + "/" + Self.claveReto] : [x.carta, x.carta + "/" + x.clase]
+        let inicialBien = x.clase == Respuesta.reconoce ? 0.5 : 1.0
+        for k in claves {
+            guard var m = palabras[k] else { palabras[k] = Recuerdo(estabilidad: x.bien ? inicialBien : 0.25, desde: x.cuando, nivel: x.bien ? 1 : 0.5); continue }
             // A right answer teaches more the closer the word was to being lost, and more when nothing prompted it.
             if x.bien { m.estabilidad *= 1 + 3 * (1 - m.recuerda(x.cuando)) * (x.deMemoria ? 1.5 : 1) } else { m.estabilidad = max(0.1, m.estabilidad * 0.4) }
             m.nivel = x.bien ? 1 : 0.5; m.desde = x.cuando
@@ -62,9 +89,22 @@ public struct Memoria: Sendable {
     }
     /// The chance of remembering a word now; nil if it has never been tried.
     public func recuerda(_ carta: String, _ t: Date = .now) -> Double? { palabras[carta]?.recuerda(t) }
-    /// The word itself is due: it has been met, and has not been recalled yet or may be slipping away.
-    public func toca(_ carta: String, _ t: Date = .now) -> Bool { presentadas.contains(carta) && (palabras[carta + "/" + Respuesta.palabra]?.recuerda(t) ?? 0) < 0.9 }
-    /// Worth turning over in passing: neither typed nor known lately.
+    /// The word itself is due: it has been cast in a match, and has not been recalled lately or may be slipping away.
+    public func toca(_ carta: String, _ t: Date = .now) -> Bool { jugadas.contains(carta) && (palabras[carta + "/" + Self.claveReto]?.recuerda(t) ?? 0) < 0.9 }
+    /// Which draft recall stage a due card asks for, or nil if it is unplayed or still fresh.
+    public func etapa(_ c: Carta, _ t: Date = .now) -> Etapa? {
+        guard toca(c.lema, t) else { return nil }
+        switch superadas[c.lema] ?? 0 {
+        case 0: return .reconoce
+        case 1: return .palabra
+        default: return c.tieneForma ? .forma : .palabra
+        }
+    }
+    /// Highest draft recall stage already passed (0 = cast only, 1 = recognition, 2 = word, 3 = form).
+    public func progreso(_ carta: String) -> Int { superadas[carta] ?? 0 }
+    /// How many Stage 3 grammar prompts have been answered for this card.
+    public func pasoForma(_ carta: String) -> Int { vecesForma[carta] ?? 0 }
+    /// Worth turning over in passing: cast in a match and neither recalled nor flipped lately.
     public func repasa(_ carta: String, _ t: Date = .now) -> Bool { toca(carta, t) && (palabras[carta + "/" + Respuesta.repaso]?.recuerda(t) ?? 0) < 0.9 }
     /// How worn its picture is: 0 just restored, 1 nearly lost. A word never used is at 0.3, a well-kept church.
     public func desgaste(_ carta: String, _ t: Date = .now) -> Double { recuerda(carta, t).map { 1 - $0 } ?? 0.3 }
@@ -131,6 +171,8 @@ public final class Diario: Sendable {
     }
     public var respuestas: [Respuesta] { lineas("formas.jsonl") }
     public var partidas: [Resultado] { lineas("partidas.jsonl") }
+    /// Clears word-memory history (`formas.jsonl`) while keeping matches, drafts and the card collection.
+    public func reiniciaMemoria() { try? FileManager.default.removeItem(at: carpeta.appendingPathComponent("formas.jsonl")) }
     private func una<T: Decodable>(_ archivo: String) -> T? { (try? Data(contentsOf: carpeta.appendingPathComponent(archivo))).flatMap { Self.lee($0) } }
     private func pon<T: Encodable>(_ x: T?, _ archivo: String) {
         let u = carpeta.appendingPathComponent(archivo)
