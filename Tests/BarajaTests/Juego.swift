@@ -124,6 +124,57 @@ private func en(_ p: Partida, _ f: Frase) -> String { Lengua.english(p.dicha(f, 
     let f = gana(.fácil), n = gana(.normal); print("easy wins \(f), normal \(n)")
     #expect(f < 0.35 && n < 0.5 && f < n)
 }
+@Test func maestroTacticsAmbushBlockAndDeathtouchBite() {
+    // 1) Ambush block: rival attacks with a 4/3 oso; maestro holds a 2/2 perro and `fuerte` (+4/+4) with green mana open.
+    var p = mesa(["oso"], ["perro"], mano: [])
+    p.jugadores[1].mano = [cat.indice["fuerte"]!]
+    p.jugadores[1].lugares = [Lugar(carta: cat.indice["campo"]!)]
+    p.haz(.atacar([p.criaturas(0)[0].id]))
+    #expect(p.espera == .bloquear && p.decide == 1)
+    let maestro = Rival(.maestro)
+    let blockAction = maestro.decide(p)
+    guard case .bloquear(let bs) = blockAction, bs.count == 1 else {
+        Issue.record("expected maestro to ambush-block 4/3 with 2/2 while holding fuerte, got \(blockAction)"); return
+    }
+    p.haz(blockAction)
+    #expect(p.espera == .prioridad(.bloqueo))
+    if p.decide == 0 { p.haz(.pasar) }
+    let trickAction = maestro.decide(p)
+    guard case .decir(let f) = trickAction, p.cat[p.jugadores[1].mano[f.carta]].carta.lema == "fuerte" else {
+        Issue.record("expected maestro to cast fuerte in combat, got \(trickAction)"); return
+    }
+    p.haz(trickAction)
+    while case .prioridad = p.espera { p.haz(.pasar) }
+    #expect(p.criaturas(0).isEmpty && p.criaturas(1).count == 1, "oso should die and perro survive")
+
+    // 2) Deathtouch bite: opponent has 7/6 jabalí; maestro has two 2/2s and a 1/1 asesino (deathtouch) + morder.
+    var q = mesa(["perro", "perro", "asesino"], ["jabalí"], mano: ["morder"])
+    q.jugadores[0].lugares = [Lugar(carta: cat.indice["campo"]!), Lugar(carta: cat.indice["cueva"]!)]
+    let biteAction = maestro.decide(q)
+    guard case .decir(let bf) = biteAction, q.cat[q.jugadores[0].mano[bf.carta]].carta.lema == "morder",
+          let subj = bf.sujetos.first, let si = q.indice(subj), q.cat[q.mesa[si].carta].carta.lema == "asesino" else {
+        Issue.record("expected maestro to bite jabalí with deathtouch asesino, got \(biteAction)"); return
+    }
+}
+@Test func maestroStrongerThanDificil() {
+    let maestro = Rival(.maestro), dificil = Rival(.difícil)
+    var ganaM = 0, total = 0
+    for s in 1...15 {
+        let m0 = Simulacion(cat).mazo(Mana(rawValue: s % 5)!, Mana(rawValue: (s + 2) % 5)!, semilla: UInt64(s * 17))
+        let m1 = Simulacion(cat).mazo(Mana(rawValue: (s + 1) % 5)!, Mana(rawValue: (s + 3) % 5)!, semilla: UInt64(s * 31 + 7))
+        for lado in 0...1 {
+            let rs = lado == 0 ? [maestro, dificil] : [dificil, maestro]
+            var p = Partida(cat, lado == 0 ? [m0, m1] : [m1, m0], empieza: lado, semilla: UInt64(s * 97 + lado))
+            var pasos = 0
+            while pasos < 1500, p.turno < 80 {
+                if case .fin(let g) = p.espera { if let g { total += 1; if g == lado { ganaM += 1 } }; break }
+                p.haz(rs[p.decide].decide(p)); pasos += 1
+            }
+        }
+    }
+    print("maestro vs difícil (30 mirrored): \(ganaM)/\(total)")
+    #expect(total == 30 && ganaM >= 16)
+}
 @Test func byHeart() {
     let p = mesa(["perro", "loba"], ["murciélago"], mano: ["morder", "caballo"])
     let ps = Lengua.piezas(p.dicha(frase(p, "morder", sujetos: ["perro", "loba"], objeto: "murciélago"), 0), p)

@@ -35,6 +35,18 @@ import UniformTypeIdentifiers
     public var sonido = UserDefaults.standard.object(forKey: "sonido") as? Bool ?? true {
         didSet { UserDefaults.standard.set(sonido, forKey: "sonido"); if !callado { if sonido { _ = voz } else { voz.calla() } } }
     }
+    /// Sticky rival difficulty. Defaults to `maestro` for Magic players, or the gentle match-record ramp otherwise.
+    public var nivelRival: Rival.Nivel {
+        get {
+            if let raw = UserDefaults.standard.object(forKey: "nivelRival") as? Int, let n = Rival.Nivel(rawValue: raw) { return n }
+            if guia.magic == true { return .maestro }
+            return InicioView.sugiere(diario.partidas)
+        }
+        set {
+            UserDefaults.standard.set(newValue.rawValue, forKey: "nivelRival")
+            versionDiario += 1
+        }
+    }
 
     #if os(iOS)
     // A small picture is about 1.5 MB, a big one 4, a small finished card 1.7.

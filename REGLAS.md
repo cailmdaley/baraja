@@ -106,7 +106,15 @@ Rules boxes use standard Spanish and English Magic: The Gathering templates and 
 
 ## The draft
 
-Eight players sit in a circle, and each opens a pack of fourteen cards ordered by rarity: one rare or mythic, three uncommons, and ten commons. Everyone keeps one and passes the rest, until the packs are empty; then twice more. With the forty-two cards you make a deck: 22 to 25 of them, and places up to forty. You play it against one of the other seven, who chose theirs by how much each card helps to win and by the colors they already had.
+Eight players sit in a circle, and each opens a pack of fourteen cards ordered by rarity: one rare or mythic, three uncommons, and ten commons. Everyone keeps one and passes the rest, until the packs are empty; then twice more. With the forty-two cards you make a deck in Arena-style mana-cost columns with duplicates stacked together: 22 to 25 of them, and places up to forty. You play it against one of the other seven, who chose theirs by how much each card helps to win and by the colors they already had.
+
+## Difficulty
+
+Four rival tiers are available before any match (`fácil`, `normal`, `difícil`, `maestro`) and stay sticky once picked (defaulting to `maestro` if you told Baraja you play Magic):
+
+- **`fácil` / `normal`**: randomly overlook 50% / 25% of cards in hand, attackers, and blockers each turn.
+- **`difícil`**: forgets nothing; uses fast one-turn lookahead and heuristic combat.
+- **`maestro`**: searches full Main 1 → Attack → Main 2 turn sequences, solves exact blocking (including combat-trick ambushes), simulates the opponent's crackback on the following turn, and plays against one of the top-drafted decks at the table in Draft or a curved 40-card deck in Constructed/Quick Play — without ever peeking at hidden cards.
 
 - **A word you have never cast in a match** stays completely readable. Browse packs freely, hear the words, read the rules, and draft them without penalty. Casting a card in a match graduates it into future drafts' recall pool.
 - **A word you have cast in a match** returns in later drafts through three stages as your memory strengthens, each with a second try on a guided hint and the same stake — miss twice and the card still arrives, **worn** (+1 mana until said three times in matches without a mistake):

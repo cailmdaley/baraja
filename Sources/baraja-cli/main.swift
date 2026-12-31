@@ -228,6 +228,39 @@ do {
             let r = Simulacion.corre(cat, n, gramatica: g)
             print("against a rival who has \(l): \(String(format: "%.1f", 100 * Double(r.ganaA) / Double(r.partidas)))% ±\(String(format: "%.1f", 50 / Double(r.partidas).squareRoot()))")
         }
+    case "duelo":
+        let col = try Coleccion(dir), cat = try Catalogo(col.cartas), pares = Int(op["-n"] ?? "50")!
+        let maestro = Rival(.maestro), dificil = Rival(.difícil)
+        var ganaM = 0, total = 0, decisionesM = 0, tiempoM = 0.0, maxMs = 0.0
+        for s in 1...pares {
+            let m0 = Simulacion(cat).mazo(Mana(rawValue: s % 5)!, Mana(rawValue: (s + 2) % 5)!, semilla: UInt64(s * 17))
+            let m1 = Simulacion(cat).mazo(Mana(rawValue: (s + 1) % 5)!, Mana(rawValue: (s + 3) % 5)!, semilla: UInt64(s * 31 + 7))
+            for lado in 0...1 {
+                let rs = lado == 0 ? [maestro, dificil] : [dificil, maestro]
+                var p = Partida(cat, lado == 0 ? [m0, m1] : [m1, m0], empieza: lado, semilla: UInt64(s * 97 + lado))
+                var pasos = 0
+                while pasos < 1500, p.turno < 80 {
+                    if case .fin(let g) = p.espera {
+                        if let g { total += 1; if g == lado { ganaM += 1 } }
+                        break
+                    }
+                    let d = p.decide
+                    if d == lado {
+                        let t0 = Date()
+                        let a = rs[d].decide(p)
+                        let dt = Date().timeIntervalSince(t0) * 1000
+                        decisionesM += 1; tiempoM += dt; if dt > maxMs { maxMs = dt }
+                        p.haz(a)
+                    } else {
+                        p.haz(rs[d].decide(p))
+                    }
+                    pasos += 1
+                }
+            }
+        }
+        let wr = 100.0 * Double(ganaM) / Double(max(1, total))
+        let err = 50.0 / Double(max(1, total)).squareRoot()
+        print("maestro vs difícil: \(ganaM)/\(total) (\(String(format: "%.1f", wr))% ±\(String(format: "%.1f", err))%) · avg \(String(format: "%.2f", tiempoM / Double(max(1, decisionesM)))) ms/decision (max \(String(format: "%.1f", maxMs)) ms)")
     case "voz": try ordenVoz(lemas, op)
     case "web": try Web(Coleccion(dir), dibujos: dir, sale: op["-o"] ?? "out/web").hazTodo()
     default: print(uso)

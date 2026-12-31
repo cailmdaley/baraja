@@ -15,7 +15,7 @@ public struct MazosView: View {
     public init(_ taller: Taller, abrir mazoInicial: MazoGuardado? = nil, irAlDraft: (() -> Void)? = nil, sal: @escaping () -> Void) {
         self.taller = taller; self.irAlDraft = irAlDraft; self.sal = sal
         _editando = State(initialValue: mazoInicial)
-        _nivel = State(initialValue: InicioView.sugiere(taller.diario.partidas))
+        _nivel = State(initialValue: taller.nivelRival)
     }
 
     public var body: some View {
@@ -73,13 +73,7 @@ public struct MazosView: View {
                         } else {
                             accionesRapidas(cat: cat, k: k)
                             if !taller.mazosGuardados.isEmpty {
-                                HStack(spacing: 8 * k) {
-                                    ForEach(Rival.Nivel.allCases, id: \.self) { n in
-                                        Button { withAnimation(.snappy) { nivel = n } } label: {
-                                            Rotulo(es: n.nombre, en: ["easy", "fair", "hard"][n.rawValue], glosa: glosa, letra: 14.5 * k).frame(maxWidth: .infinity, minHeight: 38 * k)
-                                        }.buttonStyle(Tablilla(color: n == nivel ? "rojo" : "piedra", activa: n == nivel))
-                                    }
-                                }
+                                SelectorNivelView(nivel: $nivel, taller: taller, glosa: glosa, k: k)
                                 ForEach(taller.mazosGuardados) { m in
                                     tarjetaMazo(m, stats: stats, cat: cat, k: k)
                                 }
@@ -348,7 +342,6 @@ private struct EditorMazoView: View {
                             if gastadas > 0 {
                                 Text("\(gastadas) worn \(gastadas == 1 ? "copy" : "copies") in deck (+1 mana until restored)").font(Letra.cursiva(12.5 * k)).foregroundStyle(Color(pigmento: "amarillo"))
                             }
-                            CurvaView(cartas: cartasMazo)
                             HStack(spacing: 8 * k) {
                                 Button {
                                     let s = MazoGuardado.sugiere(de: taller.coleccionJugador, colores: filtroColores, cat, taller.medidas)
@@ -370,31 +363,30 @@ private struct EditorMazoView: View {
                         }
                         .padding(12 * k).background(RoundedRectangle(cornerRadius: 10).fill(Color.black.opacity(0.24)))
 
-                        // Cards currently in the deck.
+                        // Cards currently in the deck, stacked by duplicate in Arena-style mana columns.
                         VStack(alignment: .leading, spacing: 8 * k) {
                             Rotulo(es: "En el mazo · \(mazo.cartas.count)", en: "Tap to remove one copy · hold to read", glosa: glosa, letra: 18 * k).frame(maxWidth: .infinity)
                             if enMazoPorLema.isEmpty {
                                 Text("Tap cards from your collection below to add them.").font(Letra.cursiva(14.5 * k)).opacity(0.65).frame(maxWidth: .infinity).padding(.vertical, 10)
                             } else {
-                                LazyVGrid(columns: [GridItem(.adaptive(minimum: 98, maximum: 142), spacing: 8)], spacing: 8) {
-                                    ForEach(enMazoPorLema, id: \.carta.lema) { item in
-                                        let mostrada = item.gastadas > 0 ? item.carta.desgastada : item.carta
-                                        GeometryReader { cg in
-                                            Tarjeta(c: mostrada, taller: taller, ancho: cg.size.width - 6)
-                                                .overlay(alignment: .topLeading) {
-                                                    Text(item.gastadas > 0 ? "×\(item.n)·\(item.gastadas)*" : "×\(item.n)")
-                                                        .font(Letra.titulo(12)).foregroundStyle(Color(pigmento: item.gastadas > 0 ? "tinta" : "blanco"))
-                                                        .padding(.horizontal, 6).padding(.vertical, 2)
-                                                        .background(Capsule().fill(Color(pigmento: item.gastadas > 0 ? "amarillo" : "rojo")))
-                                                        .overlay(Capsule().strokeBorder(Color(pigmento: "tinta"), lineWidth: 1.2)).padding(5)
-                                                }
-                                        }
-                                        .aspectRatio(1 / Tarjeta.alto, contentMode: .fit)
-                                        .contentShape(Rectangle())
-                                        .onTapGesture { quita(item.carta.lema) }
-                                        .onLongPressGesture(minimumDuration: 0.3) { withAnimation(.snappy) { lee = mostrada } }
+                                let pilas: [PilaCarta] = enMazoPorLema.flatMap { item -> [PilaCarta] in
+                                    let sanas = item.n - item.gastadas
+                                    var out: [PilaCarta] = []
+                                    if sanas > 0 {
+                                        out.append(PilaCarta(id: item.carta.lema, carta: item.carta, cantidad: sanas, gastadas: 0))
                                     }
+                                    if item.gastadas > 0 {
+                                        out.append(PilaCarta(id: item.carta.lema + "*", carta: item.carta.desgastada, cantidad: item.gastadas, gastadas: item.gastadas))
+                                    }
+                                    return out
                                 }
+                                ColumnasMazo(
+                                    pilas: pilas,
+                                    taller: taller,
+                                    anchoDisponible: min(856, g.size.width - 24 * k),
+                                    alTocar: { pila in quita(pila.carta.lema) },
+                                    alLeer: { c in withAnimation(.snappy) { lee = c } }
+                                )
                             }
                         }
 
@@ -468,13 +460,8 @@ private struct EditorMazoView: View {
 
                 // Play footer.
                 VStack(spacing: 6 * k) {
-                    HStack(spacing: 8 * k) {
-                        ForEach(Rival.Nivel.allCases, id: \.self) { n in
-                            Button { withAnimation(.snappy) { nivel = n } } label: {
-                                Rotulo(es: n.nombre, en: ["easy", "fair", "hard"][n.rawValue], glosa: glosa, letra: 14 * k).frame(width: 92 * k, height: 36 * k)
-                            }.buttonStyle(Tablilla(color: n == nivel ? "rojo" : "piedra", activa: n == nivel))
-                        }
-                    }
+                    SelectorNivelView(nivel: $nivel, taller: taller, glosa: glosa, k: k)
+                        .padding(.horizontal, 10 * k)
                     Button { alJugar(mazo, nivel) } label: {
                         Rotulo(es: "¡A jugar!", en: listo ? "Play with “\(mazo.nombre)”" : "A deck takes \(MazoGuardado.minimo) to \(MazoGuardado.maximo) cards", glosa: glosa || !listo, letra: 20 * k)
                             .frame(width: 260 * k, height: 52 * k)

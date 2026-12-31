@@ -411,28 +411,35 @@ private struct AbiertaView: View {
     private func manda() { dictador.para(); withAnimation(.snappy) { s.responde(escrito) }; foco = true }
 }
 
-/// The cards taken so far. Tap any card to read it.
+/// The cards taken so far, stacked by duplicate in mana-cost columns. Tap any stack to read it.
 private struct TomadasView: View {
     let s: Sala
     @State private var lee: Carta?
     @Environment(\.dismiss) private var cierra
     var body: some View {
         let cs = s.d.tomas.map { s.carta($0.lema) }, criaturas = cs.filter { $0.tipo == "Criatura" }.count
-        VStack(spacing: 0) {
-            HStack {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("Tus cartas · \(cs.count)").font(Letra.titulo(24))
-                    Text("\(criaturas) creatures · \(cs.count - criaturas) other spells").font(Letra.cursiva(14)).opacity(0.75)
+        let pilas = Sala.pilas(indices: Array(s.d.tomas.indices), en: s)
+        GeometryReader { g in
+            VStack(spacing: 0) {
+                HStack {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("Tus cartas · \(cs.count)").font(Letra.titulo(24))
+                        Text("\(criaturas) creatures · \(cs.count - criaturas) other spells").font(Letra.cursiva(14)).opacity(0.75)
+                    }
+                    Spacer()
+                    Button("Cierra") { cierra() }.font(Letra.titulo(16)).buttonStyle(.plain)
+                }.padding(16)
+                ScrollView {
+                    ColumnasMazo(
+                        pilas: pilas,
+                        taller: s.taller,
+                        anchoDisponible: min(920, g.size.width - 20),
+                        alTocar: { pila in withAnimation(.snappy) { lee = pila.carta } },
+                        alLeer: { c in withAnimation(.snappy) { lee = c } }
+                    )
+                    .padding(.horizontal, 10)
+                    .padding(.bottom, 24)
                 }
-                Spacer()
-                Button("Cierra") { cierra() }.font(Letra.titulo(16)).buttonStyle(.plain)
-            }.padding(16)
-            ScrollView {
-                CurvaView(cartas: cs).padding(.horizontal, 16).padding(.bottom, 12)
-                Parrilla(s: s, orden: Array(s.d.tomas.indices), toca: { i in
-                    let t = s.d.tomas[i], c = s.carta(t.lema)
-                    withAnimation(.snappy) { lee = t.gastada ? c.desgastada : c }
-                }).padding(.horizontal, 14).padding(.bottom, 24)
             }
         }
         .foregroundStyle(Color(pigmento: "blanco")).background(Marco.mesa).frame(minWidth: 360, minHeight: 480)
@@ -462,61 +469,129 @@ struct CurvaView: View {
     }
 }
 
-/// Cards taken, by color and cost.
-private struct Parrilla: View {
-    let s: Sala, orden: [Int], toca: (Int) -> Void
-    var lee: ((Carta) -> Void)?
-    var body: some View {
-        let o = orden.sorted { a, b in let x = s.carta(s.d.tomas[a].lema), y = s.carta(s.d.tomas[b].lema); return (x.colores.first?.rawValue ?? 9, x.coste.total, x.lema, a) < (y.colores.first?.rawValue ?? 9, y.coste.total, y.lema, b) }
-        LazyVGrid(columns: [GridItem(.adaptive(minimum: 104, maximum: 150), spacing: 8)], spacing: 8) {
-            ForEach(o, id: \.self) { i in
-                let t = s.d.tomas[i], c = s.carta(t.lema), mostrada = t.gastada ? c.desgastada : c
-                GeometryReader { g in Tarjeta(c: mostrada, taller: s.taller, ancho: g.size.width - 6) }
-                    .aspectRatio(1 / Tarjeta.alto, contentMode: .fit)
-                    .contentShape(Rectangle())
-                    .onTapGesture { withAnimation(.snappy) { toca(i) } }
-                    .onLongPressGesture(minimumDuration: 0.3) { lee?(mostrada) }
-            }
-        }
-    }
-}
-
-/// After the last pack: which cards go in the deck, and a match with it.
+/// After the last pack: Arena-style mana-cost columns with stacked duplicates, and a match with it.
 private struct MazoView: View {
     let s: Sala, k: CGFloat, glosa: Bool, juega: (Rival.Nivel) -> Void
-    @State private var nivel = Rival.Nivel.fácil
+    @State private var nivel = Rival.Nivel.maestro
     @State private var lee: Carta?
     @State private var guardado = false
     var body: some View {
         let dentro = s.d.mazo.sorted(), fuera = s.d.tomas.indices.filter { !s.d.mazo.contains($0) }, rotas = s.d.tomas.filter(\.gastada).count
         let enMazo = dentro.map { s.carta(s.d.tomas[$0].lema) }, criaturas = enMazo.filter { $0.tipo == "Criatura" }.count
-        VStack(spacing: 0) {
-            ScrollView {
-                VStack(spacing: 12 * k) {
-                    if s.pedidas > 0 { Text("\(s.sabidas) of \(s.pedidas) words at the first try" + (rotas > 0 ? " · \(rotas) worn" : "")).font(Letra.cursiva(16 * k)).opacity(0.85) }
-                    Rotulo(es: "En el mazo · \(dentro.count)", en: "\(criaturas) creatures · \(dentro.count - criaturas) spells · \(40 - dentro.count) lands · tap to swap, hold to read", glosa: true, letra: 20 * k)
-                    CurvaView(cartas: enMazo)
-                    Parrilla(s: s, orden: dentro, toca: s.cambia) { c in withAnimation(.snappy) { lee = c } }
-                    Rotulo(es: "Fuera · \(fuera.count)", en: "Sideboard. Tap a card to put it in.", glosa: glosa, letra: 20 * k).padding(.top, 8)
-                    Parrilla(s: s, orden: Array(fuera), toca: s.cambia) { c in withAnimation(.snappy) { lee = c } }.opacity(0.65)
-                    HStack(spacing: 10 * k) {
-                        Button {
-                            if s.taller.guardaDraftComoMazo(s.d) != nil { withAnimation(.snappy) { guardado = true } }
-                        } label: {
-                            Rotulo(es: guardado ? "Guardado" : "Guardar mazo", en: guardado ? "Saved to your decks" : "Keep in your decks", glosa: glosa, letra: 16.5 * k).padding(.horizontal, 12).frame(height: 52 * k)
-                        }.buttonStyle(Tablilla(color: guardado ? "verde" : "piedra")).disabled(guardado || !s.vale)
-                        Button { withAnimation { s.otro(); guardado = false } } label: { Rotulo(es: "Otro draft", en: "Draft again. These cards stay yours.", glosa: glosa, letra: 16.5 * k).padding(.horizontal, 12).frame(height: 52 * k) }.buttonStyle(Tablilla(color: "azul"))
-                    }.padding(.top, 10)
-                }.padding(.horizontal, 14).padding(.vertical, 8)
-            }
-            VStack(spacing: 7 * k) {
-                HStack(spacing: 8 * k) {
-                    ForEach(Rival.Nivel.allCases, id: \.self) { n in Button { withAnimation(.snappy) { nivel = n } } label: { Rotulo(es: n.nombre, en: ["easy", "fair", "hard"][n.rawValue], glosa: glosa, letra: 15 * k).frame(width: 96 * k, height: 40 * k) }.buttonStyle(Tablilla(color: n == nivel ? "rojo" : "piedra", activa: n == nivel)) }
+        let pilasDentro = Sala.pilas(indices: dentro, en: s)
+        let pilasFuera = Sala.pilas(indices: Array(fuera), en: s)
+        let tierras = repartoTierras()
+
+        GeometryReader { g in
+            let ancho = min(920, g.size.width - 16)
+            VStack(spacing: 0) {
+                ScrollView {
+                    VStack(spacing: 12 * k) {
+                        if s.pedidas > 0 {
+                            Text("\(s.sabidas) of \(s.pedidas) words at the first try" + (rotas > 0 ? " · \(rotas) worn" : ""))
+                                .font(Letra.cursiva(15.5 * k)).opacity(0.85)
+                        }
+                        VStack(spacing: 4 * k) {
+                            HStack(spacing: 8 * k) {
+                                Text("En el mazo · \(dentro.count)").font(Letra.titulo(20 * k))
+                                Spacer(minLength: 4)
+                                if !tierras.isEmpty {
+                                    HStack(spacing: 6 * k) {
+                                        ForEach(tierras, id: \.mana) { x in
+                                            HStack(spacing: 2.5) { SimboloView(x.mana, 17 * k); Text("\(x.n)").font(Letra.titulo(14 * k)) }
+                                        }
+                                    }
+                                }
+                            }
+                            Text("\(criaturas) creatures · \(dentro.count - criaturas) spells · \(40 - dentro.count) lands · tap to swap, hold to read")
+                                .font(Letra.cursiva(13 * k)).opacity(0.78).frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .frame(maxWidth: ancho)
+
+                        ColumnasMazo(
+                            pilas: pilasDentro,
+                            taller: s.taller,
+                            anchoDisponible: ancho,
+                            alTocar: { pila in
+                                if let i = dentro.last(where: { s.d.tomas[$0].clave == pila.id }) { s.cambia(i) }
+                            },
+                            alLeer: { c in withAnimation(.snappy) { lee = c } }
+                        )
+
+                        VStack(spacing: 4 * k) {
+                            HStack {
+                                Text("Fuera · \(fuera.count)").font(Letra.titulo(19 * k))
+                                Spacer()
+                                Text("Sideboard · tap to add").font(Letra.cursiva(13 * k)).opacity(0.72)
+                            }
+                        }
+                        .frame(maxWidth: ancho).padding(.top, 6)
+
+                        ColumnasMazo(
+                            pilas: pilasFuera,
+                            taller: s.taller,
+                            anchoDisponible: ancho,
+                            alTocar: { pila in
+                                if let i = fuera.first(where: { s.d.tomas[$0].clave == pila.id }) { s.cambia(i) }
+                            },
+                            alLeer: { c in withAnimation(.snappy) { lee = c } },
+                            tenue: true
+                        )
+
+                        HStack(spacing: 10 * k) {
+                            Button {
+                                if s.taller.guardaDraftComoMazo(s.d) != nil { withAnimation(.snappy) { guardado = true } }
+                            } label: {
+                                Rotulo(es: guardado ? "Guardado" : "Guardar mazo", en: guardado ? "Saved to your decks" : "Keep in your decks", glosa: glosa, letra: 16 * k).padding(.horizontal, 12).frame(height: 50 * k)
+                            }.buttonStyle(Tablilla(color: guardado ? "verde" : "piedra")).disabled(guardado || !s.vale)
+                            Button { withAnimation { s.otro(); guardado = false } } label: {
+                                Rotulo(es: "Otro draft", en: "Draft again. These cards stay yours.", glosa: glosa, letra: 16 * k).padding(.horizontal, 12).frame(height: 50 * k)
+                            }.buttonStyle(Tablilla(color: "azul"))
+                        }.padding(.top, 8)
+                    }
+                    .padding(.horizontal, 8).padding(.vertical, 8).frame(maxWidth: .infinity)
                 }
-                Button { juega(nivel) } label: { Rotulo(es: "¡A jugar!", en: s.vale ? "Against one of the other seven" : "A deck takes 22 to 25 cards", glosa: glosa || !s.vale, letra: 22 * k).frame(width: 260 * k, height: 56 * k) }.buttonStyle(Tablilla(color: s.vale ? "rojo" : "piedra")).disabled(!s.vale)
-            }.padding(.vertical, 8 * k).frame(maxWidth: .infinity).background(Marco.mesa)
+                VStack(spacing: 7 * k) {
+                    SelectorNivelView(nivel: $nivel, taller: s.taller, glosa: glosa, k: k)
+                        .padding(.horizontal, 10 * k)
+                    Button { juega(nivel) } label: {
+                        Rotulo(es: "¡A jugar!", en: s.vale ? "Against one of the other seven" : "A deck takes 22 to 25 cards", glosa: glosa || !s.vale, letra: 21 * k)
+                            .frame(width: 260 * k, height: 54 * k)
+                    }.buttonStyle(Tablilla(color: s.vale ? "rojo" : "piedra")).disabled(!s.vale)
+                }.padding(.vertical, 8 * k).frame(maxWidth: .infinity).background(Marco.mesa)
+            }
         }
         .overlay { if let c = lee { LecturaView(c: c, taller: s.taller) { withAnimation(.snappy) { lee = nil } } } }
-        .onAppear { nivel = InicioView.sugiere(s.taller.diario.partidas) }
+        .onAppear { nivel = s.taller.nivelRival }
+    }
+
+    /// Automatic land split by mana color for the current drafted deck.
+    private func repartoTierras() -> [(mana: Mana, n: Int)] {
+        let mio = s.d.mio(s.cat)
+        var cuenta = [Int](repeating: 0, count: 5)
+        for k in mio.cartas {
+            guard let i = s.cat.indice[k], s.cat[i].tipo == .Lugar, let d = s.cat[i].da, d < 5 else { continue }
+            cuenta[d] += 1
+        }
+        return Mana.allCases.compactMap { m in cuenta[m.rawValue] > 0 ? (m, cuenta[m.rawValue]) : nil }
+    }
+}
+
+private extension Sala {
+    /// Groups drafted picks by card key (`lema` vs `lema*`) into stacked piles for Arena-style mana columns.
+    static func pilas(indices: [Int], en s: Sala) -> [PilaCarta] {
+        var cuenta: [String: (carta: Carta, n: Int, gastada: Bool)] = [:]
+        for i in indices {
+            let t = s.d.tomas[i], c = s.carta(t.lema)
+            let mostrada = t.gastada ? c.desgastada : c
+            if var cur = cuenta[t.clave] {
+                cur.n += 1; cuenta[t.clave] = cur
+            } else {
+                cuenta[t.clave] = (mostrada, 1, t.gastada)
+            }
+        }
+        return cuenta.map { clave, v in
+            PilaCarta(id: clave, carta: v.carta, cantidad: v.n, gastadas: v.gastada ? v.n : 0)
+        }
     }
 }

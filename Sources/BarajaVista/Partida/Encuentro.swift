@@ -107,13 +107,16 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
     public convenience init(_ taller: Taller, mios: [Mana], nivel: Rival.Nivel, semilla: UInt64 = .random(in: 1...(.max / 4)), ritmo: Double = 1, mazos fijos: [[String]?] = [nil, nil]) {
         let cat = try! Catalogo(taller.coleccion!.cartas), s = Simulacion(cat)
         let otros = Mana.allCases.filter { !mios.contains($0) }, fuera = Int(semilla % 3), suyos = otros.indices.filter { $0 != fuera }.map { otros[$0] }
-        let mazos = [s.mazo(mios[0], mios[1], semilla: semilla), s.mazo(suyos[0], suyos[1], semilla: semilla &+ 77)]
+        let rivalMazo = nivel == .maestro ? s.mazoFuerte(suyos[0], suyos[1], medidas: taller.medidas, semilla: semilla &+ 77) : s.mazo(suyos[0], suyos[1], semilla: semilla &+ 77)
+        let mazos = [s.mazo(mios[0], mios[1], semilla: semilla), rivalMazo]
         let a = Apunte(mios: mios, suyos: suyos, nivel: nivel, mazos: zip(fijos, mazos).map { $0 ?? $1.map { cat[$0].carta.lema } }, empieza: Int(semilla / 3 % 2), semilla: semilla, version: Self.version(taller.coleccion!))
         self.init(taller, cat, a, ritmo: ritmo)
     }
     /// A match with the deck drafted, against one of the other seven at the table.
     public convenience init(_ taller: Taller, draft d: Draft, nivel: Rival.Nivel, semilla: UInt64 = .random(in: 1...(.max / 4)), ritmo: Double = 1) {
-        let col = taller.coleccion!, sanas = try! Catalogo(col.cartas), mio = d.mio(sanas), suyo = d.suyo(Int(semilla % 7), sanas, col.medidas), mazos = [mio.cartas, suyo.cartas]
+        let col = taller.coleccion!, sanas = try! Catalogo(col.cartas), mio = d.mio(sanas)
+        let suyo = nivel == .maestro ? d.suyoFuerte(semilla, sanas, col.medidas) : d.suyo(Int(semilla % 7), sanas, col.medidas)
+        let mazos = [mio.cartas, suyo.cartas]
         let a = Apunte(mios: mio.colores, suyos: suyo.colores, nivel: nivel, mazos: mazos, empieza: Int(semilla / 7 % 2), semilla: semilla, version: Self.version(col), draftSemilla: d.semilla)
         self.init(taller, try! Catalogo(col.cartas, mazos: mazos), a, ritmo: ritmo)
     }
@@ -122,7 +125,9 @@ struct Dificil: Identifiable { let id: Int, frase: String, en: String, dijo: [St
         let col = taller.coleccion!, sanas = try! Catalogo(col.cartas), mio = mazo.construido(sanas, coleccion: taller.diario.coleccion, semilla: semilla)
         let otros = Mana.allCases.filter { !mio.colores.contains($0) }, fuera = Int(semilla % UInt64(max(1, otros.count)))
         let suyos = otros.count >= 2 ? Array(otros.indices.filter { $0 != fuera }.prefix(2).map { otros[$0] }) : Array(Mana.allCases.prefix(2))
-        let suyo = Simulacion(sanas).mazo(suyos[0], suyos[1], semilla: semilla &+ 77).map { sanas[$0].carta.lema }
+        let sim = Simulacion(sanas)
+        let suyoIds = nivel == .maestro ? sim.mazoFuerte(suyos[0], suyos[1], medidas: col.medidas, semilla: semilla &+ 77) : sim.mazo(suyos[0], suyos[1], semilla: semilla &+ 77)
+        let suyo = suyoIds.map { sanas[$0].carta.lema }
         let mazos = [mio.cartas, suyo]
         let a = Apunte(mios: mio.colores, suyos: suyos, nivel: nivel, mazos: mazos, empieza: Int(semilla / 3 % 2), semilla: semilla, version: Self.version(col), mazoId: mazo.id)
         self.init(taller, try! Catalogo(col.cartas, mazos: mazos), a, ritmo: ritmo)

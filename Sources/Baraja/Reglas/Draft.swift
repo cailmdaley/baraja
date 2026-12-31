@@ -139,15 +139,37 @@ public struct Draft: Codable, Sendable {
     // MARK: decks
 
     public static let palabras = 23, lugares = 17
-    /// The best two colors and twenty-three cards of them, fourteen or more of them creatures if there are.
+    /// The best two colors and twenty-three cards of them, fourteen or more of them creatures if there are,
+    /// with a gentle mana-curve adjustment so early drops aren't crowded out by heavy spells.
     static func elige(_ l: [String], _ cat: Catalogo, _ medidas: [String: Double], _ gastadas: [Bool]? = nil) -> Set<Int> {
         let v = l.indices.map { valor(l[$0], medidas) - (gastadas?[$0] == true ? 2 : 0) }
+        let costes = l.indices.map { cat[cat.indice[l[$0]]!].coste.total + (gastadas?[$0] == true ? 1 : 0) }
+        // Target curve across 23 spells: ~3 one-drops, ~6 two-drops, ~6 three-drops, ~4 four-drops, ~4 five+.
+        let metaCurva = [0, 3, 6, 6, 4, 4]
         var mejor: (nota: Double, cartas: [Int]) = (-.infinity, [])
         for a in 0..<5 { for b in a + 1..<5 {
             let m = UInt8(1 << a | 1 << b), orden = l.indices.filter { cat[cat.indice[l[$0]]!].colores & ~m == 0 }.sorted { v[$0] > v[$1] }
             let c = orden.filter { cat[cat.indice[l[$0]]!].tipo == .Criatura }
-            var r = Array(c.prefix(14)); r += orden.filter { !r.contains($0) }.prefix(palabras - r.count)
-            let nota = r.map { v[$0] }.reduce(0, +) - 6 * Double(palabras - r.count)
+            var r = Array(c.prefix(14))
+            var queda = orden.filter { !r.contains($0) }
+            // Fill remaining slots balancing card strength with curve gaps.
+            while r.count < palabras, !queda.isEmpty {
+                var cubos = [Int](repeating: 0, count: 6)
+                for i in r { cubos[min(5, max(1, costes[i]))] += 1 }
+                let mejorK = queda.indices.max { x, y in
+                    func punt(_ idx: Int) -> Double {
+                        let mv = min(5, max(1, costes[idx]))
+                        let falta = cubos[mv] < metaCurva[mv] ? (mv <= 2 ? 1.1 : 0.5) : (mv >= 5 ? -1.0 : -0.3)
+                        return v[idx] + falta
+                    }
+                    return punt(queda[x]) < punt(queda[y])
+                }!
+                r.append(queda.remove(at: mejorK))
+            }
+            var cubos = [Int](repeating: 0, count: 6)
+            for i in r { cubos[min(5, max(1, costes[i]))] += 1 }
+            let curvaPen = Double(max(0, 6 - (cubos[1] + cubos[2]))) * 0.9 + Double(max(0, cubos[5] - 5)) * 1.1
+            let nota = r.map { v[$0] }.reduce(0, +) - 6 * Double(palabras - r.count) - curvaPen
             if nota > mejor.nota { mejor = (nota, r) }
         } }
         // Too few of any two colors: the best of the rest make up the number.
@@ -181,5 +203,16 @@ public struct Draft: Codable, Sendable {
         let l = Self.elige(suyas[j], cat, medidas).sorted().map { suyas[j][$0] }
         var z = Azar(s: semilla &+ 50 &+ UInt64(j))
         return (l + Self.lugares(para: l, 40 - l.count, cat, &z), Self.colores(l, cat))
+    }
+    /// One of the strongest drafted decks at the table (top 3 seats by simulated card strength), for `maestro` matches.
+    public func suyoFuerte(_ semillaElegir: UInt64, _ cat: Catalogo, _ medidas: [String: Double]) -> (cartas: [String], colores: [Mana]) {
+        let clasificados = (0..<Self.sillas - 1).map { j -> (Int, Double) in
+            let elegidas = Self.elige(suyas[j], cat, medidas)
+            let nota = elegidas.reduce(0.0) { $0 + Self.valor(suyas[j][$1], medidas) }
+            return (j, nota)
+        }.sorted { $0.1 > $1.1 }
+        let top = Array(clasificados.prefix(3))
+        let seat = top[Int(semillaElegir % UInt64(top.count))].0
+        return suyo(seat, cat, medidas)
     }
 }

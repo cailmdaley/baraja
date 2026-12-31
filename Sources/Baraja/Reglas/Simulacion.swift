@@ -30,6 +30,53 @@ public struct Simulacion: Sendable {
     }
     /// A deck of two colors, for a match someone is going to play.
     public func mazo(_ a: Mana, _ b: Mana, semilla: UInt64) -> [Int] { var azar = Azar(s: semilla); return mazo(a.rawValue, b.rawValue, &azar).cartas }
+    /// A tuned, curve-balanced 40-card deck (respecting the 4-copy limit) for `maestro` rivals in constructed/quick play.
+    public func mazoFuerte(_ a: Mana, _ b: Mana, medidas: [String: Double], semilla: UInt64) -> [Int] {
+        var azar = Azar(s: semilla)
+        let m = UInt8(1 << a.rawValue | 1 << b.rawValue)
+        let pool = cat.fichas.indices.filter {
+            let f = cat[$0]
+            return f.carta.ficha != true && f.carta.gastada != true && f.tipo != .Lugar && f.tipo != .Gramática && f.colores & ~m == 0
+        }
+        guard !pool.isEmpty else { return mazo(a, b, semilla: semilla) }
+        var copias: [Int: Int] = [:]
+        var r: [Int] = []
+        // Target 15 creatures + 8 spells with a crisp 1..5+ mana curve.
+        let plan: [(criatura: Bool, mvMin: Int, mvMax: Int, n: Int)] = [
+            (true, 1, 1, 3), (true, 2, 2, 5), (true, 3, 3, 4), (true, 4, 4, 2), (true, 5, 9, 1),
+            (false, 1, 2, 4), (false, 3, 9, 4)
+        ]
+        func elige(_ lista: [Int]) -> Int? {
+            let legales = lista.filter { (copias[$0] ?? 0) < 4 }
+            guard !legales.isEmpty else { return nil }
+            let orden = legales.sorted { (medidas[cat[$0].carta.lema] ?? 0) > (medidas[cat[$1].carta.lema] ?? 0) }
+            let top = Array(orden.prefix(max(3, min(7, orden.count))))
+            let weights = top.map { idx -> Double in
+                let iwd = max(-1.0, medidas[cat[idx].carta.lema] ?? 0)
+                return exp((iwd + 2.0) * 0.25)
+            }
+            let sum = weights.reduce(0, +)
+            var x = Double.random(in: 0..<sum, using: &azar)
+            for (k, w) in weights.enumerated() { x -= w; if x <= 0 { return top[k] } }
+            return top.first
+        }
+        for paso in plan {
+            let exacto = pool.filter { (cat[$0].tipo == .Criatura) == paso.criatura && (paso.mvMin...paso.mvMax).contains(cat[$0].coste.total) }
+            let respaldo = pool.filter { (cat[$0].tipo == .Criatura) == paso.criatura }
+            for _ in 0..<paso.n {
+                if let c = elige(exacto) ?? elige(respaldo) ?? elige(pool) {
+                    copias[c, default: 0] += 1; r.append(c)
+                }
+            }
+        }
+        while r.count < 23, let c = elige(pool) { copias[c, default: 0] += 1; r.append(c) }
+        var pide = [Int](repeating: 0, count: 5)
+        for i in r { for k in 0..<5 { pide[k] += Int(cat[i].coste.v[k]) } }
+        let deA = min(10, max(7, Int((17 * Double(pide[a.rawValue]) / Double(max(1, pide[a.rawValue] + pide[b.rawValue]))).rounded())))
+        func lugares(_ d: Int) -> [Int] { cat.fichas.indices.filter { cat[$0].tipo == .Lugar && cat[$0].da == d } }
+        for k in 0..<17 { r.append(lugares(k < deA ? a.rawValue : b.rawValue).randomElement(using: &azar)!) }
+        return r
+    }
     private func mazo(_ a: Int, _ b: Int, _ azar: inout Azar) -> (cartas: [Int], colores: Int) {
         let m = UInt8(1 << a | 1 << b)
         let peso = [10.0, 3, 1, 0.3]

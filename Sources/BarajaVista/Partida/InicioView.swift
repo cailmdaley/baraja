@@ -1,6 +1,29 @@
 import Baraja
 import SwiftUI
 
+/// Shared 4-tier difficulty selector that fits cleanly on iPhone and Mac and remembers the player's choice.
+struct SelectorNivelView: View {
+    @Binding var nivel: Rival.Nivel
+    let taller: Taller
+    var glosa: Bool = true
+    var k: CGFloat = 1
+    var body: some View {
+        HStack(spacing: 6 * k) {
+            ForEach(Rival.Nivel.allCases, id: \.self) { n in
+                Button {
+                    withAnimation(.snappy) { nivel = n; taller.nivelRival = n }
+                } label: {
+                    Rotulo(es: n.nombre, en: n.en, glosa: glosa, letra: 13.5 * k)
+                        .lineLimit(1).minimumScaleFactor(0.75)
+                        .frame(maxWidth: .infinity, minHeight: 40 * k)
+                }
+                .buttonStyle(Tablilla(color: n == nivel ? "rojo" : "piedra", activa: n == nivel))
+            }
+        }
+        .frame(maxWidth: 460 * k)
+    }
+}
+
 /// Before a match: two colors, and how hard a rival.
 struct InicioView: View {
     let taller: Taller, sal: (() -> Void)?, empieza: (Encuentro) -> Void
@@ -11,12 +34,12 @@ struct InicioView: View {
         self.taller = taller; self.sal = sal; self.empieza = empieza
         let r = taller.diario.partidas
         _mios = State(initialValue: r.last?.mios ?? [])
-        _nivel = State(initialValue: Self.sugiere(r)); _guardada = State(initialValue: taller.diario.apunte != nil)
+        _nivel = State(initialValue: taller.nivelRival); _guardada = State(initialValue: taller.diario.apunte != nil)
     }
     /// The level of the last match, or the next one after winning two in a row at it.
     static func sugiere(_ r: [Resultado]) -> Rival.Nivel {
         guard let u = r.last else { return .fácil }
-        let dos = r.suffix(2); return dos.count == 2 && dos.allSatisfy { $0.gana && $0.nivel == u.nivel } ? Rival.Nivel(rawValue: u.nivel.rawValue + 1) ?? .difícil : u.nivel
+        let dos = r.suffix(2); return dos.count == 2 && dos.allSatisfy { $0.gana && $0.nivel == u.nivel } ? Rival.Nivel(rawValue: u.nivel.rawValue + 1) ?? .maestro : u.nivel
     }
     var body: some View {
         let validos = taller.mazosGuardados.filter { m in m.vale && m.claves(coleccion: taller.coleccionJugador).count == m.cartas.count }
@@ -27,11 +50,8 @@ struct InicioView: View {
                 VStack(spacing: 22 * k) {
                     VStack(spacing: 2) {
                         Text("Una partida").font(Letra.titulo(44 * k))
-                        HStack(spacing: 8 * k) {
-                            ForEach(Rival.Nivel.allCases, id: \.self) { n in
-                                Button { withAnimation(.snappy) { nivel = n } } label: { Rotulo(es: n.nombre, en: ["easy", "fair", "hard"][n.rawValue], glosa: true, letra: 16 * k).frame(width: 102 * k, height: 46 * k) }.buttonStyle(Tablilla(color: n == nivel ? "rojo" : "piedra", activa: n == nivel))
-                            }
-                        }.padding(.top, 8 * k)
+                        SelectorNivelView(nivel: $nivel, taller: taller, glosa: true, k: k)
+                            .padding(.horizontal, 12 * k).padding(.top, 8 * k)
                     }
                     if guardada {
                         Button { if let e = Encuentro(retoma: taller) { empieza(e) } else { guardada = false } } label: { Rotulo(es: "Sigue la de antes", en: "Go on with the last match", glosa: true, letra: 18 * k).frame(width: 260 * k, height: 52 * k) }.buttonStyle(Tablilla(color: "verde"))

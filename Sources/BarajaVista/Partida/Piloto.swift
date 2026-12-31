@@ -79,7 +79,8 @@ import SwiftUI
     var g = 0; var q: [String] = []
     for k in 0..<n {
         let m = [Mana(rawValue: k % 5)!, Mana(rawValue: (k + 1 + k / 5 % 4) % 5)!]
-        let e = Encuentro(t, mios: m, nivel: Rival.Nivel(rawValue: k % 3)!, semilla: UInt64(k * 7 + 1), ritmo: 0)
+        let niveles = Rival.Nivel.allCases
+        let e = Encuentro(t, mios: m, nivel: niveles[k % niveles.count], semilla: UInt64(k * 7 + 1), ritmo: 0)
         e.deMemoria = deMemoria && k % 2 == 0
         e.queja = { q.append("match \(k): \($0)") }
         e.empieza()
@@ -228,7 +229,8 @@ public extension Taller {
         let sim = Simulacion(cat)
         for i in 0..<10 {
             let gana = i % 3 != 1
-            let nivel = Rival.Nivel(rawValue: i % 3)!
+            let niveles = Rival.Nivel.allCases
+            let nivel = niveles[i % niveles.count]
             let cuando = base.addingTimeInterval(Double(i) * 36000 + 3600)
             let deckSpells: [String]
             let colores: [Mana]
