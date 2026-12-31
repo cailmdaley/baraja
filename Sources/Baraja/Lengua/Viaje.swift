@@ -23,7 +23,7 @@ extension Lengua {
     /// Places where the other's errand would make sense too.
     private static let parecidos: [Set<String>] = [["mar", "playa"], ["campo", "bosque"], ["cueva", "bosque"], ["iglesia", "pueblo"], ["cocina", "baño"]]
 
-    private static func del(_ c: Carta) -> Pieza {
+    static func del(_ c: Carta) -> Pieza {
         let f = femenino(c), n = nombre(c)
         return Pieza(f ? "de la" : "del", ["del", "de la"], Prueba(clase: .contracción, carta: "de", por: n, fem: f, notas: f ? ["del": "*Del* is *de* + *el*, and *\(n)* is feminine."] : ["de la": "*\(n.capitalized)* is masculine, and *de* + *el* runs together: *del*, like French *du*."]))
     }

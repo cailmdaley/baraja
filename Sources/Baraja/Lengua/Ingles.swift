@@ -11,7 +11,10 @@ extension Lengua {
     }
     private static let plurales = ["man": "men", "woman": "women", "thief": "thieves", "she-wolf": "she-wolves", "fish": "fish", "baby": "babies", "volcano": "volcanoes"]
     static func plural(_ s: String) -> String { plurales[s] ?? (s.hasSuffix("ch") || s.hasSuffix("s") ? s + "es" : s + "s") }
-    private static func a(_ s: String) -> String { ("aeiou".contains(s.first!) ? "an " : "a ") + s }
+    static func a(_ s: String) -> String {
+        let low = s.folding(options: .diacriticInsensitive, locale: nil).lowercased()
+        return ("aeiou".contains(low.first ?? "x") ? "an " : "a ") + s
+    }
     /// People and spirits are "he" and "she"; animals and trees are "it".
     private static func caso(_ c: Carta) -> (sujeto: String, objeto: String, suyo: String) {
         guard c.subtipo == "persona" || c.subtipo == "espíritu", c.lema != "criatura" else { return ("it", "it", "its") }

@@ -175,6 +175,74 @@ private func en(_ p: Partida, _ f: Frase) -> String { Lengua.english(p.dicha(f, 
     print("maestro vs difícil (30 mirrored): \(ganaM)/\(total)")
     #expect(total == 30 && ganaM >= 16)
 }
+@Test func artifactsStayOnBoardAndCrownMoves() {
+    var p = mesa(["perro"], ["loba"], mano: ["pan", "llave", "espejo", "corona"])
+    let perro = p.criaturas(0)[0].id
+    // Cast pan: gains 3 life, draws 1, AND stays on the battlefield.
+    p.haz(.decir(frase(p, "pan")))
+    #expect(p.jugadores[0].vida == 23 && p.mesa.contains { cat[$0.carta].carta.lema == "pan" && $0.de == 0 })
+    // Cast llave: makes perro unblockable, draws 1, AND stays on the battlefield.
+    p.haz(.decir(frase(p, "llave", objeto: "perro")))
+    #expect(p.cuerpo(p.mesa[p.indice(perro)!]).r.contains(.escurre) && p.mesa.contains { cat[$0.carta].carta.lema == "llave" && $0.de == 0 })
+    // Cast espejo: creates copy token AND stays on the battlefield.
+    p.haz(.decir(frase(p, "espejo", objeto: "perro")))
+    #expect(p.criaturas(0).count == 2 && p.mesa.contains { cat[$0.carta].carta.lema == "espejo" && $0.de == 0 })
+    // Cast corona: enters on player 0's board; when rival hits player 0, corona moves to player 1's board.
+    p.haz(.decir(frase(p, "corona")))
+    #expect(p.corona == 0 && p.mesa.contains { cat[$0.carta].carta.lema == "corona" && $0.de == 0 })
+    let loba = p.criaturas(1)[0].id
+    p.hiere(.jugador(0), 2, por: loba)
+    #expect(p.corona == 1 && p.mesa.contains { cat[$0.carta].carta.lema == "corona" && $0.de == 1 })
+}
+@Test func noPriorityHoldWithoutOpenManaAndNoDoubleLand() {
+    var p = mesa(["perro"], ["loba"], mano: ["fuerte", "no", "fuego", "adiós", "araña", "campo", "bosque"])
+    // Playing a second land in the same turn is rejected by the rules engine.
+    p.jugadores[0].lugares = []
+    let iCampo = p.jugadores[0].mano.firstIndex(of: cat.indice["campo"]!)!
+    p.haz(.ir(iCampo))
+    #expect(p.jugadores[0].lugares.count == 1 && p.jugadores[0].haIdo)
+    let iBosque = p.jugadores[0].mano.firstIndex(of: cat.indice["bosque"]!)!
+    p.haz(.ir(iBosque))
+    #expect(p.jugadores[0].lugares.count == 1, "second land drop in one turn must be ignored")
+    // With all lands tapped and zero ink, player 0 can never respond in any priority window.
+    p.jugadores[0].lugares[0].girado = true
+    p.jugadores[0].tinta = 0
+    for paso in [Partida.Paso.principal, .ataque, .bloqueo, .final] {
+        #expect(!p.puedeResponder(0, en: paso))
+    }
+    p.pila.append(Dicha(id: 99, de: 1, carta: cat.indice["loba"]!))
+    for paso in [Partida.Paso.principal, .ataque, .bloqueo, .final] {
+        #expect(!p.puedeResponder(0, en: paso))
+    }
+}
+@Test func creatureArrivalsAreVariedAndGrammatical() {
+    var p = mesa(["perro", "loba"], ["caballero"], mano: [])
+    p.jugadores[0].lugares = [Lugar(carta: cat.indice["bosque"]!), Lugar(carta: cat.indice["playa"]!), Lugar(carta: cat.indice["campo"]!)]
+    let criaturas = col.cartas.filter { $0.tipo == "Criatura" && $0.ficha != true }
+    for c in criaturas {
+        for entrada in Lengua.Entrada.allCases {
+            if c.subtipo == "planta", [.llamo, .saleDe, .espera, .conOtra, .dosJuntas].contains(entrada) { continue }
+            let v = Lengua.llegada(c, p, 0, entrada, copias: 1, lugar: col.cartas.first { $0.lema == "bosque" }!, comp: p.criaturas(0).first { cat[$0.carta].carta.lema != c.lema } ?? p.criaturas(0)[0])
+            #expect(!v.en.isEmpty && v.piezas.contains { $0.prueba != nil }, "\(c.lema) \(entrada)")
+            for x in v.piezas where x.prueba != nil {
+                #expect(x.opciones.contains(x.texto) && Set(x.opciones).count == x.opciones.count, "\(c.lema) \(entrada): \(x.texto)")
+                for o in x.opciones where o != x.texto {
+                    #expect(!Lengua.explica(x, dijo: o).isEmpty, "missing hint for \(c.lema) \(entrada) \(o)")
+                }
+            }
+        }
+    }
+    let loba = col.cartas.first { $0.lema == "loba" }!
+    var ultima: Lengua.Entrada? = nil
+    var vistas = Set<Lengua.Entrada>()
+    for s in 1...40 {
+        let v = Lengua.llegada(loba, p, 0, menos: ultima, semilla: UInt64(s * 13))
+        #expect(v.entrada != ultima)
+        ultima = v.entrada
+        vistas.insert(v.entrada)
+    }
+    #expect(vistas.count >= 10, "expected >= 10 distinct arrival templates for loba, got \(vistas)")
+}
 @Test func byHeart() {
     let p = mesa(["perro", "loba"], ["murciélago"], mano: ["morder", "caballo"])
     let ps = Lengua.piezas(p.dicha(frase(p, "morder", sujetos: ["perro", "loba"], objeto: "murciélago"), 0), p)

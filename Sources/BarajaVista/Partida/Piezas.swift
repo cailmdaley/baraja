@@ -135,7 +135,7 @@ struct CosaView: View {
         .offset(e.efectos.empuje[c.id] ?? (e.p.ataque.contains(c.id) || e.atacan.contains(c.id) ? CGSize(width: 0, height: c.de == 0 ? -7 : 7) : .zero))
         .zIndex(e.efectos.enElAire.contains(c.id) ? 10 : 0)
         .animation(.spring(duration: 0.3), value: e.atacan).animation(.spring(duration: 0.3), value: c.girada)
-        .accessibilityElement(children: .ignore).accessibilityLabel("\(k.titulo) \(p)/\(t)").accessibilityAddTraits(.isButton)
+        .accessibilityElement(children: .ignore).accessibilityLabel(es ? "\(k.titulo) \(p)/\(t)" : k.titulo).accessibilityAddTraits(.isButton)
     }
     /// Green above what the card says, red below.
     private func tono(_ n: Int, _ base: Int) -> Color { n > base ? Color(red: 0.05, green: 0.36, blue: 0.16) : Color(pigmento: n < base ? "rojo" : "tinta") }
@@ -232,12 +232,13 @@ struct LugaresView: View {
     }
 }
 
-/// A player: life, cards and ink.
+/// A player: life, deck, tappable graveyard, emblems, and ink.
 struct JugadorView: View {
     let e: Encuentro, j: Int, k: CGFloat
+    var tocaTumba: (() -> Void)? = nil
     var body: some View {
         let g = e.p.jugadores[j]
-        HStack(spacing: 8 * k) {
+        HStack(spacing: 7 * k) {
             ZStack {
                 Circle().fill(Color(pigmento: "amarillo")); Circle().fill(Color(pigmento: "rojo")).padding(4 * k); Circle().strokeBorder(Color(pigmento: "tinta"), lineWidth: 2.2)
                 Text("\(g.vida)").font(Letra.titulo(20 * k)).foregroundStyle(Color(pigmento: "blanco")).contentTransition(.numericText())
@@ -246,10 +247,20 @@ struct JugadorView: View {
             .overlay { if e.vivas.contains(.jugador(j)) { Perlas(color: Color(pigmento: "amarillo"), r: 2, radio: 30 * k).padding(-5) } else if e.borrador?.objeto == .jugador(j) { Circle().strokeBorder(Color(pigmento: "amarillo"), lineWidth: 4).padding(-5) } }
             .overlay { Señal { $0.mesa.contains(.jugador(j)) } }
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("mesa")) } action: { e.efectos.marcos[.jugador(j)] = $0 }
+            .contentShape(Circle()).onTapGesture { if j == 1 { e.tocaRival() } }
             HStack(spacing: 5 * k) {
                 if j == 1 { cuenta(g.mano.count, "rectangle.portrait.on.rectangle.portrait.fill") }
                 cuenta(g.mazo.count, "square.stack.3d.up.fill")
-                if e.p.corona == j { medalla("corona") }
+                Button { tocaTumba?() } label: {
+                    HStack(spacing: 2.5 * k) {
+                        Lapida().fill(Color(pigmento: "blanco").opacity(g.tumba.isEmpty ? 0.45 : 0.9)).frame(width: 9.5 * k, height: 11 * k)
+                        Text("\(g.tumba.count)").font(Letra.titulo(13 * k)).contentTransition(.numericText())
+                    }
+                    .foregroundStyle(Color(pigmento: "blanco").opacity(g.tumba.isEmpty ? 0.45 : 0.92))
+                    .padding(.horizontal, 5 * k).padding(.vertical, 3 * k)
+                    .background(RoundedRectangle(cornerRadius: 5 * k).fill(Color.black.opacity(g.tumba.isEmpty ? 0.14 : 0.34)))
+                    .overlay(RoundedRectangle(cornerRadius: 5 * k).strokeBorder(Color(pigmento: "blanco").opacity(g.tumba.isEmpty ? 0.12 : 0.28), lineWidth: 1))
+                }.buttonStyle(.plain).disabled(g.tumba.isEmpty).accessibilityLabel(j == 0 ? "Tu cementerio, \(g.tumba.count) cartas" : "Cementerio rival, \(g.tumba.count) cartas")
                 if e.p.siesta == j { medalla("siesta") }
                 ForEach(0..<g.tinta, id: \.self) { _ in Gota().fill(Color(pigmento: "celeste")).overlay(Gota().stroke(Color(pigmento: "tinta"), lineWidth: 1.5)).frame(width: 12 * k, height: 17 * k) }
             }
@@ -258,6 +269,19 @@ struct JugadorView: View {
     private func cuenta(_ n: Int, _ s: String) -> some View { HStack(spacing: 2) { Image(systemName: s).font(.system(size: 9.5 * k)); Text("\(n)").font(Letra.titulo(13 * k)) }.foregroundStyle(Color(pigmento: "blanco").opacity(0.85)) }
     private func medalla(_ l: String) -> some View {
         Cuadro(c: e.carta(e.cat.indice[l]!), taller: e.taller).frame(width: 24 * k, height: 18 * k).clipShape(RoundedRectangle(cornerRadius: 3)).overlay(RoundedRectangle(cornerRadius: 3).strokeBorder(Color(pigmento: "tinta"), lineWidth: 1.2))
+    }
+}
+/// A tiny tombstone arch for the graveyard pile.
+struct Lapida: Shape {
+    func path(in r: CGRect) -> Path {
+        Path { p in
+            let rad = r.width / 2
+            p.move(to: CGPoint(x: r.minX, y: r.maxY))
+            p.addLine(to: CGPoint(x: r.minX, y: r.minY + rad))
+            p.addArc(center: CGPoint(x: r.midX, y: r.minY + rad), radius: rad, startAngle: .degrees(180), endAngle: .degrees(0), clockwise: false)
+            p.addLine(to: CGPoint(x: r.maxX, y: r.maxY))
+            p.closeSubpath()
+        }
     }
 }
 /// A drop of ink.

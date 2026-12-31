@@ -12,8 +12,8 @@
  "en": "mirror",
  "coste": "4",
  "regla": {
-  "es": "Crea una ficha que es una copia de la criatura objetivo.",
-  "en": "Create a token that’s a copy of target creature."
+  "es": "Al entrar, crea una ficha que es una copia de la criatura objetivo.",
+  "en": "When this enters, create a token that’s a copy of target creature."
  },
  "sabor": {
   "es": "Los héroes clásicos reflejados en los espejos cóncavos dan el Esperpento.",

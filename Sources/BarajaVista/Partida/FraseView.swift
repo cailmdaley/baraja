@@ -7,6 +7,7 @@ struct FraseView: View {
     let e: Encuentro, k: CGFloat
     /// A waiting sentence being read again.
     @Binding var mira: Habla?
+    @Binding var lee: Carta?
 
     private var mostrandoPila: Bool { mira == nil && e.habla == nil && e.pregunta == nil && !e.p.pila.isEmpty && (e.ejercicio == nil && e.borrador == nil || e.falta == .queDicha) }
     private var rival: Bool {
@@ -59,6 +60,7 @@ struct FraseView: View {
             Escrita(piezas: h.piezas, k: k, clara: h.de == 1, tapada: h.tapada).id(h.id)
             HStack(spacing: 8 * k) {
                 if h.tono != .dice { Text(h.tono == .salta ? "¡Ahora!" : "Otra vez").font(Letra.titulo(15 * k)).foregroundStyle(Color(pigmento: h.de == 1 ? "amarillo" : "rojo")) }
+                if let ci = h.carta, !h.tapada { chipCarta(ci, clara: h.de == 1, grande: true) }
                 if h.espera || h.de == 1 || mira != nil {
                     Text(e.glosaDeHabla ? h.en : "¿?").font(e.glosaDeHabla ? Letra.cursiva(18 * k) : Letra.titulo(14 * k)).padding(.horizontal, 9 * k).padding(.vertical, 2 * k)
                         .overlay { if !e.glosaDeHabla { Capsule().strokeBorder(lineWidth: 1.4).opacity(0.6) } }.opacity(e.glosaDeHabla ? 1 : 0.8).multilineTextAlignment(.center)
@@ -84,6 +86,7 @@ struct FraseView: View {
                 Escrita(piezas: h.piezas, k: k, clara: h.de == 1, tapada: h.tapada).id(h.id)
                 HStack(spacing: 8 * k) {
                     if h.tono == .salta { Text("¡Ahora!").font(Letra.titulo(14 * k)).foregroundStyle(Color(pigmento: h.de == 1 ? "amarillo" : "rojo")) }
+                    if let ci = h.carta, !h.tapada { chipCarta(ci, clara: h.de == 1, grande: false) }
                     Text(e.glosaDeHabla ? h.en : "¿?").font(e.glosaDeHabla ? Letra.cursiva(16 * k) : Letra.titulo(13 * k)).padding(.horizontal, 8 * k).padding(.vertical, 1.5 * k)
                         .overlay { if !e.glosaDeHabla { Capsule().strokeBorder(lineWidth: 1.4).opacity(0.6) } }.opacity(e.glosaDeHabla ? 1 : 0.8)
                     if e.modo == .prioridad {
@@ -111,6 +114,23 @@ struct FraseView: View {
             default: Rotulo(es: e.p.activo == 1 ? "Le toca a tu rival" : "", en: "Your rival’s turn", glosa: e.glosa && e.p.activo == 1, letra: 20 * k).opacity(0.5)
             }
         }
+    }
+
+    /// Tappable card chip beside a spoken spell so the player can inspect it immediately.
+    private func chipCarta(_ ci: Int, clara: Bool, grande: Bool) -> some View {
+        let c = e.carta(ci)
+        return Button { withAnimation(.snappy) { lee = c } } label: {
+            HStack(spacing: 4 * k) {
+                Cuadro(c: c, taller: e.taller)
+                    .frame(width: (grande ? 20 : 18) * k, height: (grande ? 15 : 14) * k)
+                    .clipShape(RoundedRectangle(cornerRadius: 2.5))
+                    .overlay(RoundedRectangle(cornerRadius: 2.5).strokeBorder(Color(pigmento: "tinta"), lineWidth: 1))
+                Text(c.titulo).font(Letra.titulo((grande ? 13 : 12.5) * k))
+            }
+            .padding(.horizontal, 7 * k).padding(.vertical, (grande ? 2 : 1.5) * k)
+            .background(Capsule().fill(clara ? Color.black.opacity(0.28) : Color(pigmento: "tinta").opacity(0.10)))
+            .overlay(Capsule().strokeBorder(clara ? Color(pigmento: "amarillo").opacity(0.75) : Color(pigmento: "tinta").opacity(0.45), lineWidth: 1.1))
+        }.buttonStyle(.plain)
     }
 
     /// A one-line reminder of the sentence being answered while the player drafts a reply.

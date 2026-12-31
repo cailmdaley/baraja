@@ -31,6 +31,7 @@ struct MesaView: View {
     @State private var lee: Carta?
     @State private var mira: Habla?
     @State private var cronica = false
+    @State private var tumbaDe: Int?
 
     var body: some View {
         GeometryReader { g in
@@ -47,6 +48,9 @@ struct MesaView: View {
         .environment(\.dedo, e.taller.guia.magic == nil ? Dedo() : e.taller.guia.dedo(e.taller.guia.toca(e), e))
         .overlay { if let c = lee { LecturaView(c: c, taller: e.taller) { withAnimation(.snappy) { lee = nil } } } }
         .sheet(isPresented: $cronica) { CronicaView(e: e) }
+        .sheet(isPresented: Binding { tumbaDe != nil } set: { if !$0 { tumbaDe = nil } }) {
+            TumbaView(e: e, jugador: tumbaDe ?? 0)
+        }
         .sensoryFeedback(.impact(weight: .heavy), trigger: e.efectos.golpes)
         .onChange(of: e.habla?.id) { mira = nil }
     }
@@ -57,18 +61,18 @@ struct MesaView: View {
         return VStack(spacing: 0) {
             if escribe, Self.teclado > 0 {
                 lado(1, k).frame(height: max(60 * k, s.height - Self.teclado - 290 * k))
-                FraseView(e: e, k: k, mira: $mira).frame(height: 130 * k)
+                FraseView(e: e, k: k, mira: $mira, lee: $lee).frame(height: 130 * k)
                 abajo(k).frame(height: 160 * k).background { oscura }
                 lado(0, k).frame(maxHeight: .infinity)
             } else {
             lado(1, k).frame(maxHeight: .infinity)
             LeccionView(guia: e.taller.guia, leccion: e.taller.guia.toca(e), k: k).frame(maxWidth: .infinity).background { Muralla(color: pared(1), semilla: 6).overlay(Color.black.opacity(0.4)) }
             if let q = e.pregunta {
-                FraseView(e: e, k: k, mira: $mira).frame(height: 130 * k)
+                FraseView(e: e, k: k, mira: $mira, lee: $lee).frame(height: 130 * k)
                 VStack(spacing: 0) { AcertijoView(e: e, q: q).frame(maxHeight: 430 * k); Group { if q.elegida != nil { acierto(q, k) } }.frame(height: 78 * k) }
                     .frame(height: min(s.height * 0.58, 500 * k)).background { Muralla(color: "noche").overlay(Color.black.opacity(0.3)).ignoresSafeArea() }
             } else {
-                FraseView(e: e, k: k, mira: $mira).frame(height: (e.p.pila.count > 1 ? 176 : 150) * k).onTapGesture { tocaFrase() }.zIndex(1)
+                FraseView(e: e, k: k, mira: $mira, lee: $lee).frame(height: (e.p.pila.count > 1 ? 176 : 150) * k).onTapGesture { tocaFrase() }.zIndex(1)
                 lado(0, k).frame(maxHeight: .infinity)
                 ZStack { abajo(k) }.frame(height: 178 * k).background { oscura }
             }
@@ -90,7 +94,7 @@ struct MesaView: View {
             VStack(spacing: 0) { lado(1, k).frame(maxHeight: .infinity); lado(0, k).frame(maxHeight: .infinity) }.frame(width: s.width * 0.5)
             VStack(spacing: 0) {
                 if !escribe { LeccionView(guia: e.taller.guia, leccion: e.taller.guia.toca(e), k: k * 0.85) }
-                FraseView(e: e, k: k * (escribe ? 0.7 : 0.92), mira: $mira).frame(maxHeight: escribe ? 74 * k : .infinity).onTapGesture { tocaFrase() }
+                FraseView(e: e, k: k * (escribe ? 0.7 : 0.92), mira: $mira, lee: $lee).frame(maxHeight: escribe ? 74 * k : .infinity).onTapGesture { tocaFrase() }
                 if let q = e.pregunta { AcertijoView(e: e, q: q).frame(height: s.height * 0.5); if q.elegida != nil { acierto(q, k * 0.8) } } else { ZStack { abajo(k) }.frame(height: (escribe ? 120 : 176) * k); if escribe { Spacer(minLength: 0) } }
             }.background { oscura }
         }
@@ -110,7 +114,7 @@ struct MesaView: View {
     private func lado(_ j: Int, _ k: CGFloat) -> some View {
         let cosas = e.p.mesa.filter { $0.de == j && $0.lleva == nil }.sorted { (e.p.esCriatura($0) ? 0 : 1, $0.id) < (e.p.esCriatura($1) ? 0 : 1, $1.id) }
         let barra = HStack(spacing: 8 * k) {
-            JugadorView(e: e, j: j, k: k).contentShape(Rectangle()).onTapGesture { if j == 1 { e.tocaRival() } }
+            JugadorView(e: e, j: j, k: k) { tumbaDe = j }
             // The rival's places fit beside his life; the player's bar has the controls.
             if j == 1 { lugares(1, k).frame(maxWidth: .infinity); menu(k) } else {
                 Spacer(minLength: 0)
@@ -309,6 +313,56 @@ struct LecturaView: View {
                 }
             )
         }.transition(.opacity)
+    }
+}
+
+/// Cards in a player's graveyard, newest on top. Tap any card to read it in full.
+struct TumbaView: View {
+    let e: Encuentro
+    @State private var jugador: Int
+    @State private var lee: Carta?
+    @Environment(\.dismiss) private var cierra
+    init(e: Encuentro, jugador: Int) { self.e = e; _jugador = State(initialValue: jugador) }
+
+    var body: some View {
+        let mias = Array(e.p.jugadores[0].tumba.reversed())
+        let suyas = Array(e.p.jugadores[1].tumba.reversed())
+        let lista = jugador == 0 ? mias : suyas
+        VStack(spacing: 0) {
+            HStack(spacing: 10) {
+                Text("Cementerio").font(Letra.titulo(24))
+                Spacer()
+                Button("Cierra") { cierra() }.font(Letra.titulo(16)).buttonStyle(.plain)
+            }.padding(.horizontal, 18).padding(.top, 16).padding(.bottom, 8)
+            HStack(spacing: 8) {
+                ForEach([(0, "Tuyo · \(mias.count)"), (1, "Rival · \(suyas.count)")], id: \.0) { j, titulo in
+                    Button { withAnimation(.snappy) { jugador = j } } label: {
+                        Text(titulo).font(Letra.titulo(15)).frame(maxWidth: .infinity).padding(.vertical, 7)
+                            .foregroundStyle(Color(pigmento: jugador == j ? "tinta" : "blanco"))
+                            .background(Capsule().fill(Color(pigmento: jugador == j ? "amarillo" : "piedra").opacity(jugador == j ? 1 : 0.28)))
+                    }.buttonStyle(.plain)
+                }
+            }.padding(.horizontal, 16).padding(.bottom, 12)
+            if lista.isEmpty {
+                Spacer()
+                Text("No cards in this graveyard yet.").font(Letra.cursiva(17)).opacity(0.65)
+                Spacer()
+            } else {
+                ScrollView {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 102, maximum: 144), spacing: 8)], spacing: 8) {
+                        ForEach(Array(lista.enumerated()), id: \.offset) { _, idx in
+                            let c = e.carta(idx)
+                            GeometryReader { cg in Tarjeta(c: c, taller: e.taller, ancho: cg.size.width - 6) }
+                                .aspectRatio(1 / Tarjeta.alto, contentMode: .fit)
+                                .contentShape(Rectangle())
+                                .onTapGesture { withAnimation(.snappy) { lee = c } }
+                        }
+                    }.padding(.horizontal, 14).padding(.bottom, 24)
+                }
+            }
+        }
+        .foregroundStyle(Color(pigmento: "blanco")).background(Marco.mesa).frame(minWidth: 360, minHeight: 460)
+        .overlay { if let c = lee { LecturaView(c: c, taller: e.taller) { withAnimation(.snappy) { lee = nil } } } }
     }
 }
 

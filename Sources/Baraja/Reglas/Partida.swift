@@ -266,6 +266,7 @@ public struct Partida: Sendable {
             control[j] = on
             if !on, case .prioridad = espera { avanzaPrioridad() }
         case (.principal, .ir(let i)):
+            guard !jugadores[activo].haIdo, i < jugadores[activo].mano.count else { return }
             let c = jugadores[activo].mano.remove(at: i)
             jugadores[activo].haIdo = true
             jugadores[activo].lugares.append(Lugar(carta: c)); anota(.ir(activo, carta: c))
@@ -296,6 +297,7 @@ public struct Partida: Sendable {
             if d.palabras >= 3 { roba(d.de, 1) }
             limpia()
             trasResolver(en: pasoPregunta)
+            avanzaPrioridad()
         default: break
         }
     }
@@ -430,8 +432,8 @@ public struct Partida: Sendable {
             guard case .dicha(let tid) = d.objeto, pila.contains(where: { $0.id == tid }) else { return "No pasa nada." }
             return nil
         }
-        // Creatures still enter even if their ETB target disappeared; equipment still lands on the table.
-        if f.tipo == .Criatura || f.equipo { return nil }
+        // Creatures and artifacts still enter even if their ETB target disappeared.
+        if f.tipo == .Criatura || f.tipo == .Objeto { return nil }
         if f.conSujeto {
             let vivos = d.sujetos.compactMap(indice)
             if vivos.isEmpty { return Lengua.falla(d.cartaSujeto.map { cat[$0].carta }) }
@@ -517,7 +519,11 @@ public struct Partida: Sendable {
             let id = entra(d.carta, de: d.de, dueño: d.de, ficha: false, d)
             if f.equipo, case .criatura(let c) = d.objeto, indice(c) != nil, let i = indice(id) { mesa[i].lleva = c }
             for a in d.adjetivos { pon(a, en: id, de: d.de) }
-            if d.dos { _ = entra(d.carta, de: d.de, dueño: d.de, ficha: true, d) }
+            if f.tipo == .Objeto && !f.equipo { ejecuta(d) }
+            if d.dos {
+                _ = entra(d.carta, de: d.de, dueño: d.de, ficha: true, d)
+                if f.tipo == .Objeto && !f.equipo { ejecuta(d) }
+            }
             return
         }
         if f.encima {
@@ -590,7 +596,11 @@ public struct Partida: Sendable {
         case .jugador(let j):
             pierde(j, n); anota(.daño(o, n))
             if let fi, let por {
-                if corona == j { corona = mesa[fi].de }
+                if corona == j {
+                    let nuevo = mesa[fi].de
+                    corona = nuevo
+                    for k in mesa.indices where cat[mesa[k].carta].hace(.corona) { mesa[k].de = nuevo }
+                }
                 for (k, e, ra) in cat[mesa[fi].carta].efectos where k == .hiere { efecto(e, ra, de: mesa[fi].de, fuente: por, Dicha(de: mesa[fi].de, carta: mesa[fi].carta)) }
             }
         case .nada, .dicha: return
@@ -655,7 +665,9 @@ public struct Partida: Sendable {
         case .copia: if let o = blanco { entra(mesa[o].carta, de: j, dueño: j, ficha: true) }
         case .nace:
             guard let f = fuente.flatMap(indice) else { return }
-            mesa.remove(at: f); entra(cat.criaturas.randomElement(using: &azar)!, de: j, dueño: j, ficha: true)
+            let viejo = mesa.remove(at: f)
+            if !viejo.ficha { jugadores[viejo.dueño].tumba.append(viejo.carta) }
+            entra(cat.criaturas.randomElement(using: &azar)!, de: j, dueño: j, ficha: true)
         case .rana:
             guard let o = blanco else { return }
             suelta(o); let v = mesa[o]

@@ -9,8 +9,8 @@ You have 20 life and a deck of 40 cards, 17 of them places. You draw seven. On y
 | Word | Card | You say | It works like |
 |---|---|---|---|
 | place | Lugar | *Voy al mar.* | a land |
-| animal, person | Criatura | *Viene una loba.* | a creature |
-| thing | Objeto | *La niña tiene una espada.* | an artifact, equipment |
+| animal, person | Criatura | *Viene una loba. Veo un perro.* | a creature |
+| thing | Objeto | *La niña tiene una espada. Tengo pan.* | an artifact (equipment or enters-the-battlefield permanent) |
 | idea | Idea | *Hay fiesta. La loba tiene hambre.* | an enchantment, an aura, a sorcery |
 | verb | Verbo | *La loba muerde al caballero.* | a sorcery with an actor (some are instant) |
 | adjective with *ser* | Adjetivo — aura · ser | *El perro es negro.* | an aura |
@@ -61,16 +61,20 @@ Things have no color. A place gives one mana of its color every turn, so any pla
 
 Every color also has its own aura adjective: *blanco* grants vigilance (*vigilancia*), *azul* flying (*vuela*), *negro* fear (*amedrentar*), *rojo* first strike (*daña primero*), *verde* trample (*arrolla*).
 
-## Going to a place
+## Going to a place and calling creatures
 
-It is the sentence said most often, so it is never the same twice in a row. A match is a journey: each place is reached from the last one, alone or with a creature from the table, and the gap moves with the sentence. Two said without a mistake bring in the next kind; two missed in a row take a step back.
+Going to a place is the sentence said most often, so it is never the same twice in a row. A match is a journey: each place is reached from the last one, alone or with a creature from the table, and the gap moves with the sentence. Two said without a mistake bring in the next kind; two missed in a row take a step back.
 
 1. *Voy al mar. Ya estoy en el mar.*
 2. *Vengo del pueblo y voy al mar. Salgo de la cueva… Vuelvo al mar. Voy a otro pueblo. Ya tengo dos pueblos.*
 3. *La loba va al mar. La loba y el oso van… La loba y yo vamos… Voy al mar con la loba.*
 4. *Ya no estoy en el pueblo: estoy en el mar. Paso por el campo y llego al mar. Voy al mar a nadar*, and not *a preparar la cena*.
 
-## The stack
+Calling a creature varies the same way across fourteen programmatic templates — never repeating the last phrasing — reacting to your places, other creatures on the board, and second copies (*Veo un perro*, *Tengo otra loba*, *Sale un oso del bosque*, *El perro espera con el caballo*, *Planto un árbol*).
+
+## The stack and graveyards
+
+Both players have a visible graveyard (`Cementerio`) beside their library count; tap either pile to inspect its cards newest-first, and tap any card chip beside a spoken spell to read what it did.
 
 Any sentence can be answered before it comes true by an instant or a flash creature, and that answer by another. The stack reads as an argument on the wall, and comes true from the last sentence back:
 
@@ -80,7 +84,7 @@ Any sentence can be answered before it comes true by an instant or a flash creat
 
 If a sentence's target has left the table (or become too strong to eat) by the time it comes true, nothing happens (*No pasa nada: el caballero ya no está.*) and its cards go to the graveyard. *¡No!* targets any sentence on the stack, including another *¡No!*.
 
-Modeled on Magic Arena, the game stops only when you hold a quick card you can pay for with a legal target:
+Modeled on Magic Arena, the game passes your main phase automatically when you have no legal play (no place left to play, no spell you can pay for, no legal attacker, and no equipment to attach) and stops for priority only when you hold a quick card you can pay for with a legal target:
 
 - in response to a sentence on the stack,
 - after attackers are declared and before blocks (for flash blockers, removal, bounce, or waking a tapped defender),

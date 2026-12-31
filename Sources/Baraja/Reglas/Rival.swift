@@ -65,7 +65,7 @@ public struct Rival: Sendable {
             if k == .turno { return e.haz == .nace ? 3.6 : 4.4 }
             if k == .mientras { return 1 + 0.5 * Double(p.criaturas(c.de).count) }
         }
-        return 1
+        return f.tipo == .Objeto ? 0 : 1
     }
     func enMano(_ p: Partida, _ c: Int, _ n: Int) -> Double {
         let f = p.cat[c]
@@ -486,7 +486,7 @@ public struct Rival: Sendable {
             if k == .turno { return e.haz == .nace ? 3.5 : 4.6 }
             if k == .mientras { return 1.0 + 0.55 * Double(p.criaturas(c.de).count) }
         }
-        return 1.0
+        return f.tipo == .Objeto ? 0 : 1.0
     }
 
     private func enManoMaestro(_ p: Partida, _ c: Int, _ tierras: Int) -> Double {

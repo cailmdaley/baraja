@@ -12,8 +12,8 @@
  "en": "key",
  "coste": "1",
  "regla": {
-  "es": "La criatura objetivo que controlas no puede ser bloqueada este turno.\nRoba una carta.",
-  "en": "Target creature you control can’t be blocked this turn.\nDraw a card."
+  "es": "Al entrar, la criatura objetivo que controlas no puede ser bloqueada este turno.\nRoba una carta.",
+  "en": "When this enters, target creature you control can’t be blocked this turn.\nDraw a card."
  },
  "sabor": {
   "es": "Si llegan, la puerta se abrirá sin llave.",

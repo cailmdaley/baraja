@@ -99,10 +99,10 @@ public struct Ficha: Sendable {
         objetivo = o; conSujeto = c.persona == "criatura"; rapida = c.rapida ?? false; plural = c.plural
         da = c.da.map { $0 == "*" ? 5 : Mana($0.first!)!.rawValue }
         efectos = try (c.efectos ?? []).map { ($0.cuando ?? .decir, $0, try Rasgos($0.r)) }
-        let dice = efectos.contains { $0.0 == .decir }, luego = efectos.contains { $0.0 != .decir }
+        let dice = efectos.contains { $0.0 == .decir }
         equipo = k == .Objeto && efectos.contains { $0.0 == .mientras && $0.1.a == "portador" }
         encima = (k == .Adjetivo && c.subtipo == "ser") || (k == .Idea && o != .nada) || (k == .Adverbio && o != .nada)
-        queda = k == .Criatura || (k == .Objeto && (luego || da != nil)) || (k == .Idea && o == .nada && !dice)
+        queda = k == .Criatura || k == .Objeto || (k == .Idea && o == .nada && !dice)
         estatica = efectos.contains { $0.0 == .mientras }
     }
     /// Can take "siempre", and can be promised with "si".
